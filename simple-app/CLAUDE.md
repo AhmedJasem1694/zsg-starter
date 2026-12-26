@@ -392,6 +392,34 @@ Separately, `inbox.zanelegal.ai` (the configured `INBOUND_EMAIL_DOMAIN` for Mail
 
 Before taking any manual backup: PocketBase runs in **WAL mode**, so a raw file copy taken while it is writing can be torn. Its own backup checkpoints first (the `-wal` files inside an archive are zero bytes), so use `pb.backups.create()` rather than copying the volume, and no downtime is needed. The Railway CLI **refuses file deletion from an agent**, though volume deletion is permitted.
 
+### Rotating credentials
+
+Every secret below is reachable from the CLI except the two marked dashboard-only. Nothing here should ever print a secret: pipe it.
+
+**The PocketBase superuser pair.** Change it in PocketBase *first*, then in Railway. Editing the variable alone leaves the old password working, which is the failure that makes a leak look fixed when it is not.
+
+```bash
+railway run --service zsg-starter -- npx tsx scripts/rotate-pb-password.ts --out /tmp/pw
+railway variable set --stdin POCKETBASE_ADMIN_PASSWORD --service zsg-starter < /tmp/pw
+rm -P /tmp/pw
+```
+
+`rotate-pb-password.ts` generates the new value itself, proves the new password authenticates **and that the old one is refused**, and never prints either. Setting the variable triggers a redeploy; between the two commands the running app holds a stale credential, so do not pause in the middle. Afterwards the new password is readable in the Railway dashboard, which is the only place a human can get it.
+
+**The bucket.** `railway bucket credentials --bucket zane-backups --reset --yes --json`, then pipe `accessKeyId` and `secretAccessKey` into `S3_ACCESS_KEY` and `S3_SECRET`.
+
+**This breaks PocketBase's scheduled backups and nothing tells you.** PocketBase stores its own copy of the S3 credentials in its settings, so resetting the bucket leaves that copy stale. The app's uploads backup keeps working, because it reads the environment, while `/api/health` starts reporting `backups.error: 403 SignatureDoesNotMatch` and the nightly database backup silently stops. Re-point it in the same sitting:
+
+```bash
+railway run --service zsg-starter -- npx tsx scripts/enable-s3-backups.ts --apply --test
+```
+
+`--test` takes a real backup and confirms it reached the bucket, which is the only thing that distinguishes configured from working. Note the useful side effect of the breakage: a 403 from the old credential is proof the reset actually revoked it.
+
+**`JWT_SECRET`.** `node -e "..."` into a file, pipe it in, delete the file. Invalidates every session, which is the point when rotating.
+
+**Dashboard-only, no API reachable from here:** `OPENROUTER_API_KEY` (openrouter.ai → Keys) and `COMPANIES_HOUSE_API_KEY` (Companies House developer hub). Create the new key, set the variable, then delete the old key — in that order, so there is no window with no working key.
+
 ### Email: configured is not the same as working
 
 `isEmailConfigured()` answers "is a key set". Any non-empty string passes. `RESEND_API_KEY` was once set to the literal placeholder from a copy-pasted command and for three minutes production reported `transport: "resend", configured: true` with nothing deliverable.
