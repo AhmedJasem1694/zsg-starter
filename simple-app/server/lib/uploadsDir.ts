@@ -71,8 +71,13 @@ export function uploadPathOrNull(filename: string): string | null {
  * Deliberately reports no file count. This endpoint is public and how many
  * contracts have been uploaded is business data.
  */
+/**
+ * Reported on the public /api/health, so it answers whether uploads work and
+ * says nothing about where they are. The directory itself used to be in here;
+ * a filesystem path is free reconnaissance and "writable: true" is the whole
+ * health question.
+ */
 export function uploadsHealth(): {
-  dir: string;
   configured: boolean;
   exists: boolean;
   writable: boolean;
@@ -88,5 +93,5 @@ export function uploadsHealth(): {
     // Left false. A directory that is missing or unwritable is the failure
     // this field exists to surface, not something to throw over.
   }
-  return { dir: UPLOADS_DIR, configured, exists, writable };
+  return { configured, exists, writable };
 }

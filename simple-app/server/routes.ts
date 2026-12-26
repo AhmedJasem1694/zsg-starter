@@ -44,7 +44,7 @@ import { chatComplete } from "./services/openrouter.js";
 import { searchCompanies, enrichCompany } from "./services/companySearch.js";
 import { audit } from "./services/auditLogger.js";
 import { computePortfolio } from "./services/portfolio.js";
-import { MONTHLY_REPORT_ROLES, isScheduledSendEnabled } from "./services/monthlyReportSchedule.js";
+import { isScheduledSendEnabled } from "./services/monthlyReportSchedule.js";
 import { endOfPreviousMonth, periodKey } from "../shared/monthlyReport.js";
 import { recordDecisionEvent, recordDecisionEventForResult, deriveZaneRecommendation, updateDecisionReasoning } from "./services/decisionEvents.js";
 import { assessResultDecision, type SignificanceResult } from "./services/decisionSignificance.js";
@@ -5838,14 +5838,46 @@ Draft the complete clause.`;
    * deploy took several rounds of inference from response headers, which this
    * replaces with a fact. RAILWAY_GIT_COMMIT_SHA is injected by the platform.
    */
+  /**
+   * The backup state minus the object key.
+   *
+   * The key is kept on the internal status because it is what you look at
+   * when a backup goes wrong. It is dropped here because the public question
+   * is "is there a recent backup of a plausible size", and the answer to that
+   * does not require publishing the bucket's naming scheme.
+   */
+  const publicBackupStatus = () => {
+    const status = lastBackupStatus();
+    // The cold-cache shape ({ checked: false }) carries no latest at all.
+    if (!("latest" in status) || !status.latest) return status;
+    const { key: _key, ...latest } = status.latest;
+    return { ...status, latest };
+  };
+
   app.get("/api/health", (req: Request, res: Response) => {
-    // A caller only ever sees their own address here, so this discloses
-    // nothing they do not already know, and it makes a misbehaving rate
-    // limiter diagnosable without a deploy.
-    const who = clientIdentity(req);
+    /**
+     * This endpoint is public and unauthenticated, so the rule is that every
+     * field has to earn its place against someone reading it who is not us.
+     *
+     * Removed on 26 December 2026, with the reasoning, so they are not added
+     * back for the same good reasons they went in:
+     *
+     *   client.{ip,source,hops}  Reflected the caller's own address, which
+     *                            they know, along with the number of proxies
+     *                            in front of this app, which they do not.
+     *   uploads.dir              A filesystem path. Whether uploads are
+     *                            writable is the health question; where they
+     *                            live is not.
+     *   backups.latest.key       An object key, which gives away the naming
+     *                            scheme in the bucket. Size and age answer
+     *                            "is there a recent backup" on their own.
+     *   brand.from               A live mailbox, on a public page, for
+     *                            anything that scrapes addresses.
+     *   monthlyReport.roles      The approver-role taxonomy, which is of no
+     *                            use in diagnosing whether the send is on.
+     */
     res.json({
       status: "ok",
-      client: { ip: who.ip, source: who.source, hops: who.hops },
       commit: (process.env.RAILWAY_GIT_COMMIT_SHA ?? "unknown").slice(0, 7),
       // The canonical origin, derived the same way the HTML derives it.
       origin: canonicalOrigin(req),
@@ -5887,7 +5919,9 @@ Draft the complete clause.`;
         id: resolveBrandId(req.get("host")),
         matched: matchBrandId(req.get("host")) !== null,
         canonical: resolveBrand(req.get("host")).canonicalDomain,
-        from: resolveBrand(req.get("host")).fromAddress,
+        // The sending domain, not the mailbox: enough to see that the two
+        // brands send from where they should, without publishing an address.
+        fromDomain: resolveBrand(req.get("host")).fromAddress.split("@").pop()?.replace(">", "") ?? null,
         emailLinks: emailLinkOrigin(resolveBrandId(req.get("host"))),
         businessHostConfigured: businessHost() !== null,
       },
@@ -5903,7 +5937,7 @@ Draft the complete clause.`;
       // backups would survive losing the volume. A schedule that silently
       // stopped is worse than none: it is believed. Cached, no network call
       // on the request path.
-      backups: lastBackupStatus(),
+      backups: publicBackupStatus(),
       // Uploaded files are on a different volume from the database and are
       // not in PocketBase's backup. This is the separate job that copies them
       // into the same bucket, reported separately because they can fail
@@ -5916,7 +5950,6 @@ Draft the complete clause.`;
       monthlyReport: {
         enabled: isScheduledSendEnabled(),
         nextPeriod: periodKey(endOfPreviousMonth(new Date())),
-        roles: [...MONTHLY_REPORT_ROLES],
       },
       startedAt: STARTED_AT,
     });
