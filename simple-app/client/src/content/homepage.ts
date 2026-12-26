@@ -76,6 +76,12 @@ export const NAV = {
 export const HERO = {
   id: "hero",
   eyebrow: "For CFOs, and the lean legal teams who work with them",
+  /**
+   * No longer rendered. The h1 comes from the brand's `proposition` in
+   * shared/brand.ts, because this page serves two brands and the headline is
+   * the one line that must say which. Kept as the record of what this page
+   * was written around; edit the brand, not this.
+   */
   headline: "Know what your company has signed, who approved it, and why.",
   subheadline:
     "Every supplier and customer contract through one door. Standard terms clear against your own positions. Anything outside policy goes to the right approver, with the reason recorded, so the business can see what it has committed to and what it gave away.",

@@ -1,0 +1,304 @@
+/**
+ * The claims the legal brand's homepage leans on.
+ *
+ * ── Why this file is a manifest and not the copy ────────────────────────────
+ *
+ * The business brand's homepage keeps all of its copy in ./homepage, and that
+ * is the better arrangement. This page does not, because it is a restoration:
+ * it is the homepage as it stood at the last commit before the finance-first
+ * rebuild, brought back with its copy where it was. Lifting 660 lines of
+ * inline strings into a content file at the same time as auditing every
+ * sentence in them would have produced one diff in which a copy change and a
+ * move were indistinguishable, and the audit is the point of the exercise.
+ *
+ * So what lives here is the register link: the ids this page's copy depends
+ * on, asserted at module load, plus the record of what the audit changed. The
+ * copy itself sits in ../pages/LegalLanding.tsx and should move here when
+ * that page next gets structural work.
+ *
+ * ── The audit ──────────────────────────────────────────────────────────────
+ *
+ * Fourteen sentences failed and were changed; see LEGAL_HOMEPAGE_AUDIT below for
+ * each one, before and after, with the register entry that failed it. Three
+ * themes accounted for all of them:
+ *
+ *   1. Time and money figures. A sub-five-minute review, a twenty minute
+ *      setup, two to four hours of manual review, £800 to £1,600 of outside
+ *      counsel. NOT_YET_CLAIMS.implementation-time forbids the first two by
+ *      name; the market figures had no entry in ALLOWED_CLAIMS at all, because
+ *      nothing in the product measures either of them.
+ *   2. What happens to contract text after it leaves. The page said contracts
+ *      are "never used for model training of any kind", which
+ *      NOT_YET_CLAIMS.provider-retention forbids outright.
+ *   3. The system improving itself. "learns", "gets smarter about your company
+ *      with every contract reviewed". ALLOWED_CLAIMS.playbook-baseline is
+ *      explicit that nothing adjusts to your behaviour on its own.
+ */
+
+import type { Claim } from "./claims";
+import { claimById, claimAppliesTo } from "./claims";
+
+/** The brand this page is served as. Used to scope the register check below. */
+export const LEGAL_HOMEPAGE_BRAND = "legal" as const;
+
+/**
+ * Ids from ALLOWED_CLAIMS that this page's copy depends on.
+ *
+ * Each one is load-bearing: remove the claim and a sentence on the page stops
+ * being supportable. They are listed in the order the page makes them.
+ */
+export const LEGAL_HOMEPAGE_CLAIMS = [
+  // Hero: a verdict per clause, in plain English, against your own positions.
+  "rag-verdict",
+  // Hero: the playbook is pre-filled from a baseline and can then be edited.
+  "playbook-baseline",
+  // The problem section: decisions recorded with the reason given.
+  "audit-trail",
+  "approval-decision",
+  // The problem section, and the per-vendor card: counterparty history.
+  "negotiation-intelligence",
+  // The mechanism: upload, or send it to your own address.
+  "intake",
+  // The mechanism, and the FAQ on model training.
+  "anonymisation",
+  // Escalation: paper reaching the business before it reaches you.
+  "escalation-routing",
+  // Portfolio risk card: exposure by counterparty and contract type.
+  "portfolio-exposure",
+  // Portfolio risk card: upcoming renewals and notice windows.
+  "timings",
+] as const;
+
+/**
+ * Fails at module load on an unknown id, the same as ./homepage does.
+ *
+ * Also fails if a claim stops applying to this brand. That second check is the
+ * one the brand field was added for: `portfolio-total-value` is scoped to the
+ * business brand because the board pack is an executive route the legal
+ * package does not include, and this page used to lean on it. Listing it here
+ * would now throw rather than quietly ship a promise this brand cannot keep.
+ */
+export function referencedClaims(): Claim[] {
+  return LEGAL_HOMEPAGE_CLAIMS.map((id) => {
+    const claim = claimById(id);
+    if (!claimAppliesTo(claim, LEGAL_HOMEPAGE_BRAND)) {
+      throw new Error(
+        `Claim "${id}" is scoped to the ${claim.brand} brand and cannot be used on the ` +
+          `${LEGAL_HOMEPAGE_BRAND} homepage. Reword the copy or rescope the claim.`,
+      );
+    }
+    return claim;
+  });
+}
+
+export interface CopyChange {
+  /** Where on the page, in the words someone reviewing it would use. */
+  where: string;
+  before: string;
+  after: string;
+  /** The register entry that failed it, and why. */
+  why: string;
+}
+
+/**
+ * Every sentence the audit changed, before and after.
+ *
+ * Kept in the repository rather than in a commit message because a commit
+ * message is read once. The next person to reinstate one of these figures,
+ * reasonably, because it reads well, should find the reason it went.
+ *
+ * Three further sentences were examined and deliberately left alone: the
+ * "1 to 5 lawyers" line, which is positioning rather than a product claim; the
+ * pricing section, which states no figure; and "Every recommendation Zane
+ * makes requires a human decision before anything happens", which is true per
+ * ALLOWED_CLAIMS.approval-decision.
+ */
+export const LEGAL_HOMEPAGE_AUDIT: CopyChange[] = [
+  {
+    where: "Hero headline, cycling word",
+    before: '["remembers.", "learns.", "compounds.", "inherits."]',
+    after: '["remembers.", "inherits.", "compounds."]',
+    why:
+      "ALLOWED_CLAIMS.playbook-baseline forbids writing that the system adjusts to your " +
+      "behaviour on its own, and negotiation-intelligence forbids describing computed " +
+      "patterns as predictions. \"learns.\" is that claim in one word. The remaining " +
+      "three describe recorded decisions being read back, which is what happens.",
+  },
+  {
+    where: "Hero, line under the CTA",
+    before: "No implementation. No enterprise contract. Working in 20 minutes.",
+    after:
+      "No implementation project. No enterprise contract. Begin with the contracts you " +
+      "have already signed.",
+    why:
+      "NOT_YET_CLAIMS.implementation-time forbids \"working in twenty minutes\" by name. " +
+      "Replaced with that entry's own insteadSay.",
+  },
+  {
+    where: "Hero, stat row, first two of three",
+    before:
+      '"Under five minutes" / "For a typical contract"; "From day one" / "Reviews use ' +
+      'your own positions"',
+    after:
+      '"Red, Amber, Green" / "A verdict on every clause, with the reason in plain ' +
+      'English"; "Your playbook" / "Pre-filled from a market standard baseline, then ' +
+      'yours to edit"',
+    why:
+      "\"Under five minutes\" is a stated average review time, forbidden by name in " +
+      "NOT_YET_CLAIMS.implementation-time; no review duration is recorded anywhere in " +
+      "the schema or the orchestrator. \"From day one, reviews use your own positions\" " +
+      "overstates ALLOWED_CLAIMS.playbook-baseline, where positions are pre-filled from " +
+      "a market-standard baseline and can then be edited.",
+  },
+  {
+    where: "The problem section, stat row, all three",
+    before:
+      '"2 to 4 hours" / "Manual review time per contract"; "£800 to £1,600" / "The same ' +
+      'review at outside counsel rates"; "Under five minutes" / "For a typical contract ' +
+      'with Zane"',
+    after:
+      '"Every decision" / "Recorded with the reason given, at the moment it was given"; ' +
+      '"Every clause" / "Checked against your positions, not generic market standard"; ' +
+      '"Every counterparty" / "What they pushed on, and what you accepted last time"',
+    why:
+      "All three failed. The Zane figure is a stated average review time " +
+      "(NOT_YET_CLAIMS.implementation-time). The two market figures had no entry in " +
+      "ALLOWED_CLAIMS at all: nothing in the product measures manual review time or " +
+      "outside counsel rates, so they were unsourced rather than merely over-reaching. " +
+      "Replaced with three facts the product does record, per audit-trail, rag-verdict " +
+      "and negotiation-intelligence.",
+  },
+  {
+    where: "FAQ, How do I get started?",
+    before:
+      "From there you can be set up and reviewing your first contract within about " +
+      "twenty minutes.",
+    after: "From there you begin with the contracts you have already signed.",
+    why:
+      "\"within about twenty minutes\" is the figure NOT_YET_CLAIMS.implementation-time " +
+      "names explicitly. There is no onboarding timer.",
+  },
+  {
+    where: "FAQ, Are my contracts used to train AI models?",
+    before:
+      "Never. Your contracts are anonymised before any AI model sees them and are never " +
+      "used for model training of any kind. Your data stays yours.",
+    after:
+      "Party names and personal data are removed before any text is sent to a model, and " +
+      "restored afterwards. That part is ours and it is real. What happens to the text " +
+      "after it reaches the model provider is governed by that provider's terms, not by " +
+      "us: we send no zero-retention header and no training opt-out, and the request is " +
+      "brokered to one of several upstream providers. So we will not tell you your " +
+      "contracts are never trained on. We will tell you what we remove before they leave.",
+    why:
+      "NOT_YET_CLAIMS.provider-retention forbids claiming the provider does not retain " +
+      "or train on contract text, and ALLOWED_CLAIMS.anonymisation carries the same " +
+      "limit. server/services/openrouter.ts sends only Content-Type and Authorization. " +
+      "Rewritten to claim the anonymisation, which is true and is a real control, and to " +
+      "state the gap rather than route around it.",
+  },
+  {
+    where: "FAQ, What happens to my data if I cancel?",
+    before:
+      "Your data is yours. You can export everything before you cancel. We do not hold " +
+      "your data hostage.",
+    after:
+      "Your contracts are yours and we will not hold them hostage. Being straight about " +
+      "what exists today: there is no one-click account export yet. The audit trail " +
+      "downloads as CSV, and the board pack and monthly report are produced as " +
+      "documents, but none of those returns the source files. If you need everything " +
+      "back, we do it by hand, and building a proper export is on the list.",
+    why:
+      "NOT_YET_CLAIMS.data-export forbids claiming a customer can export their data or " +
+      "get their contracts back out: there is no account-level export route. That entry " +
+      "also warns against answering this question with the audit CSV, which is why the " +
+      "replacement names what the CSV does not cover.",
+  },
+  {
+    where: "FAQ, How is Zane different from Claude for Legal or Harvey?",
+    before:
+      "Zane is built specifically for lean in-house teams and gets smarter about your " +
+      "company with every contract reviewed.",
+    after:
+      "Zane is built for lean in-house teams, and every review is read against the " +
+      "positions and decisions your team has already recorded.",
+    why:
+      "\"gets smarter about your company\" describes the system adjusting itself, which " +
+      "ALLOWED_CLAIMS.playbook-baseline forbids: drift suggestions only propose, and " +
+      "nothing writes back. The sentences about the competitors are about them, not " +
+      "about Zane, and are unchanged.",
+  },
+  {
+    where: "FAQ, Does Zane cover regulatory requirements?",
+    before:
+      "Zane surfaces relevant regulatory references where they matter for your sector, " +
+      "for example healthcare or financial services, and keeps them out of the way for " +
+      "straightforward commercial work.",
+    after:
+      "… the same, plus: They are a curated reference shown as review context, carrying " +
+      "an explicit unverified status, and they are not legal advice. Zane does not " +
+      "monitor the law or alert you when it changes.",
+    why:
+      "NOT_YET_CLAIMS.regulatory-monitoring requires the frameworks to be described as a " +
+      "curated reference with an explicit unverified status and a not-legal-advice " +
+      "disclaimer, and requires that monitoring is not implied. The original omitted all " +
+      "three, and read as though the law were being watched.",
+  },
+  {
+    where: "What compounds, card 03: Portfolio risk",
+    before:
+      "Across your whole contract estate, Zane shows your exposure, your open " +
+      "escalations, and your upcoming renewals. The view a head of legal needs for the " +
+      "board.",
+    after:
+      "Across your whole contract estate, Zane shows your exposure, your open " +
+      "escalations and your upcoming renewals.",
+    why:
+      "The closing sentence points at the board pack, and " +
+      "ALLOWED_CLAIMS.portfolio-total-value is scoped brand: business because the board " +
+      "pack is an executive route the legal package does not include. The exposure, " +
+      "escalation and renewal halves stand on portfolio-exposure, escalation-routing " +
+      "and timings, so only the board sentence went.",
+  },
+  {
+    where: "Request access form, role field placeholder",
+    before: "e.g. GC, Head of Legal, Founder",
+    after: "e.g. GC, Head of Legal, Commercial Director",
+    why: "Founder-persona reference, which this brand excludes.",
+  },
+  {
+    where: "The ask, closing line",
+    before: "Most tools ask you to trust them first. Zane asks for twenty minutes and a contract.",
+    after:
+      "Most tools ask you to trust them first. Zane asks for one contract you have " +
+      "already signed.",
+    why:
+      "The twenty-minute figure again, dressed as a sentence rather than a statistic. " +
+      "NOT_YET_CLAIMS.implementation-time forbids it however it is phrased, and this one " +
+      "survived the first pass precisely because it does not look like a number.",
+  },
+  {
+    where: "The mechanism, step 3: Decide once. Zane remembers",
+    before:
+      "You make the call and Zane records it, with your reasoning attached. Every " +
+      "decision sharpens the next review, and stays behind when people move on.",
+    after:
+      "You make the call and Zane records it, with your reasoning attached. The next " +
+      "review of that clause, or that counterparty, is read against what you decided, " +
+      "and it stays behind when people move on.",
+    why:
+      "\"Every decision sharpens the next review\" is the self-improvement claim a third " +
+      "time, which ALLOWED_CLAIMS.playbook-baseline forbids. What actually happens is " +
+      "that the next review is read against the stored decision, so that is what it now " +
+      "says. Three separate sentences made this claim, which is worth noting: it is the " +
+      "thing the page most wanted to say and least could.",
+  },
+  {
+    where: "Request access form, error message",
+    before: "Something went wrong. Please try again, or email ahmed@zanelegal.ai.",
+    after: "Something went wrong. Please try again, or email {the brand's support address}.",
+    why:
+      "Not a claim: a hardcoded support address. Read from the resolved brand now, so it " +
+      "cannot name the wrong mailbox if this page is ever served under another one.",
+  },
+];

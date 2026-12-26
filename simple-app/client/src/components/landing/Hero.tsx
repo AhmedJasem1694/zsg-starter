@@ -24,12 +24,22 @@ import { ArrowRight } from "lucide-react";
 import type { MouseEvent } from "react";
 import { HERO } from "../../content/homepage";
 import { riseOnMount } from "./motion";
+import { useBrand } from "../../lib/brand";
 
 export function Hero({
   onAnchorClick,
 }: {
   onAnchorClick: (e: MouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
+  /**
+   * The h1 comes from the brand, not from HERO.
+   *
+   * Everything else on this page is the same argument whichever brand makes
+   * it, so it stays in the content file. The headline is the one line that
+   * states which product this is, and leaving it in content is how this page
+   * ended up serving the legal brand's proposition under the business name.
+   */
+  const brand = useBrand();
   const shouldReduce = useReducedMotion();
   const enter = (delay: number) => (shouldReduce ? {} : riseOnMount(delay));
 
@@ -51,7 +61,7 @@ export function Hero({
               className="t-display text-3xl sm:text-5xl tracking-tight leading-[1.1] text-[#F8FAFC]"
               {...enter(0.08)}
             >
-              {HERO.headline}
+              {brand.proposition}
             </motion.h1>
 
             <motion.p

@@ -12,6 +12,8 @@
  *   clean authority. For pixel-perfect brand use, replace with Söhne.
  */
 
+import { useBrand } from "../lib/brand";
+
 interface SymbolProps {
   className?: string;
   color?: string;
@@ -84,6 +86,13 @@ export function ZaneLogo({
   light = true,
   className = "",
 }: LogoProps) {
+  /**
+   * The wordmark and the line under it come from the brand this page was
+   * served as, not from this file. The symbol is deliberately shared: both
+   * brands are the same product on the same database, and the mark is the
+   * thing that says so.
+   */
+  const brand = useBrand();
   const symbolColor = "#4A6CF7";
   const wordmarkColor = light ? "#E6E8EB" : "#0B1118";
   // Alpha raised from 0.38 / 0.45: at those values the tagline measured
@@ -106,7 +115,7 @@ export function ZaneLogo({
       }}
       className={WORDMARK_SIZES[size]}
     >
-      ZANE
+      {brand.wordmark}
     </span>
   );
 
@@ -124,7 +133,7 @@ export function ZaneLogo({
         marginTop: "3px",
       }}
     >
-      Legal Intelligence
+      {brand.tagline}
     </span>
   );
 

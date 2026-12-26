@@ -2,11 +2,22 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "cwd": "/Users/user/Documents/GitHub/zsg-starter/simple-app",
-      "port": 3000
+      "name": "zane-legal-brand",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NODE_ENV=production",
+        "PORT=3124",
+        "BUSINESS_HOST=business.localhost:3124",
+        "JWT_SECRET=local-verification-secret-at-least-32-bytes-long",
+        "POCKETBASE_URL=http://127.0.0.1:8099",
+        "POCKETBASE_ADMIN_EMAIL=verify@local.test",
+        "POCKETBASE_ADMIN_PASSWORD=LocalVerify12345!",
+        "APP_URL=https://www.zanelegal.ai",
+        "node",
+        "dist/index.js"
+      ],
+      "port": 3124,
+      "url": "http://localhost:3124"
     }
   ]
 }

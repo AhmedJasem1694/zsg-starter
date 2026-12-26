@@ -120,7 +120,7 @@ const OG_CARDS: Record<string, OgCard> = {
   },
   "og-image-business.png": {
     wordmark: "ZANE BUSINESS",
-    headline: "Know what your company has committed to.",
+    headline: "Know what your company has committed to, and what it gave away.",
     foot: "For the finance team, from the contracts themselves",
   },
 };

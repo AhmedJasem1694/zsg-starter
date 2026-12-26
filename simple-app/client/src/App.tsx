@@ -5,6 +5,15 @@ import { FeatureFlagsProvider } from "./contexts/FeatureFlagsContext";
 import { useQuery } from "@tanstack/react-query";
 import { getCompany } from "./lib/api";
 import Landing from "./pages/Landing";
+/**
+ * The legal brand's homepage, lazily loaded.
+ *
+ * Not a static import like Landing. Only one of the two homepages is ever
+ * rendered in a given document, decided before the HTML was sent, so bundling
+ * both into the entry chunk would make every visitor to either brand download
+ * the other brand's homepage to no purpose.
+ */
+const LegalLanding = lazy(() => import("./pages/LegalLanding"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
@@ -46,6 +55,7 @@ const OutcomeConfirmation = lazy(() => import("./pages/OutcomeConfirmation"));
 const Settings = lazy(() => import("./pages/Settings"));
 import type { Persona } from "./lib/types";
 import { usePackage } from "./lib/usePackage";
+import { brandId } from "./lib/brand";
 import type { PackageFeatures } from "../../shared/brand";
 
 // ── PersonaRouter - redirect /dashboard to the right persona path ─────────────
@@ -149,7 +159,16 @@ function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
     <Routes>
       {/* ── Public routes, always render, no auth guard ── */}
-      <Route path="/"        element={<Landing />} />
+      {/*
+        One path, two homepages, chosen by the brand the server resolved from
+        the request's Host. Not two routes: "/" is "/" on both brands, and
+        giving the legal homepage its own path would put a second address on
+        the same page for a crawler to index.
+
+        brandId() reads what the server injected; it does not look at the
+        hostname. See client/src/lib/brand.ts for why that distinction matters.
+      */}
+      <Route path="/"        element={brandId() === "legal" ? <LegalLanding /> : <Landing />} />
       <Route path="/login"   element={<Login />} />
       <Route path="/signin"  element={<Login />} />
       <Route path="/sign-in" element={<Login />} />

@@ -50,6 +50,16 @@ export interface Brand {
   name: string;
   /** The wordmark text. Separate from `name` so a stylised mark can differ. */
   wordmark: string;
+  /** The small line under the wordmark in the lockup. */
+  tagline: string;
+  /**
+   * The homepage's h1: what this brand says it does, in one sentence.
+   *
+   * Here rather than in the homepage copy because it is the line that has to
+   * change when the brand does, and leaving it in the content file is how the
+   * business homepage ended up titled with the legal brand's proposition.
+   */
+  proposition: string;
   /**
    * The host this brand should be indexed under, without scheme.
    *
@@ -108,6 +118,10 @@ export const BRANDS: Record<BrandId, Brand> = {
     id: "legal",
     name: "Zane",
     wordmark: "ZANE",
+    tagline: "Legal Intelligence",
+    // The legal homepage sets its own h1, a cycling phrase restored with the
+    // page. Kept here anyway so the field is never empty for a brand.
+    proposition: "Contract review that remembers.",
     canonicalDomain: "www.zanelegal.ai",
     supportEmail: "ahmed@zanelegal.ai",
     fromAddress: "Zane <approvals@zanelegal.ai>",
@@ -133,6 +147,8 @@ export const BRANDS: Record<BrandId, Brand> = {
     id: "business",
     name: "Zane Business",
     wordmark: "ZANE BUSINESS",
+    tagline: "Contract Intelligence",
+    proposition: "Know what your company has committed to, and what it gave away.",
     // No domain of its own yet. Resolved to the request host, which is the
     // Railway hostname in BUSINESS_HOST. Set this to the real domain when one
     // is bought and it takes precedence.
