@@ -19,9 +19,18 @@ import { threadReplyText, type ThreadContext } from "./emailThreads.js";
 type PBRecord = Record<string, any>;
 
 import { emailLinkOrigin } from "../lib/canonicalOrigin.js";
+import { companyBrand, companyBrandRecord } from "../lib/companyBrand.js";
+import { FALLBACK_BRAND, type BrandId } from "../../shared/brand.js";
 
-/** Resolved per call: the configured host may be one that does not resolve. */
-const appUrl = () => emailLinkOrigin();
+/**
+ * Resolved per call: the configured host may be one that does not resolve.
+ *
+ * Takes a brand because this is a reply to a company's own inbound mail and
+ * there is no request to read a Host from. A business-package company that
+ * emails its contracts in must get a reply pointing at its own host, not at
+ * the other brand's. See brandForPackage() in shared/brand.ts.
+ */
+const appUrl = (brandId: BrandId = FALLBACK_BRAND) => emailLinkOrigin(brandId);
 
 interface IntentParams {
   counterparty?: string;
@@ -32,8 +41,14 @@ interface IntentParams {
 
 const clauseLabel = (c: string) => (c ?? "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (x) => x.toUpperCase());
 const NOT_IN_RECORDS = "I do not have that in your contract records.";
-const GENERAL_REFUSAL =
-  "I answer questions about your own contracts and positions: what's in your playbook, your reviewed contracts, and your counterparty history. For general legal questions you'll want a lawyer.\n\nZane";
+/**
+ * A function rather than a constant, because it signs itself and a module
+ * constant cannot know which brand is replying.
+ */
+const generalRefusal = (brandName: string) =>
+  "I answer questions about your own contracts and positions: what's in your playbook, " +
+  "your reviewed contracts, and your counterparty history. For general legal questions " +
+  `you'll want a lawyer.\n\n${brandName}`;
 
 // ─── Retrieval ─────────────────────────────────────────────────────────────────
 
@@ -94,6 +109,14 @@ export async function processQuestionByEmail(input: {
   forceContractId?: string;
 }): Promise<QuestionResult> {
   const { company, sender, subject, bodyText, messageId, intentParams, inboundRecordId } = input;
+
+  /**
+   * The brand this company should be written to as. Resolved once per
+   * handler: every reply below signs itself and some quote a support
+   * address, and all of them used to name the legal brand regardless of
+   * who was writing in.
+   */
+  const replyBrandRecord = await companyBrandRecord(company.id as string);
   const fromAddr = (company["inbound_email"] as string) || undefined;
   const replySubject = subject ? `Re: ${subject}` : "Re: your question";
   const companyName = ((company["name"] as string) ?? "").trim() || "your company";
@@ -190,23 +213,23 @@ Return ONLY this JSON:
   } catch (err) {
     console.error(`[question] answering failed for ${sender}:`, (err as Error)?.message);
     await threadReplyText(ctx(), { to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: `Sorry, I couldn't answer that just now. Please try again or contact ahmed@zanelegal.ai.\n\nZane` });
+      text: `Sorry, I couldn't answer that just now. Please try again or contact ${replyBrandRecord.supportEmail}.\n\n${replyBrandRecord.name}` });
     await markStatus("FAILED");
     return { scope: "error", answer: "", link: "" };
   }
 
   // General legal question, refuse with the standard message.
   if (parsed.scope === "general") {
-    await threadReplyText(ctx(), { to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId, text: GENERAL_REFUSAL });
+    await threadReplyText(ctx(), { to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId, text: generalRefusal(replyBrandRecord.name) });
     await markStatus("ANSWERED_GENERAL_REFUSED");
     console.log(`[question] ${sender}: general legal question refused`);
-    return { scope: "general", answer: GENERAL_REFUSAL, link: "" };
+    return { scope: "general", answer: generalRefusal(replyBrandRecord.name), link: "" };
   }
 
   // Not in their data, say so plainly.
   if (parsed.scope === "none" || !parsed.answer) {
     await threadReplyText(ctx(), { to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: `${NOT_IN_RECORDS}\n\nZane` });
+      text: `${NOT_IN_RECORDS}\n\n${replyBrandRecord.name}` });
     await markStatus("ANSWERED_NO_DATA");
     console.log(`[question] ${sender}: not in records`);
     return { scope: "none", answer: NOT_IN_RECORDS, link: "" };
@@ -214,14 +237,16 @@ Return ONLY this JSON:
 
   // Grounded answer, reply short + a link to the relevant contract or playbook.
   const validContract = contractIndex.find((c) => c.id === parsed.contractId);
+  // The company's brand, not the default: this is a reply to their own mail.
+  const { brand: replyBrand } = await companyBrand(company.id as string);
   const link = validContract
-    ? `${appUrl()}/review/${validContract.id}`
-    : `${appUrl()}/app/legal/playbook`;
-  const linkLabel = validContract ? `View the contract in Zane: ${link}` : `Your playbook in Zane: ${link}`;
+    ? `${appUrl(replyBrand)}/review/${validContract.id}`
+    : `${appUrl(replyBrand)}/app/legal/playbook`;
+  const linkLabel = validContract ? `View the contract in ${replyBrandRecord.name}: ${link}` : `Your playbook in ${replyBrandRecord.name}: ${link}`;
 
   await threadReplyText(ctx(validContract?.id), {
     to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-    text: `${parsed.answer}\n\n${linkLabel}\n\nZane`,
+    text: `${parsed.answer}\n\n${linkLabel}\n\n${replyBrandRecord.name}`,
   });
   await markStatus("ANSWERED");
   console.log(`[question] ${sender}: answered (scope=${parsed.scope}${validContract ? ", contract " + validContract.id : ""})`);

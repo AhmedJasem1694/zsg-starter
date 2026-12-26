@@ -28,10 +28,19 @@ import { audit } from "./auditLogger.js";
 type PBRecord = Record<string, any>;
 
 import { emailLinkOrigin } from "../lib/canonicalOrigin.js";
+import { companyBrand, companyBrandRecord } from "../lib/companyBrand.js";
+import { FALLBACK_BRAND, type BrandId } from "../../shared/brand.js";
 
 import { uploadPath } from "../lib/uploadsDir.js";
-/** Resolved per call: the configured host may be one that does not resolve. */
-const appUrl = () => emailLinkOrigin();
+/**
+ * Resolved per call: the configured host may be one that does not resolve.
+ *
+ * Takes a brand because this is a reply to a company's own inbound mail and
+ * there is no request to read a Host from. A business-package company that
+ * emails its contracts in must get a reply pointing at its own host, not at
+ * the other brand's. See brandForPackage() in shared/brand.ts.
+ */
+const appUrl = (brandId: BrandId = FALLBACK_BRAND) => emailLinkOrigin(brandId);
 
 interface IntentParams {
   counterparty?: string;
@@ -210,6 +219,14 @@ export async function processDraftByEmail(input: {
   threadId?: string;
 }): Promise<void> {
   const { company, sender, subject, messageId, intentParams, inboundRecordId } = input;
+
+  /**
+   * The brand this company should be written to as. Resolved once per
+   * handler: every reply below signs itself and some quote a support
+   * address, and all of them used to name the legal brand regardless of
+   * who was writing in.
+   */
+  const replyBrandRecord = await companyBrandRecord(company.id as string);
   const fromAddr = (company["inbound_email"] as string) || undefined;
   const replySubject = subject ? `Re: ${subject}` : "Your first draft";
   const companyName = ((company["name"] as string) ?? "").trim() || "Your company";
@@ -224,7 +241,7 @@ export async function processDraftByEmail(input: {
     const requested = intentParams.documentType?.trim() || "that document";
     await threadReplyText(ctx(), {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: `First drafts are currently available for NDAs, services agreements, and variation letters. For ${requested} I can review a counterparty draft instead, just forward it to me.\n\nZane`,
+      text: `First drafts are currently available for NDAs, services agreements, and variation letters. For ${requested} I can review a counterparty draft instead, just forward it to me.\n\n${replyBrandRecord.name}`,
     });
     if (inboundRecordId) await pb.collection("inbound_emails").update(inboundRecordId, { status: "OUT_OF_SCOPE" }).catch(() => {});
     console.log(`[draft] out of scope (${requested}) for ${sender}`);
@@ -254,7 +271,7 @@ export async function processDraftByEmail(input: {
     console.error(`[draft] generation failed for ${sender}:`, (err as Error)?.message);
     await threadReplyText(ctx(), {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: `Sorry, I couldn't generate that draft just now. Please try again or contact ahmed@zanelegal.ai.\n\nZane`,
+      text: `Sorry, I couldn't generate that draft just now. Please try again or contact ${replyBrandRecord.supportEmail}.\n\n${replyBrandRecord.name}`,
     });
     if (inboundRecordId) await pb.collection("inbound_emails").update(inboundRecordId, { status: "FAILED" }).catch(() => {});
     return;
@@ -295,7 +312,9 @@ export async function processDraftByEmail(input: {
   const toConfirmNote = content.toConfirm.length > 0
     ? `Items needing your input are marked TO CONFIRM${content.toConfirm.length <= 6 ? `:\n${content.toConfirm.map((t) => `  • ${t}`).join("\n")}` : ` (${content.toConfirm.length} items in the document)`}.`
     : "Items needing your input are marked TO CONFIRM.";
-  const reviewUrl = docId ? `${appUrl()}/review/${docId}` : "";
+  // The company's brand, not the default: this is a reply to their own mail.
+  const { brand: replyBrand } = await companyBrand(company.id as string);
+  const reviewUrl = docId ? `${appUrl(replyBrand)}/review/${docId}` : "";
 
   // 3d: if the draft is for a known counterparty, pre-empt their likely pushback
   // as TO CONFIRM notes (advisory, these are NOT written into the draft text).

@@ -102,6 +102,33 @@ That is all. Nothing else reads a hostname.
 railway api 'mutation { serviceDomainCreate(input: { environmentId: "<env>", serviceId: "<service>", targetPort: 8080 }) { id domain } }'
 ```
 
+#### Inbound email and brand
+
+**The address is brand-independent, deliberately.** Every company has one
+`{slug}@inbox.zanelegal.ai` address (`INBOUND_EMAIL_DOMAIN`), whichever package
+it holds, and one Mailgun route delivers all of it to
+`POST /api/inbound-email`. Recipient-to-company resolution, sender
+authorisation and signature verification are all keyed on the address and the
+company, never on a hostname. A second inbound domain would mean a second
+Mailgun route and a second set of DNS records to buy nothing: the address is
+infrastructure, like the shared sending domain.
+
+**The replies were not, and that was a bug.** Three inbound paths answer a
+customer by email, and all three named the legal brand regardless of who had
+written in: `emailReview.ts`, `emailQuestion.ts` and `draftGenerator.ts`. A
+business-package company that forwarded a contract got back a message signed
+"Zane", linking to the legal host and quoting the legal brand's support
+address. All three now resolve the company's brand once per handler through
+`companyBrandRecord()` in `server/lib/companyBrand.ts` and use it for the
+sign-off, the link domain and the support address.
+
+Two things that caught this out and are worth knowing. `buildResultText()` in
+`emailReview.ts` signs the review summary and is a pure function with no
+company in scope, so it takes the brand name as a parameter. And
+`GENERAL_REFUSAL` in `emailQuestion.ts` was a module constant with the
+sign-off baked in; a constant cannot know which brand is replying, so it is now
+a function of the brand name.
+
 #### Packages
 
 Separate from brand. Brand is which door someone came in through; **package** is what their company bought, stored on `companies.package` as `legal`, `business` or `both`.

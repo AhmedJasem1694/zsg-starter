@@ -28,10 +28,19 @@ import { buildCounterpartyJudgmentMemory, judgmentReviewNote } from "./counterpa
 type PBRecord = Record<string, any>;
 
 import { emailLinkOrigin } from "../lib/canonicalOrigin.js";
+import { companyBrand, companyBrandRecord } from "../lib/companyBrand.js";
+import { BRANDS, FALLBACK_BRAND, type BrandId } from "../../shared/brand.js";
 
 import { uploadPath } from "../lib/uploadsDir.js";
-/** Resolved per call: the configured host may be one that does not resolve. */
-const appUrl = () => emailLinkOrigin();
+/**
+ * Resolved per call: the configured host may be one that does not resolve.
+ *
+ * Takes a brand because this is a reply to a company's own inbound mail and
+ * there is no request to read a Host from. A business-package company that
+ * emails its contracts in must get a reply pointing at its own host, not at
+ * the other brand's. See brandForPackage() in shared/brand.ts.
+ */
+const appUrl = (brandId: BrandId = FALLBACK_BRAND) => emailLinkOrigin(brandId);
 
 export interface InboundAttachment {
   filename: string;       // on-disk name in ./uploads
@@ -197,7 +206,7 @@ export function buildResultHtml(opts: {
 </table></td></tr></table></body></html>`;
 }
 
-export function buildResultText(opts: { filename: string; verdict: ResultSummary; founder: boolean; reviewUrl: string; counterpartyNote?: string }): string {
+export function buildResultText(opts: { filename: string; verdict: ResultSummary; founder: boolean; reviewUrl: string; counterpartyNote?: string; brandName?: string }): string {
   const { filename, verdict, founder, reviewUrl, counterpartyNote } = opts;
   const lines = [`Zane, contract review: ${filename}`, "", `Verdict: ${verdict.verdictLabel}`, ""];
   if (verdict.issues.length > 0) {
@@ -219,7 +228,8 @@ export function buildResultText(opts: { filename: string; verdict: ResultSummary
   if (counterpartyNote) {
     lines.push(counterpartyNote, "");
   }
-  lines.push(`View full review: ${reviewUrl}`, "", "Zane");
+  // Signed with the brand that is writing, not with a constant.
+  lines.push(`View full review: ${reviewUrl}`, "", opts.brandName ?? BRANDS[FALLBACK_BRAND].name);
   return lines.join("\n");
 }
 
@@ -236,6 +246,14 @@ export async function processReviewByEmail(input: {
   threadId?: string;
 }): Promise<void> {
   const { company, sender, subject, messageId, attachments, intentParams, inboundRecordId } = input;
+
+  /**
+   * The brand this company should be written to as. Resolved once per
+   * handler: every reply below signs itself and some quote a support
+   * address, and all of them used to name the legal brand regardless of
+   * who was writing in.
+   */
+  const replyBrandRecord = await companyBrandRecord(company.id as string);
   const fromAddr = (company["inbound_email"] as string) || undefined;
   const replySubject = subject ? `Re: ${subject}` : "Re: your contract";
   const threadId = input.threadId ?? "";
@@ -246,7 +264,7 @@ export async function processReviewByEmail(input: {
   if (!contract) {
     await threadReplyText(ctx(), {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: "Thanks, but I didn't find a contract attached. Forward the PDF or Word file and I'll review it against your playbook.\n\nZane",
+      text: "Thanks, but I didn't find a contract attached. Forward the PDF or Word file and I'll review it against your playbook.\n\n" + replyBrandRecord.name,
     });
     if (inboundRecordId) await pb.collection("inbound_emails").update(inboundRecordId, { status: "NO_ATTACHMENT" }).catch(() => {});
     return;
@@ -272,7 +290,7 @@ export async function processReviewByEmail(input: {
     console.error("[email-review] could not create document:", (err as Error)?.message);
     await threadReplyText(ctx(), {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: "Sorry, something went wrong setting up the review. Please try again or contact ahmed@zanelegal.ai.\n\nZane",
+      text: "Sorry, something went wrong setting up the review. Please try again or contact ${replyBrandRecord.supportEmail}.\n\n" + replyBrandRecord.name,
     });
     return;
   }
@@ -292,14 +310,16 @@ export async function processReviewByEmail(input: {
   }).catch(() => {});
 
   const founder = isFounderCompany(company);
-  const reviewUrl = `${appUrl()}/review/${doc.id}`;
+  // The company's brand, not the default: this is a reply to their own mail.
+  const { brand: replyBrand } = await companyBrand(company.id as string);
+  const reviewUrl = `${appUrl(replyBrand)}/review/${doc.id}`;
 
   const docCtx = ctx(doc.id as string);
 
   // 3b. Immediate acknowledgement, in-thread.
   await threadReplyText(docCtx, {
     to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-    text: `On it. Reviewing ${contract.originalName} against your playbook now. You'll have the result shortly.\n\nZane`,
+    text: `On it. Reviewing ${contract.originalName} against your playbook now. You'll have the result shortly.\n\n${replyBrandRecord.name}`,
   });
 
   // 3a (cont). Run the existing full pipeline; resolves on COMPLETE, throws on failure.
@@ -309,7 +329,7 @@ export async function processReviewByEmail(input: {
     console.error(`[email-review] pipeline failed for ${doc.id}:`, (err as Error)?.message);
     await threadReplyText(docCtx, {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: `I hit a problem reviewing ${contract.originalName}. You can retry from Zane: ${reviewUrl}\n\nZane`,
+      text: `I hit a problem reviewing ${contract.originalName}. You can retry from Zane: ${reviewUrl}\n\n${replyBrandRecord.name}`,
     });
     if (inboundRecordId) await pb.collection("inbound_emails").update(inboundRecordId, { status: "FAILED" }).catch(() => {});
     return;
@@ -336,7 +356,7 @@ export async function processReviewByEmail(input: {
     .join("\n\n");
 
   const html = buildResultHtml({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote });
-  const text = buildResultText({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote });
+  const text = buildResultText({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote, brandName: replyBrandRecord.name });
 
   await threadReplyHtml(docCtx, {
     to: sender, from: fromAddr, inReplyTo: messageId,

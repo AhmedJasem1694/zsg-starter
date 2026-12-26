@@ -12,7 +12,14 @@
  */
 
 import { pb } from "../pb.js";
-import { brandForPackage, packageOf, type BrandId, type PackageId } from "../../shared/brand.js";
+import {
+  BRANDS,
+  brandForPackage,
+  packageOf,
+  type Brand,
+  type BrandId,
+  type PackageId,
+} from "../../shared/brand.js";
 
 export interface CompanyBrand {
   package: PackageId;
@@ -34,4 +41,16 @@ export async function companyBrand(companyId: string): Promise<CompanyBrand> {
     .catch(() => null);
   const pkg = packageOf(record?.["package"] as string | undefined);
   return { package: pkg, brand: brandForPackage(pkg) };
+}
+
+/**
+ * The full brand a company should be written to as.
+ *
+ * For the inbound reply paths, which sign their messages and quote a support
+ * address. Those were hardcoded to the legal brand, so a business-package
+ * company that emailed its contracts in got a reply signed with the other
+ * brand's name and pointing at the other brand's mailbox.
+ */
+export async function companyBrandRecord(companyId: string): Promise<Brand> {
+  return BRANDS[(await companyBrand(companyId)).brand];
 }
