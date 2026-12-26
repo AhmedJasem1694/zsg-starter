@@ -366,13 +366,24 @@ The production guard keys off `NODE_ENV === "production"`, so confirm that varia
 
 ### Email DNS: what is actually missing
 
-Verified against live DNS on 7 November 2026. `zanelegal.ai` publishes **no Resend records at all**: no SPF, no DKIM at `resend._domainkey`, no DMARC, and nothing on `send.zanelegal.ai`. So even once `RESEND_API_KEY` is set, the sending domain is unverified and every send returns **403**. Two separate blockers, not one.
+Verified against live DNS on 7 November 2026 and unchanged when re-checked on 26 December 2026. `zanelegal.ai` publishes **no Resend records at all**: no SPF, no DKIM at `resend._domainkey`, no DMARC, and nothing on `send.zanelegal.ai`. So even once `RESEND_API_KEY` is set, the sending domain is unverified and every send returns **403**. Two separate blockers, not one.
 
 **The records cannot be written in advance.** Resend generates the DKIM keypair per domain when the domain is added, and the MX value embeds the SES region the account is assigned. They are outputs of adding the domain in Resend, not inputs to it. The order is: add the domain in Resend, read the records it produces, publish those, then verify.
 
 **Verify the subdomain, never the root.** `zanelegal.ai` MX points at `smtp.google.com`: Google Workspace carries the mail. Adding Resend's MX at the root would break the inbox. Use `send.zanelegal.ai`, which is also Resend's own recommendation.
 
 **DNS is Namecheap BasicDNS** (`dns1/dns2.registrar-servers.com`). No API token exists in this repo or the environment, so records are added by hand in the Namecheap dashboard. Namecheap's Host column takes the name *relative to the domain*, so `send` and `resend._domainkey`, not the fully-qualified names Resend displays.
+
+**The four records, and where each value comes from.** Only the first is knowable in advance; the rest are generated when the domain is added in Resend. Namecheap's Host column takes the name *relative to* the domain, which is the column on the right.
+
+| # | Type | What Resend shows | Namecheap Host | Value |
+|---|---|---|---|---|
+| 1 | MX | `send.zanelegal.ai` | `send` | `feedback-smtp.<region>.amazonses.com`, priority 10. The region is assigned to your Resend account; read it off the screen, do not guess it. |
+| 2 | TXT | `send.zanelegal.ai` | `send` | `v=spf1 include:amazonses.com ~all` |
+| 3 | TXT | `resend._domainkey.send.zanelegal.ai` | `resend._domainkey.send` | `p=MIGfMA0GCSq…` — the DKIM public key, generated per domain. Long, and Namecheap will accept it in one field. |
+| 4 | TXT | `_dmarc.zanelegal.ai` | `_dmarc` | `v=DMARC1; p=none;` to start. Optional for verification, wanted for deliverability. |
+
+Two traps, both of which have already cost a session here. Namecheap's BasicDNS does **not** bump the zone's SOA serial when a record is edited, so an unchanged serial proves nothing about whether a change saved; check by querying `dns1.registrar-servers.com` directly. And records have gone missing after a save in that panel before, so re-query after saving rather than trusting the screen.
 
 **Changing the sending domain means changing `SMTP_FROM`.** It defaults to `Zane <approvals@zanelegal.ai>`. Verify `send.zanelegal.ai` and it must become `Zane <approvals@send.zanelegal.ai>` or sends are still refused. This fails safe rather than silently: `sendingDomain()` reads the domain out of `SMTP_FROM`, and `isEmailUsable()` refuses when that domain is not verified at the provider, so the monthly report claims no period and the mismatch shows in `/api/health` under `email.verification.sendingDomain`.
 
