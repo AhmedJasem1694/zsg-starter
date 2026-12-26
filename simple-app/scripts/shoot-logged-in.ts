@@ -124,6 +124,19 @@ async function main() {
         await cdp.send("Page.navigate", { url: origin + route });
         await sleep(3500);
 
+        /**
+         * Expand every collapsed nav group before looking.
+         *
+         * The sidebar opens only the group containing the current route, so a
+         * screenshot taken as-is shows two collapsed headings and proves
+         * nothing about what is inside them. Bulk Review lives under
+         * Contracts, which is exactly the item a package is meant to remove.
+         */
+        await cdp.send("Runtime.evaluate", {
+          expression: `Array.from(document.querySelectorAll('aside nav button[aria-expanded="false"]')).forEach(b => b.click())`,
+        });
+        await sleep(600);
+
         const probe = await cdp.send<{ result: { value: string } }>("Runtime.evaluate", {
           expression: `JSON.stringify({
             brand: (window.__BRAND__ || {}).id || null,
