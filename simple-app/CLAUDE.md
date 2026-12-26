@@ -60,9 +60,73 @@ Watch folder integrations that auto-review contracts dropped into a connected fo
 - `client/src/pages/Dashboard.tsx`: upload widget + document list; auto-refetches every 3s while any document is `PROCESSING`
 - `client/src/pages/ReviewDetail.tsx`: renders per-clause RAG cards with expand/collapse; calls `saveFeedback` on Accept/Escalate/Dismiss
 
+### Two brands, one deployment
+
+One Node service, one PocketBase, one volume, one database serve two brands. Which brand a visitor sees is decided by the hostname they arrived on, resolved **per request from the `Host` header, on the server**, and handed to the client in the HTML.
+
+| Brand | Hosts | Package default |
+|---|---|---|
+| `legal` | `zanelegal.ai`, `www.zanelegal.ai`, `app.zanelegal.ai`, `zsg-starter-production.up.railway.app` | `legal` |
+| `business` | whatever `BUSINESS_HOST` names | `business` |
+
+Anything else gets the legal brand.
+
+**Review and decision data are shared across brands and are never forked.** The same contracts, reviews, clause outcomes, approvals and audit entries, in the same tables, whichever host wrote them. A brand changes the name on the page, the address the page is indexed under, the address an email comes from and the link inside it. It changes nothing a customer's work is recorded in. If you ever find yourself adding a `brand` column to a data table, stop: that is a second product, not a second brand, and it needs a conversation rather than a migration.
+
+**Everything lives in `shared/brand.ts`.** One file, imported by the server and the client, holding the host mapping and each brand's name, wordmark, tagline, proposition, canonical domain, support address, From address, cookie domain and static assets.
+
+**The client is told its brand; it never decides.** `server/lib/brandHtml.ts` substitutes the brand into `client/index.html` per request and injects `window.__BRAND__`, which `client/src/lib/brand.ts` reads. It is a substitution rather than a `/api/brand` call because the crawler that reads the title and the Open Graph tags never runs a fetch, so those tags have to be right in the HTML as served. **Never read `window.location.hostname` to decide a brand.** That is a second resolver to keep in step with the first, and it is wrong for every alias the server knows about and the client does not.
+
+**Two questions that look like one.** "Which brand is this host serving?" and "which address should this page be indexed under?" are different. `matchBrandId()` answers the second honestly, returning `null` for a host it does not know; `resolveBrandId()` applies the legal fallback and answers the first. An unrecognised host therefore shows the legal brand but canonicalises to *itself*, so a preview deployment does not tell a crawler it is production.
+
+**Cookies are per brand, and this is not cosmetic.** The auth cookie was pinned to `domain: ".zanelegal.ai"`, which is never sent to a `*.up.railway.app` host, and `up.railway.app` is on the public suffix list so no `Domain` attribute can cover it. A brand with no domain of its own gets `cookieDomain: null`, meaning host-scoped. Get this wrong and login appears to succeed while every request after it arrives unauthenticated. `/api/health` reports the resolved `cookies.domain` per host for exactly this reason.
+
+**CORS names both brands one origin at a time.** `brandOrigins()` builds the allowlist from the brand config. Do not replace it with a suffix match on `.up.railway.app`: that would let every project Railway hosts call this API with credentials.
+
+**Mail has no `Host`.** A scheduled report runs from a timer and an approval request can be raised by the inbound-email pipeline, so neither can resolve a brand the usual way. Both use `brandForPackage()` on the company's package instead, via `server/lib/companyBrand.ts`. A `both` account gets the legal brand because something has to be chosen.
+
+**Both brands currently send from `approvals@zanelegal.ai`** and differ only in the display name. A business sending domain has to be verified at the provider first, and an unverified sender is rejected outright rather than delivered unbranded, so a business-branded From is a DNS change away, not a config change away.
+
+#### Adding a real domain later
+
+Two steps.
+
+1. In `shared/brand.ts`, add the hostname to that brand's `hosts`, set its `canonicalDomain` to the host it should be indexed under, and set `cookieDomain` to `.example.com` if sessions should span its subdomains.
+2. `railway domain --service zsg-starter --port 8080 your-domain.com`, then add the DNS records it prints.
+
+That is all. Nothing else reads a hostname.
+
+**Generating a second Railway-provided domain is not something the CLI will do.** `railway domain` refuses once a service domain exists and just lists what is there. The API behind it has no such rule:
+
+```
+railway api 'mutation { serviceDomainCreate(input: { environmentId: "<env>", serviceId: "<service>", targetPort: 8080 }) { id domain } }'
+```
+
+#### Packages
+
+Separate from brand. Brand is which door someone came in through; **package** is what their company bought, stored on `companies.package` as `legal`, `business` or `both`.
+
+An empty value means `both`, and that default is load-bearing: every company predates the field, so anything else would have taken a page away from existing customers the moment the business host went up. `packageOf()` in `shared/brand.ts` is the only place that normalisation lives; never compare the raw column.
+
+`featuresFor()` maps a package to three flags, read by the navigation (`AppLayout.tsx`), the route guards (`RequirePackage` in `App.tsx`) and the report, all through `usePackage()` so they cannot disagree:
+
+| Feature | `legal` | `business` | Covers |
+|---|---|---|---|
+| `executive` | no | yes | Portfolio Risk, and the board pack and monthly report exports on it |
+| `bulkReview` | yes | no | `/app/legal/bulk-review` |
+| `playbookEditing` | yes | no | `/app/legal/playbook` |
+
+Note there is no `/executive` route and never has been. The executive surface **is** the Portfolio page plus its two export buttons, so that is what `executive` gates.
+
+**This is not a security boundary.** The API does not enforce packages and the page components are in the bundle either way. It stops a customer being shown something they did not buy; it does not stop them reaching it. If it ever needs to be a boundary, the enforcement goes on the routes in `server/routes.ts`.
+
 ### Public marketing site
 
 The pages anyone can reach without signing in: `/`, `/security`, `/privacy`, `/terms`, `/case-study`, `/resources/*`, and a 404 for everything else.
+
+**There are two homepages**, chosen by brand at `/`. `Landing.tsx` is the finance-first page and serves the business brand; `LegalLanding.tsx` is the pre-October page restored from commit `320ef74` and serves the legal brand. Both are the same path: giving the legal homepage its own URL would put a second address on the same page for a crawler to index.
+
+Their copy is arranged differently and deliberately so. `Landing.tsx` holds none of its own strings; `LegalLanding.tsx` still holds its copy inline, because moving 660 lines of strings in the same pass that audited every sentence in them would have made a diff where a reworded line and a relocated line looked identical. Its claims manifest and the full before-and-after record of that audit are in `content/homepageLegal.ts`. Move the copy out when that page next gets structural work.
 
 **Copy lives in `client/src/content/`, never in JSX.** Three files:
 
@@ -83,6 +147,8 @@ A component that hardcodes a sentence is a bug. The point is that the whole site
 Sections whose layout has outgrown the shared `Section` shell move to their own component and are registered in `GRADUATED` in `Landing.tsx`; each then owns its own background tone.
 
 **The claims register is the rule that matters.** Any sentence on the public site stating what Zane does must map to an entry in `ALLOWED_CLAIMS` in `client/src/content/claims.ts`. If it does not map, do not write it.
+
+Claims carry an optional `brand` of `legal`, `business` or `both`, defaulting to `both`. This is **not** about truth: both brands run the same code against the same database, so every claim is true on both. It records which brand's pages a line belongs on. Only two entries are scoped today, both because they name a screen the other brand's default package does not include: `portfolio-total-value` names the board pack, and `playbook-baseline` ends "and can be edited". `NOT_YET_CLAIMS` is deliberately **not** scoped, because a thing that is not true is not true on either host.
 
 - Each allowed claim carries `provenBy`: the file and line that make it true. Open it and check before editing the claim.
 - Many carry a `limit` recording what a copywriter must not over-reach into. Those limits exist because the over-reach already happened once.
@@ -273,7 +339,11 @@ POCKETBASE_ADMIN_EMAIL=admin@zane.local       # local dev only, see below
 POCKETBASE_ADMIN_PASSWORD=changeme1234        # local dev only, see below
 OPENROUTER_API_KEY=sk-or-...
 JWT_SECRET=<48 random bytes>                  # REQUIRED in production, see below
+APP_URL=https://www.zanelegal.ai              # the LEGAL brand only, see below
+BUSINESS_HOST=                                # the host that means the business brand
 ```
+
+`APP_URL` names the legal brand and only the legal brand: it is one value and the deployment serves two, so the business brand takes its email links from `BUSINESS_HOST`. `BUSINESS_HOST` is a bare hostname, read at request time rather than at boot, and leaving it unset is a supported state in which every host serves the legal brand exactly as before. See "Two brands, one deployment" above.
 
 **The server refuses to start in production without real credentials.** Two checks run at the top of `server/env.ts`, before anything binds a port, and both are reported in one run so a misconfigured deployment learns everything at once.
 
