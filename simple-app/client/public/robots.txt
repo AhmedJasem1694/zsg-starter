@@ -1,3 +1,8 @@
+# SUPERSEDED. This file is no longer served: server/lib/seoFiles.ts
+# answers /robots.txt ahead of the static middleware, because the
+# deployment serves two brands and a file cannot vary by hostname.
+# Edit that module. Editing this one does nothing.
+
 # The public marketing site is crawlable. Everything behind a login is not:
 # those routes render nothing without a session, so indexing them produces
 # empty results and leaks the shape of the application for no benefit.

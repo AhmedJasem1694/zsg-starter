@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Only pages that are finished and meant to be found. The legal pages are
+<!-- SUPERSEDED. This file is no longer served: server/lib/seoFiles.ts answers
+     /sitemap.xml ahead of the static middleware, because the deployment serves
+     two brands and a file cannot vary by hostname. Edit that module; editing
+     this one does nothing.
+
+     Only pages that are finished and meant to be found. The legal pages are
      listed because they must be reachable, even while they carry their draft
      banner. Regenerate the lastmod dates when the content changes. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

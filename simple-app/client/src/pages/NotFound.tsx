@@ -9,8 +9,12 @@
 
 import { Link } from "react-router-dom";
 import { ZaneLogo } from "@/components/ZaneLogo";
+import { useBrand } from "@/lib/brand";
 
 export default function NotFound() {
+  // The name in the footer belongs to whichever brand served the page.
+  const brand = useBrand();
+
   return (
     <div className="min-h-screen flex flex-col bg-navy-950 text-[#F8FAFC]">
       <header className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
@@ -50,7 +54,7 @@ export default function NotFound() {
 
       <footer className="border-t border-line-dark/60">
         <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 text-xs text-slate-400">
-          &copy; {new Date().getFullYear()} Zane. All rights reserved.
+          &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.
         </div>
       </footer>
     </div>

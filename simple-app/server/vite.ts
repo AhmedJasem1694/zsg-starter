@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import { renderBrandedHtml } from "./lib/brandHtml.js";
+import { registerSeoFiles } from "./lib/seoFiles.js";
 import fs from "fs";
 import path from "path";
 import { createServer as createViteServer, createLogger } from "vite";
@@ -40,6 +41,11 @@ export async function setupVite(app: Express, server: Server) {
     server: serverOptions,
     appType: "custom",
   });
+
+  // Ahead of Vite's static middleware, which would otherwise serve the
+  // superseded files out of client/public. Dev and production disagreeing
+  // about what a crawler is told is how this gets found after deploy.
+  registerSeoFiles(app);
 
   app.use(vite.middlewares);
   app.use("*", async (req, res, next) => {
@@ -84,9 +90,15 @@ export function serveStatic(app: Express) {
     );
   }
 
+  // Before express.static, and that order is the whole point: both files still
+  // exist on disk from when one deployment meant one hostname, and static
+  // would answer with the legal brand's copy on both hosts.
+  registerSeoFiles(app);
+
   // index:false matters. express.static otherwise answers "/" with index.html
-  // straight off disk, before the handler below that substitutes __SITE_URL__,
-  // so the homepage would ship the raw token while every other path resolved.
+  // straight off disk, before the handler below that substitutes the brand
+  // tokens, so the homepage would ship raw placeholders while every other path
+  // resolved.
   app.use(express.static(distPath, { index: false }));
 
   /**

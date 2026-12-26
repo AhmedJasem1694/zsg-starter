@@ -14,6 +14,7 @@
 import { AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ZaneLogo } from "@/components/ZaneLogo";
+import { useBrand } from "@/lib/brand";
 import {
   LEGAL_BANNER,
   LEGAL_GAP_PATTERN,
@@ -66,6 +67,9 @@ function LegalText({ children }: { children: string }) {
 }
 
 export function LegalLayout({ page }: { page: LegalPage }) {
+  // The name in the footer belongs to whichever brand served the page.
+  const brand = useBrand();
+
   // Counted rather than hardcoded, so the banner cannot claim a page is closer
   // to finished than it is once someone fills a blank in.
   const gaps = outstandingGaps(page).length;
@@ -154,7 +158,7 @@ export function LegalLayout({ page }: { page: LegalPage }) {
 
       <footer className="border-t border-border/40 py-8 px-6 mt-auto">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
-          <span>&copy; {new Date().getFullYear()} Zane. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
           <div className="flex gap-4">
             <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
