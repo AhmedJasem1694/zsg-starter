@@ -108,51 +108,9 @@ const PLAYBOOK: Array<{
 // ─── Counterparty contracts + reviews + decision events ────────────────────────
 // rag drives the review card colour; action drives the counterparty intelligence
 // (accepted -> got our position; modified/overridden -> they pushed back).
-type Decision = { cat: string; rag: "GREEN" | "AMBER" | "RED"; action: "accepted" | "modified" | "overridden"; final: string; reason: string; summary: string; reasonCategory?: string; reasonText?: string };
-type Contract = { counterparty: string; name: string; type: string; value: number; decisions: Decision[] };
-
-const CONTRACTS: Contract[] = [
-  // Acme Technologies Ltd, generally agreeable, accepts our preferred liability cap.
-  { counterparty: "Acme Technologies Ltd", name: "Acme Technologies, Master Services Agreement", type: "MSA", value: 180_000, decisions: [
-    { cat: "LIABILITY_CAP", rag: "GREEN", action: "accepted", final: "24 months of fees, data protection and IP carved out", reason: "Counterparty accepted our preferred cap", summary: "Liability capped at 24 months of fees with data and IP carve-outs, matching our preferred position." },
-    { cat: "INDEMNITY", rag: "GREEN", action: "accepted", final: "Counterparty IP and data protection indemnity, uncapped", reason: "Accepted our indemnity position", summary: "Counterparty gives uncapped IP and data protection indemnities." },
-    { cat: "DATA_PRIVACY", rag: "GREEN", action: "accepted", final: "UK GDPR Article 28 DPA, UK data residency", reason: "DPA in line with playbook", summary: "Compliant Article 28 DPA with UK residency and 72-hour breach notice." },
-  ] },
-  { counterparty: "Acme Technologies Ltd", name: "Acme Technologies, Data Processing Agreement", type: "DPA", value: 0, decisions: [
-    { cat: "LIABILITY_CAP", rag: "GREEN", action: "accepted", final: "24 months of fees, data breach uncapped", reason: "Accepted preferred cap", summary: "24 month cap with uncapped data breach liability." },
-    { cat: "DATA_PRIVACY", rag: "GREEN", action: "accepted", final: "Sub-processors by prior consent, UK residency", reason: "Strong DPA terms", summary: "Sub-processors only by prior written consent, audit rights included." },
-  ] },
-  { counterparty: "Acme Technologies Ltd", name: "Acme Technologies, SaaS Order Form 2025", type: "SaaS_AGREEMENT", value: 95_000, decisions: [
-    { cat: "LIABILITY_CAP", rag: "AMBER", action: "modified", final: "18 months of fees, carve-outs retained", reason: "Counterparty pushed to 18 months on a lower-value order", summary: "Cap negotiated to 18 months of fees on this order, carve-outs retained." },
-    { cat: "INDEMNITY", rag: "AMBER", action: "modified", final: "Mutual indemnity, capped except IP and data", reason: "Moved to a mutual indemnity", summary: "Indemnity became mutual, capped except IP and data limbs." },
-    { cat: "AUTO_RENEWAL", rag: "RED", action: "accepted", final: "Renews automatically for 12 months, 14 day notice window retained", reason: "Order form signed to hit the go-live date before the renewal terms were negotiated", summary: "Renews automatically for successive 12 month terms. Notice of non-renewal must be given in the 14 days before expiry, well inside our 90 day red line.", reasonCategory: "Commercial pressure", reasonText: "Go-live date drove the signature; the renewal window was accepted as drafted and needs reopening before the next term." },
-  ] },
-
-  // Nexus Solutions Ltd, consistently pushes back on liability, typical counter 12 months.
-  { counterparty: "Nexus Solutions Ltd", name: "Nexus Solutions, Master Services Agreement", type: "MSA", value: 240_000, decisions: [
-    { cat: "LIABILITY_CAP", rag: "AMBER", action: "accepted", final: "12 months of fees, carve-outs retained", reason: "Counterparty countered to a 12 month cap", summary: "Cap negotiated down to 12 months of fees, the counterparty's standard counter.", reasonCategory: "Strategic relationship", reasonText: "Multi-year strategic account; accepted their 12 month counter to keep the relationship moving." },
-    { cat: "PAYMENT_TERMS", rag: "GREEN", action: "accepted", final: "30 days, CPI-capped increases", reason: "Accepted our payment terms", summary: "30 day terms with CPI-capped annual increases." },
-  ] },
-  { counterparty: "Nexus Solutions Ltd", name: "Nexus Solutions, Software Licence Agreement", type: "MSA", value: 130_000, decisions: [
-    { cat: "LIABILITY_CAP", rag: "AMBER", action: "accepted", final: "12 months of fees, carve-outs retained", reason: "Counterparty countered to a 12 month cap again", summary: "Cap settled at 12 months of fees, consistent with their prior position." },
-    { cat: "PAYMENT_TERMS", rag: "GREEN", action: "accepted", final: "30 days from valid invoice", reason: "Accepted payment terms", summary: "30 day payment terms accepted." },
-  ] },
-  { counterparty: "Nexus Solutions Ltd", name: "Nexus Solutions, Statement of Work Q1 2025", type: "MSA", value: 70_000, decisions: [
-    { cat: "LIABILITY_CAP", rag: "RED", action: "accepted", final: "12 months of fees, data breach NOT carved out (escalated to GC)", reason: "Counterparty refused to carve out data breach; escalated and accepted under protest for this low-value SOW", summary: "Counterparty refused the data breach carve-out, breaching a red line. Escalated to GC.", reasonCategory: "One off exception", reasonText: "Low-value SOW; accepted the data breach exposure under protest this once, not a precedent for Nexus." },
-    { cat: "INDEMNITY", rag: "AMBER", action: "modified", final: "Mutual indemnity with caps", reason: "Negotiated to mutual", summary: "Indemnity negotiated to mutual with caps." },
-  ] },
-
-  // DataFlow Technologies, mixed, negotiates IP and payment terms.
-  { counterparty: "DataFlow Technologies", name: "DataFlow Technologies, Reseller Agreement", type: "MSA", value: 150_000, decisions: [
-    { cat: "IP_OWNERSHIP", rag: "AMBER", action: "modified", final: "Perpetual licence to deliverables rather than assignment", reason: "Counterparty would license, not assign", summary: "Bespoke deliverables licensed perpetually rather than assigned." },
-    { cat: "CONFIDENTIALITY", rag: "GREEN", action: "accepted", final: "Mutual, 5 year survival", reason: "Accepted confidentiality terms", summary: "Mutual confidentiality surviving 5 years." },
-  ] },
-  { counterparty: "DataFlow Technologies", name: "DataFlow Technologies, API Integration Agreement", type: "SaaS_AGREEMENT", value: 60_000, decisions: [
-    { cat: "IP_OWNERSHIP", rag: "GREEN", action: "accepted", final: "Assignment of bespoke deliverables on payment", reason: "Accepted assignment", summary: "Counterparty assigned bespoke deliverables on payment." },
-    { cat: "CONFIDENTIALITY", rag: "GREEN", action: "accepted", final: "Mutual, 5 year survival", reason: "Accepted confidentiality terms", summary: "Mutual confidentiality surviving 5 years." },
-    { cat: "AUTO_RENEWAL", rag: "RED", action: "accepted", final: "Renews automatically for 12 months, no notice window and no uplift cap", reason: "Renewal terms not challenged at signature", summary: "Renews automatically for successive 12 month terms with no notice window at all, and the fee uplift on renewal is uncapped.", reasonCategory: "Missed at review", reasonText: "The renewal clause was not raised during the review; it breaches both limbs of the auto-renewal red line." },
-  ] },
-];
+import { CONTRACTS, type Contract, type Decision } from "../shared/demoSeed.js";
+// The data moved to shared/demoSeed.ts so the marketing figures can be
+// computed from it rather than typed. See the header there.
 
 // ─── Negotiation events (Section 3c vendor profiles) ───────────────────────────
 type Move = { thread: string; cat: string; round: number; proposer: "us" | "counterparty"; cp: string; us: string; movement: string; outcome: "proposed" | "countered" | "accepted" | "rejected" | "open"; landing: string };

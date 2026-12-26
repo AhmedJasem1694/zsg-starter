@@ -15,6 +15,7 @@
  */
 
 import { pb } from "../pb.js";
+import { computeFigures, type FigureRow, type Figures } from "../../shared/figures.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PBRecord = Record<string, any>;
@@ -39,6 +40,8 @@ export interface PortfolioPayload {
   signedDocs: number;
   byCounterparty: Array<{ name: string; red: number; amber: number; green: number; total: number; value: number }>;
   valueAtRisk: { RED: number; AMBER: number; GREEN: number; total: number };
+  /** The two named money figures. See shared/figures.ts. */
+  figures: Figures;
 }
 
 export async function computePortfolio(companyId: string): Promise<PortfolioPayload | null> {
@@ -52,13 +55,23 @@ export async function computePortfolio(companyId: string): Promise<PortfolioPayl
     ? completeDocIds.map((id) => `document = "${id}"`).join(" || ")
     : `id = "none"`;
 
-  const [results, allEscalations] = await Promise.all([
+  /**
+   * decision_events is fetched by company rather than by document filter: the
+   * collection is snake_case and links to a document through `contract`, not
+   * `document`, so the filter built above does not apply to it. Filtering in
+   * memory below is cheaper than building a second one.
+   */
+  const [results, allEscalations, decisions] = await Promise.all([
     pb.collection("review_results").getFullList({
       filter: completeDocFilter,
     }).catch(() => [] as PBRecord[]),
     pb.collection("review_results").getFullList({
       filter: `${completeDocFilter} && escalationRequired = true`,
       fields: "id,document",
+    }).catch(() => [] as PBRecord[]),
+    pb.collection("decision_events").getFullList({
+      filter: `company = "${companyId}"`,
+      fields: "id,contract,clause_category,human_action",
     }).catch(() => [] as PBRecord[]),
   ]);
 
@@ -159,6 +172,37 @@ export async function computePortfolio(companyId: string): Promise<PortfolioPayl
     valueAtRisk.total += v;
   }
 
+  /**
+   * Conceded value: contracts where a clause the review flagged Red or Amber
+   * was accepted anyway.
+   *
+   * Different question from value at risk, and deliberately overlapping with
+   * it. Value at risk is what is still wrong; this is what was given away on
+   * purpose. Both go through computeFigures in shared/figures.ts so that the
+   * Portfolio page, the monthly report and the board pack cannot define them
+   * differently, which they previously did.
+   */
+  const acceptedClauses = new Set(
+    decisions
+      .filter((d) => String(d["human_action"] ?? "").toLowerCase().includes("accept"))
+      .map((d) => `${d["contract"]}|${String(d["clause_category"] ?? "").toUpperCase()}`),
+  );
+
+  const figureRows: FigureRow[] = completeDocs.map((d) => ({
+    id: d.id,
+    value: docMeta.get(d.id)?.contractValue ?? 0,
+    clauses: results
+      .filter((r) => r["document"] === d.id)
+      .map((r) => ({
+        rag: String(r["ragStatus"] ?? ""),
+        accepted: acceptedClauses.has(
+          `${d.id}|${String(r["clauseCategory"] ?? "").toUpperCase()}`,
+        ),
+      })),
+  }));
+
+  const figures = computeFigures(figureRows);
+
   const topCat = topRedCategories[0];
   const insight = topCat
     ? `${topCat.category.replace(/_/g, " ")} is your most common risk issue across ${totalDocs} reviewed contract${totalDocs !== 1 ? "s" : ""}. Check your playbook position and consider whether your red line is calibrated correctly.`
@@ -169,5 +213,11 @@ export async function computePortfolio(companyId: string): Promise<PortfolioPayl
     totalDocuments: totalDocs, totalClauses: results.length,
     totalRedResults, escalationsOpen, totalValue, signedDocs,
     byCounterparty, valueAtRisk,
+    /**
+     * The two named figures, each with the label and one-line definition that
+     * must be printed beside it. Shipped together so a surface cannot render
+     * the number without the rule that produced it.
+     */
+    figures,
   };
 }

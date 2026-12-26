@@ -20,6 +20,7 @@ import {
   type MonthlyReportModel,
   type ReportSection,
 } from "../../../shared/monthlyReport";
+import { FIGURES } from "../../../shared/figures";
 import type { getPortfolio, ApprovalListItem } from "./api";
 import type { UploadedDocument } from "./types";
 import { brand } from "./brand";
@@ -164,6 +165,8 @@ function renderPrintableReport(model: MonthlyReportModel, origin: string): strin
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.muted, .muted { color: #94A3B8; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .defs { margin: 10px 0 0; font-size: 10.5px; color: #64748B; line-height: 1.55; }
+  .defs strong { color: #334155; font-weight: 600; }
   footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #94A3B8; }
 </style></head>
 <body><div class="wrap">
@@ -176,10 +179,15 @@ function renderPrintableReport(model: MonthlyReportModel, origin: string): strin
   <h2>The month at a glance</h2>
   <div class="stats">
     ${stat(`Contracts reviewed in ${esc(model.monthLabel)}`, String(model.reviewedCount))}
-    ${stat("Red-flag exposure", money(model.redExposure), model.redExposure > 0 ? "#DC2626" : "#16A34A")}
+    ${stat(FIGURES.valueAtRisk.label, money(model.figures.valueAtRisk.value), model.figures.valueAtRisk.value > 0 ? "#DC2626" : "#16A34A")}
+    ${stat(FIGURES.concessions.label, money(model.figures.concessions.value), model.figures.concessions.value > 0 ? "#D97706" : "#16A34A")}
     ${stat("Escalations raised this month", String(model.escalationsRaised), model.escalationsRaised > 0 ? "#D97706" : "#16A34A")}
     ${stat("Renewals due next quarter", String(model.renewalsDueCount))}
   </div>
+  <p class="defs">
+    <strong>${esc(FIGURES.valueAtRisk.label)}:</strong> ${esc(FIGURES.valueAtRisk.definition)}<br/>
+    <strong>${esc(FIGURES.concessions.label)}:</strong> ${esc(FIGURES.concessions.definition)}
+  </p>
 
   ${model.sections.map((s) => SECTIONS[s]).join("\n\n  ")}
 

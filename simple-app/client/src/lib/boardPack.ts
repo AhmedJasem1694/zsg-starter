@@ -8,6 +8,7 @@
 
 import type { getPortfolio, getTimings } from "./api";
 import { brand } from "./brand";
+import { FIGURES } from "../../../shared/figures";
 
 type PortfolioData = NonNullable<Awaited<ReturnType<typeof getPortfolio>>>;
 type TimingsData = Awaited<ReturnType<typeof getTimings>>;
@@ -34,6 +35,14 @@ export function exportBoardPack(opts: {
   // business host headed with the legal brand is the first thing a reader
   // would notice and the last thing they would trust.
   const brandName = brand().name;
+  /**
+   * Defaulted for a payload cached before these shipped. Zeroes read as
+   * "nothing to report", which is right for a stale response.
+   */
+  const figures = data.figures ?? {
+    valueAtRisk: { value: data.valueAtRisk.RED, contracts: 0, clauses: 0 },
+    concessions: { value: 0, contracts: 0, clauses: 0 },
+  };
 
   const amberClauseCount = data.byContractType.reduce((a, t) => a + (t.amber || 0), 0);
   const deviating = data.byCounterparty.filter((cp) => cp.red > 0);
@@ -119,6 +128,8 @@ export function exportBoardPack(opts: {
   .note { margin-top: 26px; border: 1px solid #DBEAFE; background: #F8FAFF; border-radius: 10px; padding: 14px 16px; }
   .note-h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #2563EB; font-weight: 700; margin-bottom: 5px; }
   .note p { margin: 0; font-size: 13px; color: #334155; }
+  .defs { margin: 10px 0 18px; font-size: 10.5px; color: #64748B; line-height: 1.55; }
+  .defs strong { color: #334155; font-weight: 600; }
   footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #94A3B8; }
 </style></head>
 <body><div class="wrap">
@@ -138,11 +149,17 @@ export function exportBoardPack(opts: {
 
   <h2>At a glance</h2>
   <div class="stats">
+    ${stat(FIGURES.valueAtRisk.label, money(figures.valueAtRisk.value), figures.valueAtRisk.value > 0 ? "#DC2626" : "#16A34A")}
+    ${stat(FIGURES.concessions.label, money(figures.concessions.value), figures.concessions.value > 0 ? "#D97706" : "#16A34A")}
     ${stat("Contracts reviewed", String(data.totalDocuments))}
     ${stat("Red clauses", String(data.totalRedResults), "#DC2626")}
     ${stat("Amber clauses", String(amberClauseCount), "#D97706")}
     ${stat("Open escalations", String(data.escalationsOpen), data.escalationsOpen > 0 ? "#D97706" : "#16A34A")}
   </div>
+  <p class="defs">
+    <strong>${esc(FIGURES.valueAtRisk.label)}:</strong> ${esc(FIGURES.valueAtRisk.definition)}<br/>
+    <strong>${esc(FIGURES.concessions.label)}:</strong> ${esc(FIGURES.concessions.definition)}
+  </p>
 
   <h2>Counterparties deviating from your standard terms</h2>
   <table>

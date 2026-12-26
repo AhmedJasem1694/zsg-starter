@@ -10,6 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { buildMonthlyReportModel, type MonthlyReportInput } from "../../../shared/monthlyReport";
 import { renderMonthlyReportEmail } from "../monthlyReportEmail";
+import { FIGURES } from "../../../shared/figures";
 
 const input = (over: Partial<MonthlyReportInput> = {}): MonthlyReportInput => ({
   companyName: "Meridian Health",
@@ -115,7 +116,16 @@ describe("plain text part", () => {
     const { text } = render();
     expect(text).toContain("OCTOBER 2026 LEGAL REPORT");
     expect(text).toContain("Contracts reviewed in October 2026: 1");
-    expect(text).toContain("Red-flag exposure: £250,000");
+    /**
+     * Was "Red-flag exposure". The label now comes from FIGURES in
+     * shared/figures.ts, because the Portfolio page, this email and the board
+     * pack each had their own wording for the same number and a reader holding
+     * two of them could not tell they were the same figure.
+     */
+    expect(text).toContain(`${FIGURES.valueAtRisk.label}: £250,000`);
+    // The rule that produced it travels with it, including in the plain part.
+    expect(text).toContain(FIGURES.valueAtRisk.definition);
+    expect(text).toContain(FIGURES.concessions.label);
     expect(text).toContain("ESCALATIONS RAISED AND THEIR STATUS");
     expect(text).toContain("routed to CFO · Approved by Dana Reed");
     expect(text).toContain("RENEWALS DUE NEXT QUARTER");

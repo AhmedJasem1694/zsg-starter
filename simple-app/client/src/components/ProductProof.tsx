@@ -6,8 +6,11 @@
  * demo account really holds, so a reader who asks for the demo sees the same
  * numbers rather than a marketing approximation:
  *
- *   liability caps accepted below playbook   4 contracts, 1,062,000, Nexus Solutions Ltd
- *   the clause that broke the red line       Nexus Statement of Work Q2, 95,000
+ * The figures are not written here. They are computed from the demo seed in
+ * shared/demoSeed.ts, which is the same data the seed script writes to the
+ * database, so a reader who asks for the demo sees the same numbers. They used
+ * to be typed into this file: correct on the day, and with no way of staying
+ * correct through the next seed change.
  *
  * All five share one frame. No browser chrome, no tilt, no collage: the point
  * is the content, and a window dressing around it would read as a mock rather
@@ -15,6 +18,13 @@
  */
 
 import type { ReactNode } from "react";
+import {
+  DEMO_APPROVAL_CONTRACT,
+  DEMO_PATTERN,
+  demoContract,
+  demoPatternFor,
+} from "../../../shared/demoSeed";
+import { money } from "../../../shared/figures";
 
 /** The single frame every product visual sits in. */
 export function ProductFrame({ label, children }: { label?: string; children: ReactNode }) {
@@ -104,6 +114,11 @@ export function DecisionRecordCard() {
  * figures are the demo account's real totals.
  */
 export function PatternCard() {
+  // Computed from the seed, never typed. See the note at the top of this file.
+  const { concessions } = demoPatternFor(
+    DEMO_PATTERN.counterparty,
+    DEMO_PATTERN.clauseCategory,
+  );
   return (
     <ProductFrame label="Negotiation intelligence">
       <div className="p-5 space-y-3.5">
@@ -114,23 +129,23 @@ export function PatternCard() {
           </span>
         </div>
         <p className="text-xs text-slate-600 leading-relaxed">
-          You have accepted Limitation of Liability below your playbook position in 4 contracts. Each
-          one was flagged before it was signed.
+          You have accepted {DEMO_PATTERN.clauseLabel} below your playbook position in{" "}
+          {concessions.contracts} contracts. Each one was flagged before it was signed.
         </p>
         <div className="grid grid-cols-2 gap-2.5 pt-0.5">
           <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1">Frequency</div>
-            <div className="text-xs text-slate-600 tabular">4 contracts</div>
+            <div className="text-xs text-slate-600 tabular">{concessions.contracts} contracts</div>
           </div>
           <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1">Value affected</div>
-            <div className="text-xs text-slate-600 tabular">£1,062,000</div>
+            <div className="text-xs text-slate-600 tabular">{money(concessions.value)}</div>
           </div>
         </div>
         <div className="pt-0.5">
           <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1">Counterparty</div>
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EEF2F8] text-[#475569] border border-[#E2E8F0]">
-            Nexus Solutions Ltd
+            {DEMO_PATTERN.counterparty}
           </span>
         </div>
       </div>
@@ -156,7 +171,7 @@ export function ApprovalEmailCard() {
           {[
             ["Contract", "Nexus Solutions, Statement of Work Q2"],
             ["Counterparty", "Nexus Solutions Ltd"],
-            ["Value", "£95,000"],
+            ["Value", money(demoContract(DEMO_APPROVAL_CONTRACT).value)],
             ["Reason", "data protection breach sits inside the liability cap"],
           ].map(([k, v]) => (
             <div key={k} className="flex gap-3">

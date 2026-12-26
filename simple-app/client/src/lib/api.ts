@@ -7,6 +7,7 @@ import type {
   LitigationIntakeData,
   AncillaryDocumentData,
 } from "./types";
+import type { Figures } from "../../../shared/figures";
 
 // ── ApiError: carries HTTP status so callers can distinguish 401 from 500 ───
 
@@ -491,6 +492,11 @@ export const getPortfolio = () => req<{
   byContractType: { type: string; red: number; amber: number; total: number }[];
   byCounterparty: { name: string; red: number; amber: number; green: number; total: number; value: number }[];
   valueAtRisk: { RED: number; AMBER: number; GREEN: number; total: number };
+  /**
+   * The two named money figures, with the counts behind them. Optional on the
+   * client because a response cached before this shipped will not carry it.
+   */
+  figures?: Figures;
   insight: string;
   totalDocuments: number;
   totalClauses: number;

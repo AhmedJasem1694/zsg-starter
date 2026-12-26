@@ -30,6 +30,7 @@ import {
   type MonthlyReportModel,
   type ReportSection,
 } from "../../shared/monthlyReport.js";
+import { FIGURES } from "../../shared/figures.js";
 
 const INK = "#0B1220";
 const MUTED = "#64748B";
@@ -180,13 +181,21 @@ export function renderMonthlyReportEmail(
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
           ${statCell(`Contracts reviewed in ${model.monthLabel}`, String(model.reviewedCount))}
-          ${statCell("Red-flag exposure", money(model.redExposure), model.redExposure > 0 ? RED : GREEN)}
+          ${statCell(FIGURES.valueAtRisk.label, money(model.figures.valueAtRisk.value), model.figures.valueAtRisk.value > 0 ? RED : GREEN)}
         </tr>
         <tr>
           ${statCell("Escalations raised this month", String(model.escalationsRaised), model.escalationsRaised > 0 ? AMBER : GREEN)}
           ${statCell("Renewals due next quarter", String(model.renewalsDueCount))}
         </tr>
+        <tr>
+          ${statCell(FIGURES.concessions.label, money(model.figures.concessions.value), model.figures.concessions.value > 0 ? AMBER : GREEN)}
+          ${statCell("Contracts carrying one", String(model.figures.concessions.contracts))}
+        </tr>
       </table>
+      <div style="font-family:${FONT};font-size:11px;color:${FAINT};line-height:1.55;padding-top:10px;">
+        <strong style="color:${MUTED};">${esc(FIGURES.valueAtRisk.label)}:</strong> ${esc(FIGURES.valueAtRisk.definition)}<br/>
+        <strong style="color:${MUTED};">${esc(FIGURES.concessions.label)}:</strong> ${esc(FIGURES.concessions.definition)}
+      </div>
     </td></tr>
 
     ${model.sections.map((s) => SECTIONS[s]).join("\n\n")}
@@ -220,7 +229,10 @@ export function renderMonthlyReportEmail(
     "THE MONTH AT A GLANCE",
     rule,
     `Contracts reviewed in ${model.monthLabel}: ${model.reviewedCount}`,
-    `Red-flag exposure: ${money(model.redExposure)}`,
+    `${FIGURES.valueAtRisk.label}: ${money(model.figures.valueAtRisk.value)}`,
+    `  ${FIGURES.valueAtRisk.definition}`,
+    `${FIGURES.concessions.label}: ${money(model.figures.concessions.value)}`,
+    `  ${FIGURES.concessions.definition}`,
     `Escalations raised this month: ${model.escalationsRaised}`,
     `Renewals due next quarter: ${model.renewalsDueCount}`,
   ];

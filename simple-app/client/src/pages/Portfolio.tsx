@@ -9,6 +9,7 @@ import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
 import { useFeatureFlags } from "../contexts/FeatureFlagsContext";
 import { usePackage } from "../lib/usePackage";
 import UpgradePrompt from "../components/UpgradePrompt";
+import { FIGURES, money } from "../../../shared/figures";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -165,23 +166,52 @@ type PortfolioData = NonNullable<Awaited<ReturnType<typeof getPortfolio>>>;
 function PortfolioContent({ data }: { data: PortfolioData }) {
   const deviatingCounterparties = data.byCounterparty.filter((cp) => cp.red > 0).length;
 
+  /**
+   * Defaulted because an older cached payload will not carry it. Zeroes read
+   * as "nothing to report", which is the right thing for a stale response and
+   * is corrected on the next fetch.
+   */
+  const figures = data.figures ?? {
+    valueAtRisk: { value: 0, contracts: 0, clauses: 0 },
+    concessions: { value: 0, contracts: 0, clauses: 0 },
+  };
+
   return (
     <div className="space-y-6">
 
-      {/* Commercial answers */}
-      <div className="grid sm:grid-cols-3 gap-4">
+      {/*
+        The two named money figures, each printed with the rule that produced
+        it. The labels and definitions come from shared/figures.ts so that this
+        page, the monthly report and the board pack cannot word them
+        differently, which they used to.
+      */}
+      <div className="grid sm:grid-cols-2 gap-4">
         <AnswerCard
-          question="How much am I exposed?"
-          answer={data.valueAtRisk.RED > 0 ? fmt(data.valueAtRisk.RED) : "£0"}
+          question={FIGURES.valueAtRisk.label}
+          answer={money(figures.valueAtRisk.value)}
           detail={
-            data.valueAtRisk.RED > 0
-              ? `Contract value in agreements with one or more RED-flagged clauses. ${data.totalRedResults} clause${data.totalRedResults !== 1 ? "s" : ""} outside your risk tolerance.`
-              : "No contracts with RED-flagged clauses. Your portfolio is clean."
+            figures.valueAtRisk.contracts > 0
+              ? `${FIGURES.valueAtRisk.definition} ${figures.valueAtRisk.contracts} contract${figures.valueAtRisk.contracts !== 1 ? "s" : ""}, ${figures.valueAtRisk.clauses} clause${figures.valueAtRisk.clauses !== 1 ? "s" : ""}.`
+              : `${FIGURES.valueAtRisk.definition} Nothing currently flagged Red.`
           }
           icon={DollarSign}
-          color={data.valueAtRisk.RED > 0 ? "text-[#A32D2D]" : "text-[#1B7A4B]"}
-          urgent={data.valueAtRisk.RED > 0}
+          color={figures.valueAtRisk.value > 0 ? "text-[#A32D2D]" : "text-[#1B7A4B]"}
+          urgent={figures.valueAtRisk.value > 0}
         />
+        <AnswerCard
+          question={FIGURES.concessions.label}
+          answer={money(figures.concessions.value)}
+          detail={
+            figures.concessions.contracts > 0
+              ? `${FIGURES.concessions.definition} ${figures.concessions.contracts} contract${figures.concessions.contracts !== 1 ? "s" : ""}, ${figures.concessions.clauses} clause${figures.concessions.clauses !== 1 ? "s" : ""}.`
+              : `${FIGURES.concessions.definition} Nothing has been accepted against the review.`
+          }
+          icon={DollarSign}
+          color={figures.concessions.value > 0 ? "text-[#854F0B]" : "text-[#1B7A4B]"}
+        />
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-4">
         <AnswerCard
           question="What needs approval before execution?"
           answer={`${data.escalationsOpen} contract${data.escalationsOpen !== 1 ? "s" : ""}`}

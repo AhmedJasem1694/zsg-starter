@@ -30,6 +30,12 @@
 /** The subset of the /api/portfolio payload the report reads. */
 export interface ReportPortfolio {
   valueAtRisk: { RED: number; AMBER: number; GREEN: number; total: number };
+  /**
+   * The two named money figures. Optional because an older cached payload
+   * will not carry them; the model falls back to deriving value at risk from
+   * valueAtRisk.RED, which is the same number by the same rule.
+   */
+  figures?: Figures;
   byCounterparty: Array<{
     name: string;
     red: number;
@@ -107,6 +113,7 @@ export interface MonthlyReportInput {
 // ── Formatting, shared so both renderers agree on presentation too ────────────
 
 import type { PackageId } from "./brand";
+import type { Figures } from "./figures";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -257,7 +264,14 @@ export interface MonthlyReportModel {
   period: string;
   /** The four headline figures. */
   reviewedCount: number;
+  /** Kept for callers that predate `figures`. Same value as figures.valueAtRisk. */
   redExposure: number;
+  /**
+   * The two named figures, each with the label and the one-line definition
+   * that must be printed beside it. Here rather than in the renderers because
+   * there are two renderers and they used to word it differently.
+   */
+  figures: Figures;
   escalationsRaised: number;
   renewalsDueCount: number;
   escalations: EscalationRow[];
@@ -382,6 +396,10 @@ export function buildMonthlyReportModel(input: MonthlyReportInput): MonthlyRepor
     period: periodKey(asOf),
     reviewedCount: reviewedThisPeriod.length,
     redExposure: portfolio.valueAtRisk.RED,
+    figures: portfolio.figures ?? {
+      valueAtRisk: { value: portfolio.valueAtRisk.RED, contracts: 0, clauses: 0 },
+      concessions: { value: 0, contracts: 0, clauses: 0 },
+    },
     escalationsRaised: raisedThisPeriod.length,
     renewalsDueCount: renewalsNextQuarter.length,
     escalations,
