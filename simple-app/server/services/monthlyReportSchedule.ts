@@ -50,6 +50,7 @@ import {
   type ReportApproval,
   type ReportDocument,
 } from "../../shared/monthlyReport.js";
+import { BRANDS, brandForPackage, packageOf, type PackageId } from "../../shared/brand.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PBRecord = Record<string, any>;
@@ -358,6 +359,7 @@ export async function buildReportFor(
   companyName: string,
   asOf: Date,
   generatedAt: Date,
+  pkg: PackageId = "both",
 ) {
   const portfolio = await computePortfolio(companyId);
   if (!portfolio) return null;
@@ -370,6 +372,8 @@ export async function buildReportFor(
     approvals,
     asOf,
     generatedAt,
+    package: pkg,
+    brandName: BRANDS[brandForPackage(pkg)].name,
   });
 }
 
@@ -472,11 +476,17 @@ export async function runMonthlyReportPass(
     return result;
   }
 
-  const origin = emailLinkOrigin();
-
   for (const company of companies) {
     const companyId = String(company.id);
     const companyName = String(company["name"] ?? "Your company");
+    /**
+     * Per company, not once for the run. The link in the email has to land on
+     * the host that company's brand is served from, and a run covers companies
+     * on both. Hoisting this out of the loop, which is what it looked like it
+     * wanted, would send every recipient to whichever brand sorted first.
+     */
+    const pkg = packageOf(company["package"] as string | undefined);
+    const origin = emailLinkOrigin(brandForPackage(pkg));
     result.considered++;
 
     try {
@@ -497,7 +507,7 @@ export async function runMonthlyReportPass(
         continue;
       }
 
-      const model = await buildReportFor(companyId, companyName, asOf, now);
+      const model = await buildReportFor(companyId, companyName, asOf, now, pkg);
       if (!model) {
         result.skipped++;
         result.notes.push(`${companyName}: no completed reviews, nothing to report.`);

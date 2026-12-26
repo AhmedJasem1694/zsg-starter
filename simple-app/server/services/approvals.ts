@@ -1,6 +1,7 @@
 import { pb } from "../pb.js";
 import { audit } from "./auditLogger.js";
 import { sendApprovalRequestEmail, activeTransport, emailBlocker } from "./emailService.js";
+import { companyBrand } from "../lib/companyBrand.js";
 
 // ── Approval request creation ─────────────────────────────────────────────────
 // One PENDING approval_requests record per routed escalation. Called from the
@@ -91,6 +92,10 @@ export async function createApprovalRequest(p: CreateApprovalParams): Promise<st
         currency: (doc["currency"] as string) ?? "GBP",
         reason: p.reason,
         approvalId: rec.id,
+        // Whose name is on the email and which host its link lands on. Taken
+        // from the company rather than from a request, because this is also
+        // reached from the inbound-email pipeline, where there is no request.
+        brand: (await companyBrand(companyId)).brand,
       });
       /**
        * Record the outcome either way. A silently undelivered approval request

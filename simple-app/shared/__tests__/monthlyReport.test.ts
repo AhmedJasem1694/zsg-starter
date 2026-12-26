@@ -257,3 +257,66 @@ describe("roleLabel", () => {
     expect(roleLabel("R&D_LEAD")).toBe("R&amp;D Lead");
   });
 });
+
+describe("brand and package", () => {
+  it("defaults to the legal brand and every section, for an existing caller", () => {
+    /**
+     * The compatibility assertion. Both fields are optional, and a caller that
+     * passes neither must get exactly the report it got before they existed:
+     * same title, same brand line, same section order.
+     */
+    const m = buildMonthlyReportModel(base());
+    expect(m.brandName).toBe("Zane");
+    expect(m.brandLine).toBe("Zane · Monthly Legal Report");
+    expect(m.reportTitle).toMatch(/ Legal Report$/);
+    expect(m.package).toBe("both");
+    expect(m.sections).toEqual(["escalations", "renewals", "counterparties"]);
+  });
+
+  it("heads the report with the brand it was issued under", () => {
+    // Phase 3's check: a report from the business brand must not arrive
+    // carrying the legal brand's name.
+    const m = buildMonthlyReportModel(base({ brandName: "Zane Business" }));
+    expect(m.brandName).toBe("Zane Business");
+    expect(m.brandLine).toContain("Zane Business");
+    expect(m.brandLine).not.toBe("Zane · Monthly Legal Report");
+  });
+
+  it("calls it a Contract Report on the business package", () => {
+    /**
+     * A finance reader opening a document titled "Legal Report" reasonably
+     * expects legal advice. This one is a statement of what the company has
+     * committed to, so it is named for what it is.
+     */
+    const m = buildMonthlyReportModel(base({ package: "business" }));
+    expect(m.reportTitle).toMatch(/ Contract Report$/);
+    expect(m.brandLine).toContain("Monthly Contract Report");
+  });
+
+  it("keeps the legal name on the legal and both packages", () => {
+    expect(buildMonthlyReportModel(base({ package: "legal" })).reportTitle).toMatch(
+      / Legal Report$/,
+    );
+    expect(buildMonthlyReportModel(base({ package: "both" })).reportTitle).toMatch(
+      / Legal Report$/,
+    );
+  });
+
+  it("leads the business package with what falls due, not with the queue", () => {
+    const m = buildMonthlyReportModel(base({ package: "business" }));
+    expect(m.sections).toEqual(["renewals", "counterparties", "escalations"]);
+  });
+
+  it("gives every package all three sections, only in a different order", () => {
+    /**
+     * A package reorders the month; it never withholds part of it. A report
+     * missing a section would be a different document pretending to be the
+     * same one, and the figures on it would stop reconciling with the other
+     * brand's.
+     */
+    for (const pkg of ["legal", "business", "both"] as const) {
+      const { sections } = buildMonthlyReportModel(base({ package: pkg }));
+      expect([...sections].sort()).toEqual(["counterparties", "escalations", "renewals"]);
+    }
+  });
+});

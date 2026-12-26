@@ -715,6 +715,15 @@ export interface Company {
   regulationProminence?: string;
   /** Dedicated inbound address: {slug}@inbox.zanelegal.ai */
   inbound_email?: string;
+  /**
+   * Which package this account holds: "" | "legal" | "business" | "both".
+   *
+   * Left as a plain string, not PackageId, because that is what arrives from
+   * the database, empty string included. Read it through packageOf() from
+   * shared/brand rather than comparing it directly: an empty value means both,
+   * and every caller that forgets that shows a customer an empty product.
+   */
+  package?: string;
   createdAt: string;
   playbookRules?: PlaybookRule[];
   approvalContacts?: ApprovalContact[];

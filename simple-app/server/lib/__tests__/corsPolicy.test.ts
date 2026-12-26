@@ -13,8 +13,14 @@ import { allowedOrigins, isOriginAllowed } from "../corsPolicy";
 
 const saved = { ...process.env };
 
+/** Stands in for the Railway-provided hostname the business brand sits on. */
+const BUSINESS = "zsg-starter-business-production.up.railway.app";
+
 beforeEach(() => {
   delete process.env.FRONTEND_URL;
+  // Unset by default so the existing cases describe the one-brand allowlist,
+  // and the brand is added only where a test is about it.
+  delete process.env.BUSINESS_HOST;
 });
 
 afterEach(() => {
@@ -78,15 +84,52 @@ describe("in development", () => {
   });
 });
 
+describe("the second brand", () => {
+  beforeEach(() => {
+    process.env.NODE_ENV = "production";
+    process.env.BUSINESS_HOST = BUSINESS;
+  });
+
+  it("is allowed explicitly, by its own origin", () => {
+    expect(isOriginAllowed(`https://${BUSINESS}`)).toBe(true);
+  });
+
+  it("does not bring the rest of the platform with it", () => {
+    /**
+     * The failure worth naming. The business brand sits on a Railway-provided
+     * hostname, and the lazy way to allow it is a suffix match on
+     * ".up.railway.app". That would allow every project Railway hosts to call
+     * this API with credentials. Both brands are named one origin at a time
+     * instead, which is what the brief asked for.
+     */
+    expect(isOriginAllowed("https://someone-elses-app.up.railway.app")).toBe(false);
+    expect(isOriginAllowed(`https://evil-${BUSINESS}`)).toBe(false);
+    expect(isOriginAllowed(`http://${BUSINESS}`)).toBe(false);
+  });
+
+  it("is refused while BUSINESS_HOST is unset", () => {
+    // Not a nicety: it means the allowlist cannot be widened by guessing a
+    // hostname, only by setting the variable on the deployment.
+    delete process.env.BUSINESS_HOST;
+    expect(isOriginAllowed(`https://${BUSINESS}`)).toBe(false);
+  });
+});
+
 describe("allowedOrigins", () => {
   it("lists the product hosts and omits a frontend entry when unset", () => {
     expect(allowedOrigins()).toEqual([
       "https://zanelegal.ai",
       "https://www.zanelegal.ai",
       "https://app.zanelegal.ai",
+      "https://zsg-starter-production.up.railway.app",
       "http://localhost:3000",
       "http://localhost:5173",
     ]);
+  });
+
+  it("adds the business host once BUSINESS_HOST is set", () => {
+    process.env.BUSINESS_HOST = BUSINESS;
+    expect(allowedOrigins()).toContain(`https://${BUSINESS}`);
   });
 
   it("puts a configured frontend first without dropping the rest", () => {

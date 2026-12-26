@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { ZaneLogo } from "../ZaneLogo";
 import {
@@ -11,27 +11,46 @@ import { useQuery } from "@tanstack/react-query";
 import { getCompany } from "../../lib/api";
 import type { Persona } from "../../lib/types";
 import { useFeatureFlags } from "../../contexts/FeatureFlagsContext";
+import { usePackage } from "../../lib/usePackage";
+import type { PackageFeatures } from "../../../../shared/brand";
 
 // ── Nav model ─────────────────────────────────────────────────────────────────
 
-type NavItem = { to: string; icon: typeof LayoutDashboard; label: string };
+type NavItem = {
+  to: string;
+  icon: typeof LayoutDashboard;
+  label: string;
+  /**
+   * The package feature this destination belongs to. Absent means every
+   * package gets it, which is most of them: a package decides which parts of
+   * the product a company bought, not which parts exist.
+   */
+  requires?: keyof PackageFeatures;
+};
 type NavGroup = { label: string; icon: typeof LayoutDashboard; items: NavItem[] };
 
-// Legal nav, grouped into a few calm top-level sections with expandable
-// sub-menus so nothing needs to scroll. Every destination is preserved.
-const LEGAL_GROUPS: NavGroup[] = [
+/**
+ * Legal nav, grouped into a few calm top-level sections with expandable
+ * sub-menus so nothing needs to scroll. Every destination is preserved.
+ *
+ * Exported, with FOUNDER_ITEMS and forPackage, so that what a package hides
+ * can be asserted on the real nav rather than on a copy of it. A test against
+ * a fixture of this array would keep passing after someone added a fourth
+ * group and forgot to mark it, which is the regression worth catching.
+ */
+export const LEGAL_GROUPS: NavGroup[] = [
   {
     label: "Contracts", icon: FolderOpen, items: [
       { to: "/app/legal/dashboard",     icon: LayoutDashboard, label: "Dashboard" },
       { to: "/app/legal/library",       icon: Library,         label: "Library" },
-      { to: "/app/legal/bulk-review",   icon: LayoutGrid,      label: "Bulk Review" },
+      { to: "/app/legal/bulk-review",   icon: LayoutGrid,      label: "Bulk Review", requires: "bulkReview" },
       { to: "/app/legal/legacy-review", icon: Archive,         label: "Legacy Review" },
     ],
   },
   {
     label: "Intelligence", icon: Sparkles, items: [
-      { to: "/app/legal/playbook",  icon: BookOpen,      label: "Playbook" },
-      { to: "/app/legal/portfolio", icon: PieChart,      label: "Portfolio Risk" },
+      { to: "/app/legal/playbook",  icon: BookOpen,      label: "Playbook", requires: "playbookEditing" },
+      { to: "/app/legal/portfolio", icon: PieChart,      label: "Portfolio Risk", requires: "executive" },
       { to: "/app/legal/patterns",  icon: Activity,      label: "Negotiation Intelligence" },
       { to: "/app/legal/timings",   icon: CalendarClock, label: "Timings and Obligations" },
     ],
@@ -47,13 +66,27 @@ const LEGAL_GROUPS: NavGroup[] = [
 ];
 
 // Founder nav is already short, so it stays a flat, calm list.
-const FOUNDER_ITEMS: NavItem[] = [
+export const FOUNDER_ITEMS: NavItem[] = [
   { to: "/app/founder/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/app/legal/playbook",    icon: BookOpen,        label: "Playbook" },
-  { to: "/app/legal/portfolio",   icon: PieChart,        label: "Portfolio Risk" },
+  { to: "/app/legal/playbook",    icon: BookOpen,        label: "Playbook", requires: "playbookEditing" },
+  { to: "/app/legal/portfolio",   icon: PieChart,        label: "Portfolio Risk", requires: "executive" },
   { to: "/app/legal/timings",     icon: CalendarClock,   label: "Renewals" },
-  { to: "/app/legal/bulk-review", icon: LayoutGrid,      label: "Bulk Review" },
+  { to: "/app/legal/bulk-review", icon: LayoutGrid,      label: "Bulk Review", requires: "bulkReview" },
 ];
+
+/**
+ * Drops the destinations this package does not include.
+ *
+ * A group that empties out is dropped with its items, rather than being left
+ * as a heading that expands to nothing.
+ */
+export const forPackage = (features: PackageFeatures) => ({
+  items: (items: NavItem[]) => items.filter((it) => !it.requires || features[it.requires]),
+  groups: (groups: NavGroup[]) =>
+    groups
+      .map((g) => ({ ...g, items: g.items.filter((it) => !it.requires || features[it.requires]) }))
+      .filter((g) => g.items.length > 0),
+});
 
 const isPathActive = (pathname: string, to: string) =>
   pathname === to || pathname.startsWith(to + "/");
@@ -103,6 +136,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const persona: Persona = (company as { persona?: Persona } | undefined)?.persona ?? "CORPORATE";
   const isFounder = persona === "FOUNDER";
 
+  /**
+   * The nav this company's package actually includes.
+   *
+   * The same features the route guards read, from the same query, so a hidden
+   * item and a blocked route can never disagree. Memoised on the three flags
+   * rather than the object, which is rebuilt on every render.
+   */
+  const features = usePackage();
+  const { groups, items } = forPackage(features);
+  const legalGroups = useMemo(
+    () => groups(LEGAL_GROUPS),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [features.executive, features.bulkReview, features.playbookEditing],
+  );
+  const founderItems = useMemo(
+    () => items(FOUNDER_ITEMS),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [features.executive, features.bulkReview, features.playbookEditing],
+  );
+
   // Which sub-menus are expanded. Default: only the group containing the current
   // route is open (falls back to the first group on a fresh load).
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -114,9 +167,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   // Keep the active item visible: whenever the route changes, ensure its group is open.
   useEffect(() => {
-    const g = LEGAL_GROUPS.find((gr) => groupHasActive(location.pathname, gr));
+    const g = legalGroups.find((gr) => groupHasActive(location.pathname, gr));
     if (g) setOpenGroups((prev) => (prev[g.label] ? prev : { ...prev, [g.label]: true }));
-  }, [location.pathname]);
+  }, [location.pathname, legalGroups]);
 
   const renderLeaf = ({ to, icon: Icon, label }: NavItem) => {
     const active = isPathActive(location.pathname, to);
@@ -168,8 +221,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {isFounder
-            ? FOUNDER_ITEMS.map(renderLeaf)
-            : LEGAL_GROUPS.map((group) => {
+            ? founderItems.map(renderLeaf)
+            : legalGroups.map((group) => {
                 const isOpen = !!openGroups[group.label];
                 const hasActive = groupHasActive(location.pathname, group);
                 const GIcon = group.icon;

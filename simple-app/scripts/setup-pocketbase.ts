@@ -209,6 +209,19 @@ async function main() {
     // Gates the monthly review limit; without this field every company was stuck
     // on the trial cap because the value could never be persisted.
     textField("subscription_tier"),
+    /**
+     * Which package this account holds: "" | legal | business | both.
+     *
+     * Empty means both, which is what every account that predates this field
+     * reads back as. That default is deliberate: adding a flag must not take a
+     * page away from a company that was already using it. See packageOf() in
+     * shared/brand.ts, which is the only place the normalisation lives.
+     *
+     * A plain text field like its neighbours rather than a select, for the
+     * same reason `persona` is: the constraint is enforced in TypeScript and
+     * at the route, and a select here would reject the empty existing rows.
+     */
+    textField("package"),
   ]);
 
   // ── 2. panel_firms ────────────────────────────────────────────────────────

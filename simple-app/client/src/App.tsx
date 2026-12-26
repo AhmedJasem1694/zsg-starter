@@ -45,6 +45,8 @@ const JoinerBriefing = lazy(() => import("./pages/JoinerBriefing"));
 const OutcomeConfirmation = lazy(() => import("./pages/OutcomeConfirmation"));
 const Settings = lazy(() => import("./pages/Settings"));
 import type { Persona } from "./lib/types";
+import { usePackage } from "./lib/usePackage";
+import type { PackageFeatures } from "../../shared/brand";
 
 // ── PersonaRouter - redirect /dashboard to the right persona path ─────────────
 
@@ -70,6 +72,31 @@ function PersonaRouter() {
 function RequireAuth({ children, company }: { children: React.ReactNode; company: unknown }) {
   // No company → document-first dashboard instead of full onboarding wizard
   return company ? <>{children}</> : <Navigate to="/dashboard" replace />;
+}
+
+/**
+ * Hides a page the company's package does not include.
+ *
+ * Reads the same hook the navigation reads, so a hidden nav item and a blocked
+ * route cannot disagree. Sends the visitor to /dashboard rather than showing a
+ * refusal: a page a customer never bought should be absent, not advertised
+ * with a locked door, and the persona router there puts them somewhere useful.
+ *
+ * Not a security boundary. The API does not enforce packages, and the page
+ * component is in the bundle either way. See the note in lib/usePackage.ts.
+ */
+function RequirePackage({
+  feature,
+  children,
+}: {
+  feature: keyof PackageFeatures;
+  children: React.ReactNode;
+}) {
+  const features = usePackage();
+  // Nothing to decide on until the company has loaded. Returning null rather
+  // than the page avoids rendering it and then navigating away from it.
+  if (features.loading) return null;
+  return features[feature] ? <>{children}</> : <Navigate to="/dashboard" replace />;
 }
 
 // ── App routes ────────────────────────────────────────────────────────────────
@@ -193,13 +220,13 @@ function AppRoutes() {
       />
       <Route
         path="/app/legal/playbook"
-        element={!user ? <Navigate to="/login" replace /> : <RequireAuth company={company}><Playbook /></RequireAuth>}
+        element={!user ? <Navigate to="/login" replace /> : <RequireAuth company={company}><RequirePackage feature="playbookEditing"><Playbook /></RequirePackage></RequireAuth>}
       />
       {/* Regulatory Profile removed from the product surface. The Regulations
           page component is kept in the codebase for easy restoration. */}
       <Route
         path="/app/legal/portfolio"
-        element={!user ? <Navigate to="/login" replace /> : <RequireAuth company={company}><Portfolio /></RequireAuth>}
+        element={!user ? <Navigate to="/login" replace /> : <RequireAuth company={company}><RequirePackage feature="executive"><Portfolio /></RequirePackage></RequireAuth>}
       />
       <Route
         path="/app/legal/timings"
@@ -207,7 +234,7 @@ function AppRoutes() {
       />
       <Route
         path="/app/legal/bulk-review"
-        element={!user ? <Navigate to="/login" replace /> : <RequireAuth company={company}><BulkReview /></RequireAuth>}
+        element={!user ? <Navigate to="/login" replace /> : <RequireAuth company={company}><RequirePackage feature="bulkReview"><BulkReview /></RequirePackage></RequireAuth>}
       />
       <Route
         path="/app/legal/patterns"

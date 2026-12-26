@@ -17,6 +17,13 @@ import { sendPlainEmail, sendApprovalDecisionEmail, emailStatus, activeTransport
 import { rateLimit } from "./lib/rateLimit.js";
 import { clientIdentity } from "./lib/clientIp.js";
 import { canonicalOrigin, emailLinkOrigin } from "./lib/canonicalOrigin.js";
+import {
+  businessHost,
+  matchBrandId,
+  resolveBrand,
+  resolveBrandId,
+} from "../shared/brand.js";
+import { companyBrand } from "./lib/companyBrand.js";
 import { createApprovalRequest } from "./services/approvals.js";
 import { processReviewByEmail, type InboundAttachment } from "./services/emailReview.js";
 import { processDraftByEmail } from "./services/draftGenerator.js";
@@ -99,16 +106,42 @@ const isProd = process.env.NODE_ENV === "production";
  * benefit. Leave it unset unless the frontend genuinely moves.
  */
 const crossDomain = !!process.env.FRONTEND_URL;
-const COOKIE_OPTS = {
-  httpOnly: true,
-  secure: isProd,
-  sameSite: (isProd && crossDomain ? "none" : "lax") as "none" | "lax",
-  // Scope cookie to all zanelegal.ai subdomains in production so auth works
-  // across app.zanelegal.ai → api.zanelegal.ai. In dev (no isProd), omit domain
-  // so localhost cookies work without cross-origin complexity.
-  ...(isProd ? { domain: ".zanelegal.ai" } : {}),
-  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-};
+
+/** How long a session lasts. */
+const COOKIE_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+/**
+ * Cookie options for the brand this request arrived on.
+ *
+ * This was a module-level constant pinned to `domain: ".zanelegal.ai"`, which
+ * silently made the second brand unable to log in at all. A cookie scoped to
+ * `.zanelegal.ai` is not sent to a `*.up.railway.app` host, and because
+ * `up.railway.app` is on the public suffix list no Domain attribute can cover
+ * it either, so the login would appear to succeed and every subsequent request
+ * would arrive unauthenticated.
+ *
+ * A brand with no domain of its own therefore gets a host-scoped cookie: no
+ * Domain attribute, so the browser pins it to the exact host that set it. That
+ * is the narrower setting, and it is also the only one that works. Both
+ * brands' hosts are named explicitly in the brand config; nothing here widens
+ * to a wildcard.
+ *
+ * Shared between setting and clearing, because `clearCookie` is ignored by the
+ * browser unless the options match the ones the cookie was set with, and
+ * keeping two copies in step by hand is how that breaks.
+ */
+function cookieOpts(req: Request) {
+  const { cookieDomain } = resolveBrand(req.get("host"));
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: (isProd && crossDomain ? "none" : "lax") as "none" | "lax",
+    // In dev (no isProd) the domain is omitted so localhost works without
+    // cross-origin complexity.
+    ...(isProd && cookieDomain ? { domain: cookieDomain } : {}),
+    path: "/",
+  };
+}
 
 // ── Zod schemas ──────────────────────────────────────────────────────────────
 
@@ -616,7 +649,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         passwordConfirm: password,
       });
       const token = signToken({ userId: user.id, email: user["email"] as string });
-      res.cookie("token", token, { ...COOKIE_OPTS, path: "/" });
+      res.cookie("token", token, { ...cookieOpts(req), maxAge: COOKIE_MAX_AGE });
       await audit({ action: "user_registered", userId: user.id, detail: { email: user["email"] } });
       // Include token in body so clients can use Authorization: Bearer as fallback
       res.json({ userId: user.id, name: user["name"], email: user["email"], token });
@@ -1131,7 +1164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const authData = await userClient.collection("users").authWithPassword(email, password);
       const user = authData.record;
       const token = signToken({ userId: user.id, email: user["email"] as string });
-      res.cookie("token", token, { ...COOKIE_OPTS, path: "/" });
+      res.cookie("token", token, { ...cookieOpts(req), maxAge: COOKIE_MAX_AGE });
       await audit({ action: "user_login", userId: user.id, ipAddress: req.ip });
       // Include token in body so clients can use Authorization: Bearer as fallback
       res.json({ userId: user.id, name: user["name"], email: user["email"], token });
@@ -1144,18 +1177,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }));
 
-  app.post("/api/auth/logout", (_req: Request, res: Response) => {
+  app.post("/api/auth/logout", (req: Request, res: Response) => {
     // clearCookie must use the same options the cookie was SET with, otherwise
-    // the browser ignores the clear instruction. In production the cookie was
-    // scoped to domain ".zanelegal.ai", match that here.
-    const clearOpts: Parameters<typeof res.clearCookie>[1] = {
-      path: "/",
-      httpOnly: true,
-      secure: isProd,
-      sameSite: (isProd && crossDomain ? "none" : "lax") as "none" | "lax",
-      ...(isProd ? { domain: ".zanelegal.ai" } : {}),
-    };
-    res.clearCookie("token", clearOpts);
+    // the browser ignores the clear instruction. Taken from the same function
+    // that set it, resolved against the same host, so the two cannot drift.
+    res.clearCookie("token", cookieOpts(req));
     // Belt-and-suspenders: also clear without domain in case cookie was set differently
     res.clearCookie("token", { path: "/" });
     res.json({ ok: true });
@@ -4501,6 +4527,15 @@ Draft the complete clause.`;
         deciderRole: rec["routedToRole"] as string,
         reason: reason.trim(),
         documentId: rec["document"] as string,
+        /**
+         * From the company, not from this request's Host.
+         *
+         * There is a Host here, since a person is recording a decision, but
+         * using it would brand the email after whichever host the *decider*
+         * signed in on, while the recipient is the requester. One company's
+         * mail should look the same whoever happened to click approve.
+         */
+        brand: (await companyBrand(rec["company"] as string)).brand,
       });
     }
 
@@ -5829,8 +5864,33 @@ Draft the complete clause.`;
       // configured. Neither is a secret, and this pair is exactly what was
       // wrong unnoticed: FRONTEND_URL was set on a same-origin deployment,
       // which bought sameSite "none" and its CSRF exposure for no benefit.
-      // "lax" with separateFrontend false is the healthy state here.
-      cookies: { sameSite: COOKIE_OPTS.sameSite, separateFrontend: crossDomain },
+      // "lax" with separateFrontend false is the healthy state here. `domain`
+      // is reported because it is now per-brand: a brand with no domain of its
+      // own must show "(host-scoped)", and a brand showing another brand's
+      // domain is a login that will fail on every request after the first.
+      cookies: {
+        sameSite: cookieOpts(req).sameSite,
+        domain: cookieOpts(req).domain ?? "(host-scoped)",
+        separateFrontend: crossDomain,
+      },
+      /**
+       * Which brand this host resolves to, and what follows from it.
+       *
+       * Here because it is otherwise only observable by reading the rendered
+       * HTML of the homepage, and because `matched: false` is the specific
+       * failure worth catching: it means the host is being served the fallback
+       * brand rather than its own, which looks correct on a legal host and is
+       * wrong on every other one. BUSINESS_HOST is reported as configured or
+       * not, never as a value, since this endpoint is public.
+       */
+      brand: {
+        id: resolveBrandId(req.get("host")),
+        matched: matchBrandId(req.get("host")) !== null,
+        canonical: resolveBrand(req.get("host")).canonicalDomain,
+        from: resolveBrand(req.get("host")).fromAddress,
+        emailLinks: emailLinkOrigin(resolveBrandId(req.get("host"))),
+        businessHostConfigured: businessHost() !== null,
+      },
       // Where uploaded files go, and whether that survives a deploy. Reported
       // because the answer was no for a long time and nothing outside the
       // container could tell: files went to the app's own disk, which has no

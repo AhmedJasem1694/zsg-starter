@@ -17,28 +17,38 @@
  * environment variable bought nothing and cost several deploys when the
  * variable turned out to be set in four different places.
  *
- * So: the preferred host is named here, every alias canonicalises to it, and
+ * So: every host a brand answers on canonicalises to that brand's domain, and
  * anything else, a preview deployment or localhost, canonicalises to itself.
  * SITE_URL remains as an override for a deployment that genuinely needs one.
+ *
+ * The hosts themselves are no longer listed here. Since this deployment serves
+ * two brands they live in shared/brand.ts, which is the one place that knows
+ * which host is which; a second list here could only ever disagree with it.
  */
 
 import type { Request } from "express";
-
-/** The address this site should be indexed under. */
-const PREFERRED_ORIGIN = "https://www.zanelegal.ai";
+import {
+  BRANDS,
+  FALLBACK_BRAND,
+  businessHost,
+  matchBrandId,
+  type BrandId,
+} from "../../shared/brand.js";
 
 /**
- * Hosts that serve the same content and must point at PREFERRED_ORIGIN rather
- * than at themselves. Without this, app.zanelegal.ai would declare itself
- * canonical and compete with www for the same pages.
+ * The address the legal brand should be indexed under.
+ *
+ * The fallback brand is configured with a real domain, so the `??` never
+ * fires; it is there so that this cannot silently become "https://null" if
+ * someone later sets that brand's canonicalDomain to null.
  */
-const ALIASES = new Set(["zanelegal.ai", "www.zanelegal.ai", "app.zanelegal.ai"]);
+const PREFERRED_ORIGIN = `https://${BRANDS[FALLBACK_BRAND].canonicalDomain ?? "www.zanelegal.ai"}`;
 
 const stripTrailingSlashes = (s: string) => s.replace(/\/+$/, "");
 
 /**
- * @param req  Used only to read the host. Omit it and the preferred origin is
- *             returned, which is the right answer when there is no request,
+ * @param req  Used only to read the host. Omit it and the legal brand's origin
+ *             is returned, which is the right answer when there is no request,
  *             for example when generating something at build time.
  */
 export function canonicalOrigin(req?: Request): string {
@@ -48,9 +58,24 @@ export function canonicalOrigin(req?: Request): string {
   const host = req?.get("host")?.trim().toLowerCase();
   if (!host) return PREFERRED_ORIGIN;
 
-  // Compare without a port so localhost:3000 still matches a bare entry.
-  const bare = host.replace(/:\d+$/, "");
-  if (ALIASES.has(bare)) return PREFERRED_ORIGIN;
+  /**
+   * A host this deployment recognises canonicalises to its brand's domain, so
+   * that the several addresses one brand answers on collapse to the one that
+   * should be indexed. This is why the aliases are no longer listed here: the
+   * brand config already names every host, and naming them twice meant the two
+   * lists could disagree.
+   *
+   * Note that app.zanelegal.ai and the Railway hostname both now point at www.
+   * The Railway hostname previously declared itself canonical and competed
+   * with www for the same pages, which was a bug rather than a decision.
+   */
+  const id = matchBrandId(host);
+  if (id) {
+    const domain = BRANDS[id].canonicalDomain;
+    if (domain) return `https://${domain}`;
+    // A brand with no domain of its own falls through: it is canonical unto
+    // itself, on whichever host it is currently reachable at.
+  }
 
   // A preview deployment or local run is canonical unto itself. Anything else
   // would tell a crawler to index an address this response did not come from.
@@ -63,6 +88,7 @@ export const PREFERRED_PUBLIC_ORIGIN = PREFERRED_ORIGIN;
 // ── Links inside emails ───────────────────────────────────────────────────────
 
 let warnedAboutAppUrl = false;
+const warnedAboutBrandHost = new Set<BrandId>();
 
 /**
  * Origin for links inside emails: approval requests, review links, drafts,
@@ -85,8 +111,30 @@ let warnedAboutAppUrl = false;
  * malformed APP_URL still falls back to the preferred origin in production
  * rather than emitting a broken link, and says so once. A host that resolves
  * to nothing is now somebody's job to fix, not this function's to paper over.
+ *
+ * @param brandId  Which brand is sending. APP_URL is a single value and names
+ *                 the legal brand; any other brand takes its links from its
+ *                 own configured host instead. Defaulted rather than required
+ *                 so that callers with no brand in hand, such as a scheduled
+ *                 job, keep working unchanged.
  */
-export function emailLinkOrigin(): string {
+export function emailLinkOrigin(brandId: BrandId = FALLBACK_BRAND): string {
+  if (brandId !== FALLBACK_BRAND) {
+    const host = BRANDS[brandId].canonicalDomain ?? businessHost();
+    if (host) return `https://${host}`;
+    // Nothing configured for this brand. Falling through to the default sends
+    // a recipient to the other brand's site, which is wrong but recoverable;
+    // emitting no link at all is not. Said out loud because the alternative is
+    // a wrong link nobody can account for.
+    if (!warnedAboutBrandHost.has(brandId)) {
+      warnedAboutBrandHost.add(brandId);
+      console.warn(
+        `[email] No host configured for the ${brandId} brand (BUSINESS_HOST is unset). ` +
+        `Links in ${brandId} email will point at the ${FALLBACK_BRAND} brand.`,
+      );
+    }
+  }
+
   const raw = process.env.APP_URL?.trim();
 
   if (!raw) {

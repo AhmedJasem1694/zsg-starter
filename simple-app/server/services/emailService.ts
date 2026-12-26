@@ -4,25 +4,50 @@ import nodemailer from "nodemailer";
 // provider can be used without a code change, but Resend takes precedence.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 import { emailLinkOrigin } from "../lib/canonicalOrigin.js";
+import { BRANDS, FALLBACK_BRAND, type BrandId } from "../../shared/brand.js";
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 const SMTP_HOST = process.env.SMTP_HOST;
 const SMTP_PORT = parseInt(process.env.SMTP_PORT ?? "587", 10);
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
-const SMTP_FROM = process.env.SMTP_FROM ?? "Zane <approvals@zanelegal.ai>";
+const SMTP_FROM = process.env.SMTP_FROM ?? BRANDS[FALLBACK_BRAND].fromAddress;
 const APP_URL   = process.env.APP_URL;
+
+/**
+ * The From for a brand.
+ *
+ * SMTP_FROM, when set, wins for every brand. It is an explicit operator
+ * override and the brands currently share one verified sending domain anyway,
+ * so honouring it is both correct and the thing that keeps a misconfigured
+ * deployment debuggable: one variable still changes every outbound address.
+ *
+ * Note what this does *not* do. Both brands send from approvals@zanelegal.ai
+ * and differ only in the display name. A business sending domain has to be
+ * verified at the provider before it can be used, and an unverified sender is
+ * rejected outright rather than delivered with the wrong name on it, so a
+ * business-branded address is a DNS change away rather than a config change
+ * away. See CLAUDE.md.
+ */
+function fromFor(brandId: BrandId = FALLBACK_BRAND): string {
+  return process.env.SMTP_FROM?.trim() || BRANDS[brandId].fromAddress;
+}
 
 /**
  * Base URL for links in emails. Falls back to localhost so a development send
  * still produces a usable link, and warns, because a production email carrying
  * a localhost approval link is worse than one that never sent.
+ *
+ * @param brandId  Which brand is sending, so the link lands on that brand's
+ *                 host. A recipient who clicks through to the other brand's
+ *                 site has been shown a different product than the one that
+ *                 wrote to them.
  */
-function baseUrl(): string {
+function baseUrl(brandId: BrandId = FALLBACK_BRAND): string {
   // emailLinkOrigin validates APP_URL and falls back if it is missing or not a
   // usable web URL. It does not correct a host that simply does not resolve.
   // See server/lib/canonicalOrigin.ts.
-  return emailLinkOrigin();
+  return emailLinkOrigin(brandId);
 }
 
 /** Which transport will be used, if any. */
@@ -625,10 +650,17 @@ export interface ApprovalRequestEmailParams {
   currency:        string;
   reason:          string;   // why this was routed to this approver
   approvalId:      string;
+  /**
+   * Which brand is writing. Decides the From, the link domain and the sign-off.
+   * Optional and defaulted so every existing caller keeps its current
+   * behaviour rather than silently losing a brand it never had.
+   */
+  brand?:          BrandId;
 }
 
 export function buildApprovalRequestEmail(p: ApprovalRequestEmailParams): { subject: string; text: string; approvalUrl: string } {
-  const approvalUrl = `${baseUrl()}/app/legal/approvals/${p.approvalId}`;
+  const brandId = p.brand ?? FALLBACK_BRAND;
+  const approvalUrl = `${baseUrl(brandId)}/app/legal/approvals/${p.approvalId}`;
   const CURRENCY_SYMBOLS: Record<string, string> = { GBP: "\u00a3", USD: "$", EUR: "\u20ac" };
   const symbol = CURRENCY_SYMBOLS[p.currency || "GBP"] ?? "";
   const value = p.contractValue != null && p.contractValue > 0
@@ -655,7 +687,7 @@ export function buildApprovalRequestEmail(p: ApprovalRequestEmailParams): { subj
     ``,
     `Your decision and the reason you give are written to the contract audit history.`,
     ``,
-    `Zane`,
+    BRANDS[brandId].name,
   ].join("\n");
   return { subject, text, approvalUrl };
 }
@@ -663,7 +695,12 @@ export function buildApprovalRequestEmail(p: ApprovalRequestEmailParams): { subj
 /** Sends the approval request notification. Returns true only if actually sent. */
 export async function sendApprovalRequestEmail(p: ApprovalRequestEmailParams): Promise<boolean> {
   const { subject, text } = buildApprovalRequestEmail(p);
-  return sendPlainEmail({ to: p.to.email, subject, text });
+  return sendPlainEmail({
+    to: p.to.email,
+    subject,
+    text,
+    from: fromFor(p.brand ?? FALLBACK_BRAND),
+  });
 }
 
 /** Notifies the requester that a decision was made. Returns true only if sent. */
@@ -675,8 +712,11 @@ export async function sendApprovalDecisionEmail(p: {
   deciderRole: string;
   reason: string;
   documentId: string;
+  /** Which brand is writing. See ApprovalRequestEmailParams.brand. */
+  brand?: BrandId;
 }): Promise<boolean> {
-  const reviewUrl = `${baseUrl()}/app/legal/review/${p.documentId}`;
+  const brandId = p.brand ?? FALLBACK_BRAND;
+  const reviewUrl = `${baseUrl(brandId)}/app/legal/review/${p.documentId}`;
   const verb = p.decision === "APPROVED" ? "approved" : "rejected";
   const subject = `${p.decision === "APPROVED" ? "Approved" : "Rejected"}: ${p.contractName}`;
   const text = [

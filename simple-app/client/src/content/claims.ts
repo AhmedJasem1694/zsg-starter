@@ -13,8 +13,39 @@
  * not appear as product claims anywhere on the site. They are written down so
  * the gap is deliberate rather than forgotten.
  *
- * Verified against the codebase on 24 October 2026.
+ * ── Brands ─────────────────────────────────────────────────────────────────
+ *
+ * This deployment serves two brands from one codebase, so every claim here is
+ * true on both: the same server, the same database, the same review path. The
+ * `brand` field is therefore not about truth. It records which brand's pages a
+ * line belongs on, and only two entries are scoped today, both for the same
+ * reason: they describe a screen the other brand's default package does not
+ * include. `portfolio-total-value` names the board pack, which the legal
+ * package has no executive routes for; `playbook-baseline` ends "and can be
+ * edited", which the business package does not grant.
+ *
+ * NOT_YET_CLAIMS is deliberately not scoped. A thing that is not true is not
+ * true on either host, and a per-brand exemption from it would be the first
+ * step back to the position these files exist to prevent.
+ *
+ * Verified against the codebase on 24 October 2026. The brand field and its
+ * two scopings were added on 26 December 2026.
  */
+
+/**
+ * Which brand's pages a claim is available to.
+ *
+ * Not a second permission system: every claim here is true of the product
+ * whichever host serves it, because both brands run the same code against the
+ * same database. What this records is which brand a claim is *relevant* to, so
+ * that a line written for the finance homepage is not quietly reused on the
+ * legal one, where it would be true but off-subject.
+ *
+ * "both" is the default and the common case. Mark a claim otherwise only when
+ * stating it on the other brand's pages would misdescribe what that brand is
+ * selling.
+ */
+export type ClaimBrand = "legal" | "business" | "both";
 
 export interface Claim {
   /** Stable id, referenced from copy constants where a line leans on a claim. */
@@ -25,6 +56,21 @@ export interface Claim {
   provenBy: string;
   /** Anything a copywriter must not over-reach into. Present only where there is a real edge. */
   limit?: string;
+  /**
+   * Which brand may lean on this line. Defaults to "both" when absent, so an
+   * existing claim keeps meaning what it meant before this field existed.
+   */
+  brand?: ClaimBrand;
+}
+
+/** Whether `claim` may be used in copy served under `brand`. */
+export function claimAppliesTo(claim: Claim, brand: "legal" | "business"): boolean {
+  return (claim.brand ?? "both") === "both" || claim.brand === brand;
+}
+
+/** Every claim available to a brand's copy. */
+export function claimsFor(brand: "legal" | "business"): Claim[] {
+  return ALLOWED_CLAIMS.filter((c) => claimAppliesTo(c, brand));
 }
 
 export const ALLOWED_CLAIMS: Claim[] = [
@@ -91,6 +137,10 @@ export const ALLOWED_CLAIMS: Claim[] = [
       "server/routes.ts:3764 totalValue (sums contractValue over COMPLETE documents); :3830 valueAtRisk.total (reviewed documents only); printed at client/src/lib/boardPack.ts:131",
     limit:
       "The Portfolio page does not render a total. client/src/pages/Portfolio.tsx shows valueAtRisk.RED only and never reads totalValue, so do not caption a Portfolio screenshot as showing value under management. The board pack is the screen that prints it, and it prefers valueAtRisk.total (reviewed docs) with totalValue (all complete docs) as a fallback, so the two can differ.",
+    // The board pack is an executive route, which the legal package does not
+    // include. True of the product either way, but promising it on the legal
+    // homepage would promise a screen a legal-package buyer cannot reach.
+    brand: "business",
   },
   {
     id: "playbook-baseline",
@@ -100,6 +150,10 @@ export const ALLOWED_CLAIMS: Claim[] = [
       "client/src/lib/types.ts:881 PLAYBOOK_DEFAULTS, seeded by client/src/pages/Onboarding.tsx:263 initPlaybook and edited at Step4Playbook :1362; server/data/marketStandardPlaybook.ts:16 MARKET_STANDARD_PLAYBOOK, copied by POST /api/quick-setup server/routes.ts:2125",
     limit:
       "Pre-filled, never generated. Both sets are hand-written literals copied into the company's rules. POST /api/playbook/generate-suggestion (server/routes.ts:1531) can draft one position on request from the Playbook page, but it writes nothing, is never called during onboarding, and is passed no company context. Do not write that the playbook is generated. Do not write that the system adjusts it to your behaviour on its own: GET /api/playbook/drift-suggestions (:1427) only proposes, and quick-setup and the FOUNDER onboarding path skip the editing step entirely.",
+    // The "and can be edited" half is playbook editing, which the business
+    // package does not include. Scoped rather than reworded because editing is
+    // the substance of the claim on the legal side.
+    brand: "legal",
   },
   {
     id: "negotiation-intelligence",

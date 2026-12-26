@@ -22,23 +22,31 @@
  * does not preflight simple requests, so a cross-site form POST reaches the
  * route regardless of what is allowed here. The cookie's SameSite attribute is
  * what actually stops the browser attaching credentials to such a request.
- * See COOKIE_OPTS in server/routes.ts.
+ * See cookieOpts() in server/routes.ts.
  */
 
-/** Hosts this product is served from. Fixed product facts, like the canonical
- *  origin in canonicalOrigin.ts, not deployment secrets. */
-const STATIC_ALLOWED = [
-  "https://zanelegal.ai",
-  "https://www.zanelegal.ai",
-  "https://app.zanelegal.ai",
-  "http://localhost:3000",
-  "http://localhost:5173",
-];
+import { brandOrigins } from "../../shared/brand.js";
 
-/** The full allowlist, including a separately-hosted frontend when there is one. */
+/**
+ * Where a developer serves the client from. Not deployment secrets, and not
+ * reachable in production, where NODE_ENV gates the fall-through below.
+ */
+const DEV_ORIGINS = ["http://localhost:3000", "http://localhost:5173"];
+
+/**
+ * The full allowlist: every host either brand answers on, plus a
+ * separately-hosted frontend when there is one.
+ *
+ * The product hosts come from the brand config rather than being listed again
+ * here. Both brands are named explicitly, one origin at a time; adding a
+ * second brand is deliberately not the same as allowing any origin, and a
+ * wildcard over `*.up.railway.app` would let every project on the platform
+ * call this API with credentials.
+ */
 export function allowedOrigins(): string[] {
   const frontend = process.env.FRONTEND_URL?.trim();
-  return frontend ? [frontend, ...STATIC_ALLOWED] : [...STATIC_ALLOWED];
+  const base = [...brandOrigins(), ...DEV_ORIGINS];
+  return frontend ? [frontend, ...base] : base;
 }
 
 /**

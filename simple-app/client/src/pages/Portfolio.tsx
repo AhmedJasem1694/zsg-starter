@@ -7,6 +7,7 @@ import { exportMonthlyReport } from "../lib/monthlyReport";
 import AppLayout from "../components/layout/AppLayout";
 import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
 import { useFeatureFlags } from "../contexts/FeatureFlagsContext";
+import { usePackage } from "../lib/usePackage";
 import UpgradePrompt from "../components/UpgradePrompt";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -66,6 +67,10 @@ export default function Portfolio() {
   const { data, isLoading } = useQuery({ queryKey: ["portfolio"], queryFn: getPortfolio });
   const { data: company }   = useQuery({ queryKey: ["company"],   queryFn: getCompany, retry: false });
   const { flags } = useFeatureFlags();
+  // Sets the monthly report's title and section order. Reaching this page at
+  // all already requires the executive feature, so this is about which flavour
+  // of the report to print, not whether to offer it.
+  const { packageId } = usePackage();
 
   return (
     <AppLayout>
@@ -87,7 +92,13 @@ export default function Portfolio() {
                   // figures, not supplementary sections.
                   try {
                     const [documents, approvalsRes] = await Promise.all([getDocuments(), getApprovals()]);
-                    exportMonthlyReport({ companyName, data, documents, approvals: approvalsRes.approvals });
+                    exportMonthlyReport({
+                      companyName,
+                      data,
+                      documents,
+                      approvals: approvalsRes.approvals,
+                      ...(packageId ? { package: packageId } : {}),
+                    });
                   } catch {
                     alert("The monthly report could not be generated because live data failed to load. Try again.");
                   }

@@ -1,5 +1,5 @@
 import express, { type Express } from "express";
-import { canonicalOrigin } from "./lib/canonicalOrigin.js";
+import { renderBrandedHtml } from "./lib/brandHtml.js";
 import fs from "fs";
 import path from "path";
 import { createServer as createViteServer, createLogger } from "vite";
@@ -60,7 +60,14 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
       const page = await vite.transformIndexHtml(url, template);
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      // Substituted here too, not only in serveStatic. Development and
+      // production serving different markup is how a brand bug gets found
+      // after deploy rather than before it: the tokens would render literally
+      // in dev, so nobody would see the brand until it was live.
+      res
+        .status(200)
+        .set({ "Content-Type": "text/html" })
+        .end(renderBrandedHtml(page, req, { cacheable: false }));
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -83,16 +90,17 @@ export function serveStatic(app: Express) {
   app.use(express.static(distPath, { index: false }));
 
   /**
-   * Canonical and Open Graph URLs are resolved per request.
+   * Canonical URLs, Open Graph tags and the brand itself are resolved per
+   * request, in renderBrandedHtml.
    *
    * They were resolved once at boot from APP_URL. That coupled the preferred
    * public host to a variable whose real job is building email links, and it
-   * meant the value could only change on a restart. Both are now handled by
-   * canonicalOrigin, which maps every host this site answers on to the one it
-   * should be indexed under.
+   * meant the value could only change on a restart. Now that one deployment
+   * serves two brands, resolving at boot is not merely stale but impossible:
+   * which brand a response carries is not known until its Host is read.
    *
-   * The substitution is a string replace on a 4 kB file. Results are cached by
-   * origin, so in practice it runs once per host.
+   * The substitution is a string replace on a 4 kB file, cached by origin and
+   * brand, so in practice it runs once per host.
    */
   const indexPath = path.resolve(distPath, "index.html");
   let template = "";
@@ -101,7 +109,6 @@ export function serveStatic(app: Express) {
   } catch (err) {
     console.error("[static] Could not read index.html:", (err as Error)?.message);
   }
-  const byOrigin = new Map<string, string>();
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (req, res) => {
@@ -109,12 +116,6 @@ export function serveStatic(app: Express) {
       res.sendFile(indexPath);
       return;
     }
-    const origin = canonicalOrigin(req);
-    let html = byOrigin.get(origin);
-    if (!html) {
-      html = template.replaceAll("__SITE_URL__", origin);
-      byOrigin.set(origin, html);
-    }
-    res.type("html").send(html);
+    res.type("html").send(renderBrandedHtml(template, req));
   });
 }
