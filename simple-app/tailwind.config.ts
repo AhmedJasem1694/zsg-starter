@@ -72,6 +72,32 @@ export default {
          * discarded. That is not hypothetical: it happened on the way in, and
          * the comment a few lines down warns about the same thing.
          */
+        /**
+         * The marketing page's two bands, from the theme. The sections name
+         * the band rather than the colour, so the same markup paints sand and
+         * brown under Vidimus and paper and navy under Zane.
+         */
+        band: {
+          page: "var(--band-page)",
+          "page-ink": "var(--band-page-ink)",
+          deep: "var(--band-deep)",
+          "deep-ink": "var(--band-deep-ink)",
+          "page-muted": "var(--band-page-muted)",
+          "deep-muted": "var(--band-deep-muted)",
+        },
+        rule: { page: "var(--rule-page)", deep: "var(--rule-deep)" },
+        /** The mark colour itself, as opposed to shadcn's --accent surface. */
+        "accent-ink": "var(--accent-ink)",
+        cta: {
+          DEFAULT: "var(--cta)",
+          ink: "var(--cta-ink)",
+          hover: "var(--cta-hover)",
+          /* The same button where it sits on the deep band, which on a brown
+             brand must invert or it disappears into its own background. */
+          deep: "var(--cta-deep)",
+          "deep-ink": "var(--cta-deep-ink)",
+          "deep-hover": "var(--cta-deep-hover)",
+        },
         severity: {
           red: {
             DEFAULT: "var(--sev-red-fg)",

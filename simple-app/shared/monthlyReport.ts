@@ -399,6 +399,7 @@ export function buildMonthlyReportModel(input: MonthlyReportInput): MonthlyRepor
     figures: portfolio.figures ?? {
       valueAtRisk: { value: portfolio.valueAtRisk.RED, contracts: 0, clauses: 0 },
       concessions: { value: 0, contracts: 0, clauses: 0 },
+    totalReviewed: { value: 0, contracts: 0, clauses: 0 },
     },
     escalationsRaised: raisedThisPeriod.length,
     renewalsDueCount: renewalsNextQuarter.length,

@@ -641,6 +641,10 @@
   100% { background-position: 0 50%; }
 }
 
+/* The marketing page's display face comes from the brand theme, so Fraunces
+   and Source Serif 4 are never named outside the theme files. */
+.t-display { font-family: var(--font-display); }
+
 /* ─── Display headings ───────────────────────────────────────────────────────
    Source Serif 4, used in exactly three places: the homepage headlines, the
    monthly report export and the board pack export. Never inside the app

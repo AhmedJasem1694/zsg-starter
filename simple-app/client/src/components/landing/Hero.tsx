@@ -44,28 +44,28 @@ export function Hero({
   const enter = (delay: number) => (shouldReduce ? {} : riseOnMount(delay));
 
   return (
-    <section id={HERO.id} className="relative overflow-hidden bg-navy-950">
+    <section id={HERO.id} className="relative overflow-hidden bg-band-deep">
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
         <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-12 lg:gap-16 items-center">
 
           {/* Copy */}
           <div className="flex flex-col gap-6">
             <motion.p
-              className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-band-deep-muted"
               {...enter(0)}
             >
               {HERO.eyebrow}
             </motion.p>
 
             <motion.h1
-              className="t-display text-3xl sm:text-5xl tracking-tight leading-[1.1] text-[#F8FAFC]"
+              className="t-display text-3xl sm:text-5xl tracking-tight leading-[1.1] text-band-deep-ink"
               {...enter(0.08)}
             >
               {brand.proposition}
             </motion.h1>
 
             <motion.p
-              className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
+              className="text-base sm:text-lg text-band-deep-muted leading-relaxed max-w-xl"
               {...enter(0.16)}
             >
               {HERO.subheadline}
@@ -75,20 +75,20 @@ export function Hero({
               <a
                 href={HERO.primaryCta.href}
                 onClick={(e) => onAnchorClick(e, HERO.primaryCta.href)}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cobalt hover:bg-cobalt-hover text-white font-semibold rounded-lg text-sm transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-lg hover:shadow-cobalt/25 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cta-deep hover:bg-cta-deep-hover text-cta-deep-ink font-semibold rounded-lg text-sm transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-lg hover:shadow-cta-deep/25 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0"
               >
                 {HERO.primaryCta.label} <ArrowRight size={15} />
               </a>
               <a
                 href={HERO.secondaryCta.href}
                 onClick={(e) => onAnchorClick(e, HERO.secondaryCta.href)}
-                className="text-sm font-medium text-slate-300 hover:text-white transition-colors underline underline-offset-4 decoration-slate-600 hover:decoration-slate-300"
+                className="text-sm font-medium text-band-deep-muted hover:text-band-deep-ink transition-colors underline underline-offset-4 decoration-band-deep-muted hover:decoration-band-deep-muted"
               >
                 {HERO.secondaryCta.label}
               </a>
             </motion.div>
 
-            <motion.p className="text-xs text-slate-400 leading-relaxed max-w-md" {...enter(0.32)}>
+            <motion.p className="text-xs text-band-deep-muted leading-relaxed max-w-md" {...enter(0.32)}>
               {HERO.footnote}
             </motion.p>
           </div>
@@ -98,7 +98,7 @@ export function Hero({
               intrinsic ratio, so the slot reserves its space before the file
               arrives and nothing shifts on load. */}
           <motion.div {...enter(0.4)}>
-            <div className="rounded-xl border border-line-dark bg-navy-900 shadow-2xl overflow-hidden">
+            <div className="rounded-xl border border-rule-deep bg-band-deep shadow-2xl overflow-hidden">
               {/* fetchpriority is spread in lowercase on purpose. React 18 does
                   not know the camelCase `fetchPriority` prop: it warned on
                   every render and dropped the attribute, so the priority hint

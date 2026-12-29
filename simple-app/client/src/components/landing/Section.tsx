@@ -24,24 +24,24 @@ export type Tone = "light" | "dark";
 
 const TONE = {
   light: {
-    section: "bg-paper",
-    divider: "border-t border-line-light",
+    section: "bg-band-page",
+    divider: "border-t border-rule-page",
     // slate-500 on paper is 4.55:1, the lowest AA-passing step available here.
-    eyebrow: "text-slate-500",
-    headline: "text-ink",
-    body: "text-slate-600",
-    closing: "text-ink",
-    pending: "text-slate-500",
+    eyebrow: "text-band-page-muted",
+    headline: "text-band-page-ink",
+    body: "text-band-page-muted",
+    closing: "text-band-page-ink",
+    pending: "text-band-page-muted",
   },
   dark: {
-    section: "bg-navy-900",
+    section: "bg-band-deep",
     divider: "",
     // slate-500 on navy is only 4.05:1. slate-400 is 7.51:1.
-    eyebrow: "text-slate-400",
-    headline: "text-[#F8FAFC]",
-    body: "text-slate-400",
-    closing: "text-[#F8FAFC]",
-    pending: "text-slate-400",
+    eyebrow: "text-band-deep-muted",
+    headline: "text-band-deep-ink",
+    body: "text-band-deep-muted",
+    closing: "text-band-deep-ink",
+    pending: "text-band-deep-muted",
   },
 } as const;
 

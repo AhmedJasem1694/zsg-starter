@@ -27,7 +27,7 @@ export function SecuritySection() {
         {SECURITY.items.map((item) => (
           <motion.li
             key={item}
-            className="pl-5 border-l border-line-dark text-base text-slate-400 leading-relaxed"
+            className="pl-5 border-l border-rule-deep text-base text-band-deep-muted leading-relaxed"
             variants={staggerItem}
           >
             {item}
@@ -35,10 +35,10 @@ export function SecuritySection() {
         ))}
       </motion.ul>
 
-      <motion.p className="mt-10 text-sm text-slate-400" {...rise(0.08)}>
+      <motion.p className="mt-10 text-sm text-band-deep-muted" {...rise(0.08)}>
         <a
           href={`mailto:${SECURITY.contactEmail}`}
-          className="text-slate-400 hover:text-white transition-colors underline underline-offset-4 decoration-slate-600 hover:decoration-slate-300"
+          className="text-band-deep-muted hover:text-band-deep-ink transition-colors underline underline-offset-4 decoration-band-deep-muted hover:decoration-band-deep-muted"
         >
           {SECURITY.note}
         </a>

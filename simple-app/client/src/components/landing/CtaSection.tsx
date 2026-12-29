@@ -63,16 +63,16 @@ export function CtaSection() {
   }
 
   const input =
-    "w-full rounded-lg border border-line-dark bg-white/5 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-400 focus:outline-none focus-visible:outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt transition-colors";
-  const label = "block text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 mb-1.5";
+    "w-full rounded-lg border border-rule-deep bg-band-page/5 px-3.5 py-2.5 text-sm text-band-deep-ink placeholder:text-band-deep-muted focus:outline-none focus-visible:outline-none focus:border-accent-ink focus:ring-2 focus:ring-accent-ink transition-colors";
+  const label = "block text-[11px] font-semibold uppercase tracking-[0.18em] text-band-deep-muted mb-1.5";
 
   return (
     <Section copy={CTA} tone="dark">
       <motion.div className="mt-10 max-w-xl" {...rise(0.12)}>
         {state === "sent" ? (
-          <div className="flex items-start gap-3 rounded-xl border border-line-dark bg-navy-800 px-5 py-6">
-            <CheckCircle2 size={18} className="text-cobalt-light shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-base text-[#F8FAFC]">{F.successHeading}</p>
+          <div className="flex items-start gap-3 rounded-xl border border-rule-deep bg-band-deep px-5 py-6">
+            <CheckCircle2 size={18} className="text-accent-ink shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-base text-band-deep-ink">{F.successHeading}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -117,7 +117,7 @@ export function CtaSection() {
                 <p>{F.errorPrefix} {error}</p>
                 <a
                   href={`mailto:${CTA.contact.email}`}
-                  className="mt-1 inline-block font-medium underline underline-offset-4 hover:text-white transition-colors"
+                  className="mt-1 inline-block font-medium underline underline-offset-4 hover:text-band-deep-ink transition-colors"
                 >
                   {F.errorFallbackLabel}: {CTA.contact.email}
                 </a>
@@ -127,7 +127,7 @@ export function CtaSection() {
             <button
               type="submit"
               disabled={!canSubmit || state === "sending"}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cobalt hover:bg-cobalt-hover text-white font-semibold rounded-lg text-sm transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-lg hover:shadow-cobalt/25 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cta-deep hover:bg-cta-deep-hover text-cta-deep-ink font-semibold rounded-lg text-sm transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-lg hover:shadow-cta-deep/25 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none"
             >
               {state === "sending" ? F.submittingLabel : F.submitLabel} <ArrowRight size={15} aria-hidden="true" />
             </button>
@@ -135,11 +135,11 @@ export function CtaSection() {
         )}
 
         {state !== "sent" && (
-          <p className="mt-5 text-xs text-slate-400">
+          <p className="mt-5 text-xs text-band-deep-muted">
             {CTA.contact.before}{" "}
             <a
               href={`mailto:${CTA.contact.email}`}
-              className="text-slate-400 hover:text-white transition-colors underline underline-offset-2 decoration-slate-600 hover:decoration-slate-300"
+              className="text-band-deep-muted hover:text-band-deep-ink transition-colors underline underline-offset-2 decoration-band-deep-muted hover:decoration-band-deep-muted"
             >
               {CTA.contact.email}
             </a>{" "}

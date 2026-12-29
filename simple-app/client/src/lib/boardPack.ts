@@ -42,6 +42,7 @@ export function exportBoardPack(opts: {
   const figures = data.figures ?? {
     valueAtRisk: { value: data.valueAtRisk.RED, contracts: 0, clauses: 0 },
     concessions: { value: 0, contracts: 0, clauses: 0 },
+    totalReviewed: { value: 0, contracts: 0, clauses: 0 },
   };
 
   const amberClauseCount = data.byContractType.reduce((a, t) => a + (t.amber || 0), 0);

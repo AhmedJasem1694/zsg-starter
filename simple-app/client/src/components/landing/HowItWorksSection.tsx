@@ -36,23 +36,23 @@ export function HowItWorksSection() {
           return (
             <motion.div
               key={s.step}
-              className="rounded-xl border border-line-light bg-white px-6 py-7 transition-[border-color,box-shadow] duration-200 ease-out hover:border-slate-300 hover:shadow-lg"
+              className="rounded-xl border border-rule-page bg-band-page px-6 py-7 transition-[border-color,box-shadow] duration-200 ease-out hover:border-rule-page hover:shadow-lg"
               variants={staggerItem}
             >
               <div className="flex items-center justify-between">
-                {Icon && <Icon size={18} className="text-slate-500" aria-hidden="true" />}
-                <span className="text-xs font-semibold tracking-[0.18em] text-slate-500">
+                {Icon && <Icon size={18} className="text-band-page-muted" aria-hidden="true" />}
+                <span className="text-xs font-semibold tracking-[0.18em] text-band-page-muted">
                   {s.step}
                 </span>
               </div>
-              <h3 className="mt-4 text-base font-semibold text-ink">{s.title}</h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">{s.body}</p>
+              <h3 className="mt-4 text-base font-semibold text-band-page-ink">{s.title}</h3>
+              <p className="mt-2 text-sm text-band-page-muted leading-relaxed">{s.body}</p>
             </motion.div>
           );
         })}
       </motion.div>
 
-      <motion.p className="mt-10 text-sm text-slate-500 leading-relaxed" {...rise(0.08)}>
+      <motion.p className="mt-10 text-sm text-band-page-muted leading-relaxed" {...rise(0.08)}>
         {HOW_IT_WORKS.note}
       </motion.p>
     </Section>

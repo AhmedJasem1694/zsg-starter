@@ -13,7 +13,9 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { ZaneLogo } from "../ZaneLogo";
+// Dispatches by brand: ZaneLogo for the legal brand, untouched, and the
+// drawn vidimus wordmark for the business one.
+import { Wordmark } from "../wordmark";
 import { NAV } from "../../content/homepage";
 
 export function LandingNav({
@@ -99,14 +101,16 @@ export function LandingNav({
     <header
       className="sticky top-0 z-30 border-b transition-colors duration-300"
       style={{
-        background: scrolled ? "rgba(6,10,20,0.82)" : "#060A14",
-        backdropFilter: scrolled ? "blur(12px)" : "none",
-        borderColor: scrolled ? "rgba(30,41,59,0.6)" : "transparent",
+        background: scrolled ? "var(--nav-scrolled)" : "var(--nav)",
+        // Glass on scroll is Zane's. Vidimus sets --nav-blur to none, so the
+        // same markup gives an opaque brown bar rather than a frosted one.
+        backdropFilter: scrolled ? "var(--nav-blur)" : "none",
+        borderColor: scrolled ? "var(--nav-rule)" : "transparent",
       }}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
         <Link to="/" className="shrink-0 hover:opacity-80 transition-opacity">
-          <ZaneLogo size="sm" light={true} />
+          <Wordmark size={24} />
         </Link>
 
         {/* Desktop */}
@@ -116,7 +120,7 @@ export function LandingNav({
               key={l.href}
               href={l.href}
               onClick={(e) => handleAnchor(e, l.href)}
-              className="text-slate-400 hover:text-white transition-colors duration-300"
+              className="text-band-deep-muted hover:text-band-deep-ink transition-colors duration-300"
             >
               {l.label}
             </a>
@@ -126,14 +130,14 @@ export function LandingNav({
         <div className="hidden md:flex items-center gap-2">
           <Link
             to={NAV.signInHref}
-            className="px-3 py-1.5 text-sm text-slate-400 hover:text-slate-300 transition-colors duration-300"
+            className="px-3 py-1.5 text-sm text-band-deep-muted hover:text-band-deep-muted transition-colors duration-300"
           >
             {NAV.signInLabel}
           </Link>
           <a
             href={NAV.ctaHref}
             onClick={(e) => handleAnchor(e, NAV.ctaHref)}
-            className="flex items-center gap-1.5 px-4 py-1.5 bg-cobalt hover:bg-cobalt-hover text-white text-sm font-medium rounded-lg transition-[background-color,box-shadow] duration-150 ease-out"
+            className="flex items-center gap-1.5 px-4 py-1.5 bg-cta-deep hover:bg-cta-deep-hover text-cta-deep-ink text-sm font-medium rounded-lg transition-[background-color,box-shadow] duration-150 ease-out"
           >
             {NAV.ctaLabel} <ArrowRight size={13} />
           </a>
@@ -143,7 +147,7 @@ export function LandingNav({
         <button
           ref={triggerRef}
           type="button"
-          className="md:hidden p-2 -mr-2 text-slate-300 hover:text-white transition-colors"
+          className="md:hidden p-2 -mr-2 text-band-deep-muted hover:text-band-deep-ink transition-colors"
           aria-expanded={open}
           aria-controls="landing-menu"
           aria-label={open ? NAV.menuCloseLabel : NAV.menuOpenLabel}
@@ -158,8 +162,8 @@ export function LandingNav({
         ref={menuRef}
         id="landing-menu"
         hidden={!open}
-        className="md:hidden border-t border-line-dark/60 px-4 pb-4 pt-2"
-        style={{ background: "#060A14" }}
+        className="md:hidden border-t border-rule-deep/60 px-4 pb-4 pt-2"
+        style={{ background: "var(--nav)" }}
       >
         <nav className="flex flex-col" aria-label="Primary">
           {NAV.links.map((l) => (
@@ -167,7 +171,7 @@ export function LandingNav({
               key={l.href}
               href={l.href}
               onClick={(e) => handleAnchor(e, l.href)}
-              className="py-3 text-sm text-slate-300 hover:text-white border-b border-line-dark/40 transition-colors"
+              className="py-3 text-sm text-band-deep-muted hover:text-band-deep-ink border-b border-rule-deep/40 transition-colors"
             >
               {l.label}
             </a>
@@ -175,13 +179,13 @@ export function LandingNav({
           <a
             href={NAV.ctaHref}
             onClick={(e) => handleAnchor(e, NAV.ctaHref)}
-            className="mt-4 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-cobalt hover:bg-cobalt-hover text-white text-sm font-medium rounded-lg transition-colors"
+            className="mt-4 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-cta-deep hover:bg-cta-deep-hover text-cta-deep-ink text-sm font-medium rounded-lg transition-colors"
           >
             {NAV.ctaLabel} <ArrowRight size={14} />
           </a>
           <Link
             to={NAV.signInHref}
-            className="mt-3 text-center py-2 text-sm text-slate-400 hover:text-slate-300 transition-colors"
+            className="mt-3 text-center py-2 text-sm text-band-deep-muted hover:text-band-deep-muted transition-colors"
           >
             {NAV.signInLabel}
           </Link>

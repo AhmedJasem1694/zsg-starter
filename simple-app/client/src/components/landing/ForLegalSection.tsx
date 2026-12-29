@@ -28,7 +28,7 @@ export function ForLegalSection() {
           height={900}
           loading="lazy"
           decoding="async"
-          className="block w-full h-auto rounded-xl border border-line-light shadow-sm"
+          className="block w-full h-auto rounded-xl border border-rule-page shadow-sm"
         />
       </motion.div>
 
@@ -42,11 +42,11 @@ export function ForLegalSection() {
         {FOR_LEGAL.cards.map((c) => (
           <motion.div
             key={c.title}
-            className="rounded-xl border border-line-light bg-white px-6 py-7 transition-[border-color,box-shadow] duration-200 ease-out hover:border-slate-300 hover:shadow-lg"
+            className="rounded-xl border border-rule-page bg-band-page px-6 py-7 transition-[border-color,box-shadow] duration-200 ease-out hover:border-rule-page hover:shadow-lg"
             variants={staggerItem}
           >
-            <h3 className="text-base font-semibold text-ink">{c.title}</h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">{c.body}</p>
+            <h3 className="text-base font-semibold text-band-page-ink">{c.title}</h3>
+            <p className="mt-2 text-sm text-band-page-muted leading-relaxed">{c.body}</p>
           </motion.div>
         ))}
       </motion.div>

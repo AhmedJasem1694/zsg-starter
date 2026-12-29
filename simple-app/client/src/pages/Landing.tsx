@@ -38,6 +38,7 @@ import { StartSection } from "../components/landing/StartSection";
 import { SecuritySection } from "../components/landing/SecuritySection";
 import { CtaSection } from "../components/landing/CtaSection";
 import { LandingFooter } from "../components/landing/LandingFooter";
+import { FiguresBand } from "../components/landing/FiguresBand";
 import { SECTION_ORDER, SECTIONS } from "../content/homepage";
 
 /**
@@ -124,7 +125,7 @@ export default function Landing() {
   const bodySections = SECTION_ORDER.filter((id) => id !== "hero");
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper">
+    <div className="min-h-screen flex flex-col bg-band-page">
       {/* First tab stop: lets a keyboard reader jump the nav. Styled in
           index.css, off screen until focused. */}
       <a href="#hero" className="skip-link" onClick={(e) => scrollToSection(e, "#hero")}>
@@ -134,6 +135,10 @@ export default function Landing() {
       <LandingNav onAnchorClick={scrollToSection} />
 
       <Hero onAnchorClick={scrollToSection} />
+
+      {/* Directly below the fold, before any argument: three figures from one
+          company's contracts, computed from the seed rather than typed. */}
+      <FiguresBand />
 
       {bodySections.map((id) => {
         const Graduated = GRADUATED[id];

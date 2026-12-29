@@ -97,6 +97,42 @@ html.theme-zane {
   --severity-green-border: #C9E9D8;
   --font-ui: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --radius: 0.625rem;
+
+  /* ── Marketing bands ─────────────────────────────────────────────────────
+     The public page alternates a light band and a contrasting dark one. The
+     rhythm is structural and the same for both brands; only the colours
+     differ, so the sections name the band and never the colour.
+     These are Zane's existing values: paper, navy, cobalt, the two hairlines. */
+  --band-page: #FAFAF8;
+  --band-page-ink: #0B1020;
+  --band-deep: #080E1C;
+  --band-deep-ink: #F8FAFC;
+  --rule-page: #E2E8F0;
+  --rule-deep: #1E293B;
+  --cta: #2563EB;
+  --cta-ink: #FFFFFF;
+  --cta-hover: #1D4ED8;
+
+  /* Muted text on each band. Tailwind's slate greys were chosen against navy
+     and read as dirt on brown, so the bands carry their own. */
+  --band-page-muted: #64748B;
+  --band-deep-muted: #94A3B8;
+
+
+  /* The sticky nav. Zane's values exactly, including the glass effect on
+     scroll, which has to survive untouched on this brand. */
+  --nav: #060A14;
+  --nav-scrolled: rgba(6, 10, 20, 0.82);
+  --nav-rule: rgba(30, 41, 59, 0.6);
+  --nav-blur: blur(12px);
+
+
+  /* The primary button where it sits on the deep band. Zane's cobalt reads
+     against navy, so this is the same colour it always was. */
+  --cta-deep: #2563EB;
+  --cta-deep-ink: #FFFFFF;
+  --cta-deep-hover: #1D4ED8;
+
 }
 
 /*

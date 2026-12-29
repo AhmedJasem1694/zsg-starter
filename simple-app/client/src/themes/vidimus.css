@@ -105,6 +105,45 @@ html.theme-vidimus {
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --radius: 0.625rem;
+
+  /* ── Marketing bands ─────────────────────────────────────────────────────
+     Sand carries the page, brown carries the contrasting band and the primary
+     button. Bottle green is not here on purpose: it is the mark and the link
+     colour, and a band filled with it would stop it meaning "this one". */
+  --band-page: #EFE6D6;
+  --band-page-ink: #2A231C;
+  --band-deep: #6E5338;
+  --band-deep-ink: #EFE6D6;
+  --rule-page: rgba(110, 83, 56, 0.16);
+  --rule-deep: rgba(239, 230, 214, 0.18);
+  --cta: #6E5338;
+  --cta-ink: #EFE6D6;
+  --cta-hover: #5B442E;
+
+  /* Muted text on each band. Tailwind's slate greys were chosen against navy
+     and read as dirt on brown, so the bands carry their own. */
+  --band-page-muted: #746554;
+  --band-deep-muted: #CBBCA4;
+
+
+  /* The sticky nav is brown and stays brown. No glass: the brief removes
+     glassmorphism from this brand, so the scrolled state is the same opaque
+     colour and the blur is none rather than a smaller blur. */
+  --nav: #6E5338;
+  --nav-scrolled: #6E5338;
+  --nav-rule: rgba(239, 230, 214, 0.18);
+  --nav-blur: none;
+
+
+  /* The primary button where it sits on the deep band.
+     --cta is brown, and so is that band, so a brown button on it is an
+     invisible button: the first render of this page had a CTA you could only
+     find by hovering. On brown the button inverts to sand with brown text,
+     which is 5.73:1 either way round. */
+  --cta-deep: #EFE6D6;
+  --cta-deep-ink: #6E5338;
+  --cta-deep-hover: #E2D5BE;
+
 }
 
 html.theme-vidimus.dark {

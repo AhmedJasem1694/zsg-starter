@@ -82,7 +82,10 @@ export function VidimusWordmark({
       <title id={labelId}>{title ?? "Vidimus"}</title>
       <path
         d={V_PATH}
-        stroke="var(--accent)"
+        /* --accent-ink, not --accent: the latter is an HSL triple for
+           Tailwind's hsl() wrapper and is not a paintable colour. Using it
+           here made the stroke invalid and the v silently vanished. */
+        stroke="var(--accent-ink)"
         strokeWidth={9}
         strokeLinecap="round"
         strokeLinejoin="round"

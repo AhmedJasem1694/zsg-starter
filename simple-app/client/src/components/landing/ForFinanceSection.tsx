@@ -27,8 +27,8 @@ export function ForFinanceSection() {
         >
           {FOR_FINANCE.items.map((item) => (
             <motion.div key={item.title} variants={staggerItem}>
-              <dt className="text-base font-semibold text-ink">{item.title}</dt>
-              <dd className="mt-1.5 text-sm text-slate-600 leading-relaxed">{item.body}</dd>
+              <dt className="text-base font-semibold text-band-page-ink">{item.title}</dt>
+              <dd className="mt-1.5 text-sm text-band-page-muted leading-relaxed">{item.body}</dd>
             </motion.div>
           ))}
         </motion.dl>
@@ -43,7 +43,7 @@ export function ForFinanceSection() {
             height={900}
             loading="lazy"
             decoding="async"
-            className="block w-full h-auto rounded-xl border border-line-light shadow-sm"
+            className="block w-full h-auto rounded-xl border border-rule-page shadow-sm"
           />
         </motion.div>
       </div>
