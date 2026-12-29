@@ -376,7 +376,7 @@ export const START: Section & { steps: Card[] } = {
 export const SECURITY: Section & { items: string[]; note: string; contactEmail: string } = {
   id: "security",
   eyebrow: "",
-  headline: "Your contracts, handled carefully.",
+  headline: "What happens to a contract between you sending it and someone signing it.",
   body: [],
   items: [
     "Personal data and party names are removed before any text is sent to a model, and restored only inside your account.",
@@ -407,7 +407,7 @@ export const SECURITY: Section & { items: string[]; note: string; contactEmail: 
 export const ABOUT: Section = {
   id: "about",
   eyebrow: "",
-  headline: "Built by someone who carried the contracts.",
+  headline: "Built by someone who had to answer for what the business signed.",
   body: [
     "Zane is being built by a UK commercial solicitor who has spent his career inside small legal teams carrying the contract load for an entire business: private equity backed and high-growth companies, and now a large UK private healthcare group. The problem Zane solves is the one he kept meeting: the decision was made, and nobody could later say by whom or why.",
   ],
@@ -448,7 +448,7 @@ export const CTA: Section & {
 } = {
   id: "cta",
   eyebrow: "",
-  headline: "Book a conversation.",
+  headline: "Who signed off on your last contract?",
   body: [
     "Zane is working with a small number of design customers before general release. If you want to know what your company has signed before someone else asks, let's talk.",
   ],
