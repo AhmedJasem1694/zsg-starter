@@ -93,16 +93,15 @@ export const HERO = {
   footnote:
     "Built for lean legal functions: up to five lawyers, sometimes a fractional general counsel, carrying the contract load for a whole business.",
   /**
-   * Alt text for the hero visual. Written as a description of the screen so it
-   * stays accurate when the placeholder is replaced by the real capture.
+   * The hero's alt text is not here. It describes a capture of the product,
+   * and each brand now has its own, so it lives on the brand beside the image
+   * it describes. This entry named "the Zane portfolio view" in a file both
+   * brands read, which is the shape of the problem.
    *
-   * This previously said the portfolio view shows "contract value under
-   * management" and "exposure by RAG band". It shows neither: Portfolio.tsx
-   * renders valueAtRisk.RED only and never reads totalValue. Corrected to what
-   * is on the page.
+   * The correction it carried is worth keeping: that screen shows red-flag
+   * exposure, not contract value under management. Portfolio.tsx renders
+   * valueAtRisk.RED and never reads totalValue.
    */
-  visualAlt:
-    "The Zane portfolio view, showing red-flag exposure, open escalations and the counterparties driving them.",
   claims: ["intake", "rag-verdict", "escalation-routing", "approval-decision", "portfolio-exposure"],
 };
 

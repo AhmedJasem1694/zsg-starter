@@ -117,6 +117,20 @@ export interface Brand {
   ogImageAlt: string;
   favicon: string;
   /**
+   * The hero capture, which is a picture of this brand's own application.
+   *
+   * It has to be per brand for the same reason the wordmark does, and more
+   * obviously: the image is a screenshot of the product, so serving Zane's
+   * capture on the Vidimus homepage put a navy interface with ZANE legible
+   * inside it directly beside Vidimus's own headline. Produced by
+   * scripts/capture-hero.ts, which writes both the 2x file named here and the
+   * 1440-wide companion that `heroImage1440` names.
+   */
+  heroImage: string;
+  heroImage1440: string;
+  /** What the capture actually shows. Read by a screen reader, so it is not a caption. */
+  heroImageAlt: string;
+  /**
    * The Cookie `Domain` attribute in production, or `null` for host-scoped.
    *
    * This is not cosmetic. A cookie set for `.zanelegal.ai` is not sent to a
@@ -150,6 +164,12 @@ export const BRANDS: Record<BrandId, Brand> = {
     title: "Zane: know what your company has signed, who approved it, and why",
     description:
       "Zane records what your company has signed, who approved it and why, so that what the business committed to and what it gave away can be read off the contracts themselves.",
+    heroImage: "/images/hero-portfolio.webp",
+    heroImage1440: "/images/hero-portfolio-1440.webp",
+    heroImageAlt:
+      "The Portfolio Risk screen in Zane, showing red-flag exposure across a " +
+      "contract portfolio, the clause types the flags fall into, and the " +
+      "counterparties deviating most from standard terms.",
     ogImage: "/og-image.png",
     ogImageAlt:
       "The ZANE wordmark on a deep navy ground, above the line: Know what your company has signed, who approved it, and why.",
@@ -193,6 +213,12 @@ export const BRANDS: Record<BrandId, Brand> = {
     title: "Vidimus: know what your company has signed, who approved it, and why",
     description:
       "Vidimus records what your company has signed, who approved it and why. Every commitment, every concession, every signature, on one record.",
+    heroImage: "/images/hero-portfolio-business.webp",
+    heroImage1440: "/images/hero-portfolio-business-1440.webp",
+    heroImageAlt:
+      "The Portfolio Risk screen in Vidimus, showing value at risk across a " +
+      "contract portfolio, the clause types the flags fall into, and the " +
+      "counterparties deviating most from standard terms.",
     ogImage: "/og-image-business.png",
     ogImageAlt:
       "The vidimus wordmark on a sand ground, above the line: Know what your company has signed, who approved it, and why.",
