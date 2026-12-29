@@ -48,11 +48,45 @@ async function main() {
           deviceScaleFactor: 1,
           mobile: width < 768,
         });
+        /**
+         * Reduced motion, so two runs of the same build produce the same
+         * bytes.
+         *
+         * Waiting for the entrance animations to finish is not the same as
+         * them not running: the legal homepage was reproducible neither
+         * between builds nor between two runs of one build, with 1440-wide
+         * captures varying by about 4KB, which made "the legal brand is
+         * unchanged" impossible to check by comparison. The components read
+         * useReducedMotion() and skip the animation, landing on exactly the
+         * state the animation would have settled into, so this changes the
+         * determinism and not the picture.
+         */
+        await cdp.send("Emulation.setEmulatedMedia", {
+          features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+        });
         await cdp.send("Page.navigate", { url: base + "/" });
-        // The hero animates in on mount. Two seconds is past the longest
-        // entrance delay, so the shot is of the settled page rather than of
-        // an opacity-0 headline.
         await sleep(2500);
+
+        /**
+         * Fonts and images settle on their own schedule, and a shot taken
+         * before they do is a shot of the fallback face or an empty slot.
+         *
+         * Raced against a timeout, because an image that never loads leaves
+         * its promise pending forever and the capture hangs rather than
+         * failing. A late image is a worse screenshot; a pending one is no
+         * screenshot at all.
+         */
+        await cdp.send("Runtime.evaluate", {
+          expression: `Promise.race([
+            Promise.all([
+              document.fonts.ready,
+              ...[...document.images].filter(i => !i.complete)
+                .map(i => new Promise(r => { i.onload = i.onerror = r })),
+            ]),
+            new Promise(r => setTimeout(r, 5000)),
+          ])`,
+          awaitPromise: true,
+        });
 
         const title = await cdp.send<{ result: { value: string } }>("Runtime.evaluate", {
           expression: "document.title",
