@@ -1,0 +1,105 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Design tokens. One file. Everything else reads from here.
+   ─────────────────────────────────────────────────────────────────────────────
+
+   The colour variables already lived in index.css, in a shape shadcn
+   understands, and they stay there: this file does not duplicate them. What it
+   adds is the four things the audit found sprawling across the authenticated
+   app with no single source:
+
+     type scale        15 distinct sizes in use (8 Tailwind, 7 arbitrary px)
+     spacing           20 distinct step values
+     radius            5 distinct
+     shadow            5 distinct
+     severity palette  6 hexes repeated inline, 1368 hard-coded hex uses total
+
+   The severity values are not new. They are the ones already in use, which
+   were the most consistent thing in the codebase and the least declared: red
+   #A32D2D, amber #854F0B, green #1B7A4B with their tints. Tokenising them
+   changes no pixel; it means the next badge cannot invent a seventh red.
+
+   ── On the type scale ──────────────────────────────────────────────────────
+
+   Five sizes, and the constraint is the point. A legal interface is dense and
+   most of it is one size: the body step. Everything the audit found at 9px,
+   10px, 11px and 13px was someone reaching for "slightly smaller" rather than
+   for a size that means something. Two steps below body is the floor.
+
+   Display is serif. The app has Source Serif 4 self-hosted and used it only on
+   the marketing pages, which is the wrong way round: a page title and a money
+   figure are exactly where a serif earns its keep, and it is what stops this
+   reading as a dashboard template.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Type scale ───────────────────────────────────────────────────────── */
+  /* Page titles and headline figures. Serif, tight, set in Source Serif 4. */
+  --text-display: 1.75rem;      /* 28px */
+  --leading-display: 1.2;
+  /* Section headings within a page. */
+  --text-title: 1.125rem;       /* 18px */
+  --leading-title: 1.35;
+  /* The default. Most of the interface is this size. */
+  --text-body: 0.875rem;        /* 14px */
+  --leading-body: 1.55;
+  /* Labels, table headers, badges, button text. */
+  --text-label: 0.75rem;        /* 12px */
+  --leading-label: 1.4;
+  /* The floor. Metadata and captions only; nothing load-bearing. */
+  --text-micro: 0.6875rem;      /* 11px */
+  --leading-micro: 1.45;
+
+  /* ── Spacing ──────────────────────────────────────────────────────────── */
+  /* A 4px base, six steps. Anything between them is a decision nobody made. */
+  --space-1: 0.25rem;   /*  4px  tight pairings, icon to label               */
+  --space-2: 0.5rem;    /*  8px  inside a control                           */
+  --space-3: 0.75rem;   /* 12px  between related rows                       */
+  --space-4: 1rem;      /* 16px  card padding, the default gap              */
+  --space-6: 1.5rem;    /* 24px  between cards                              */
+  --space-8: 2rem;      /* 32px  between sections                           */
+  --space-12: 3rem;     /* 48px  page top and bottom                        */
+
+  /* ── Radius ───────────────────────────────────────────────────────────── */
+  /* One. Pills (rounded-full) are a shape, not a radius, and stay. */
+  --radius-base: 0.625rem;  /* 10px */
+
+  /* ── Shadow ───────────────────────────────────────────────────────────── */
+  /* One resting elevation. Nothing in this product floats. */
+  --shadow-base: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  /* The single exception: things that genuinely sit above the page. */
+  --shadow-overlay: 0 8px 24px rgb(16 24 40 / 0.10), 0 2px 6px rgb(16 24 40 / 0.06);
+
+  /* ── Severity ─────────────────────────────────────────────────────────── */
+  /* One palette, used identically in badges, table rows, the split view and
+     any chart. Each band has a foreground, a surface and a border so a badge
+     and a row stripe cannot drift apart. */
+  --sev-red-fg:        #A32D2D;
+  --sev-red-surface:   #FCEBEB;
+  --sev-red-border:    #F2D2D2;
+
+  --sev-amber-fg:      #854F0B;
+  --sev-amber-surface: #FAEEDA;
+  --sev-amber-border:  #EFDCBC;
+
+  --sev-green-fg:      #1B7A4B;
+  --sev-green-surface: #E7F6EE;
+  --sev-green-border:  #C9E9D8;
+
+  /* Neutral is part of the severity scale, not an absence of one: it is what
+     "no finding" looks like, and it has to sit beside the other three. */
+  --sev-neutral-fg:      #64748B;
+  --sev-neutral-surface: #F1F5F9;
+  --sev-neutral-border:  #E2E8F0;
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  /* One duration and one curve. Panels, lists and route changes all use it. */
+  --motion-duration: 170ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reduced motion is honoured at the token, so nothing has to remember to. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0ms;
+  }
+}

@@ -1,3 +1,6 @@
+/* Design tokens. One file, read by Tailwind and by every component. */
+@import "./styles/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

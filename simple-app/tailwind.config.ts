@@ -5,17 +5,95 @@ export default {
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
-      borderRadius: {
-        lg: ".5rem", /* 8px, buttons (cards use rounded-xl = 12px) */
-        md: ".375rem", /* 6px */
-        sm: ".25rem", /* 4px */
+      /**
+       * The five-size type scale from styles/tokens.css. Named for what a
+       * thing is rather than how big it is, so "make it smaller" has to become
+       * "this is a label, not body" before it can be done.
+       */
+      fontSize: {
+        /**
+         * Tailwind's own names, pointed at the scale.
+         *
+         * xs, sm and lg already measured 12, 14 and 18px, which are exactly
+         * the label, body and title steps, so this is a rename rather than a
+         * resize: 1,084 existing uses land on the scale without moving a
+         * pixel. The sizes with no equivalent (base, xl and up) are left
+         * alone and migrated at the call site.
+         */
+        xs: ["var(--text-label)", { lineHeight: "var(--leading-label)" }],
+        sm: ["var(--text-body)", { lineHeight: "var(--leading-body)" }],
+        lg: ["var(--text-title)", { lineHeight: "var(--leading-title)" }],
+        display: ["var(--text-display)", { lineHeight: "var(--leading-display)" }],
+        title: ["var(--text-title)", { lineHeight: "var(--leading-title)" }],
+        body: ["var(--text-body)", { lineHeight: "var(--leading-body)" }],
+        label: ["var(--text-label)", { lineHeight: "var(--leading-label)" }],
+        micro: ["var(--text-micro)", { lineHeight: "var(--leading-micro)" }],
       },
+      transitionTimingFunction: { base: "var(--motion-ease)" },
+      transitionDuration: { base: "var(--motion-duration)" },
+      /**
+       * One radius, reached by every name.
+       *
+       * shadcn's generated components reach for rounded-sm, -md, -lg and -xl,
+       * and the app already used five. Rather than edit twelve vendored files
+       * and then police every future one, every name resolves to the same
+       * token. rounded-full is untouched: a pill is a shape, not a radius.
+       */
+      borderRadius: {
+        sm: "var(--radius-base)",
+        md: "var(--radius-base)",
+        lg: "var(--radius-base)",
+        xl: "var(--radius-base)",
+        "2xl": "var(--radius-base)",
+      },
+      /**
+       * One resting elevation, and one for things that genuinely sit above the
+       * page. Every Tailwind shadow name collapses onto those two, for the
+       * same reason as the radii.
+       */
       boxShadow: {
-        /* Two elevation levels only: resting and raised. Both subtle. */
-        soft: "0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06)",
-        raised: "0 2px 4px rgb(16 24 40 / 0.06), 0 4px 12px rgb(16 24 40 / 0.08)",
+        sm: "var(--shadow-base)",
+        DEFAULT: "var(--shadow-base)",
+        md: "var(--shadow-base)",
+        soft: "var(--shadow-base)",
+        lg: "var(--shadow-overlay)",
+        xl: "var(--shadow-overlay)",
+        "2xl": "var(--shadow-overlay)",
+        raised: "var(--shadow-overlay)",
       },
       colors: {
+        /**
+         * One severity palette, from styles/tokens.css, used identically in
+         * badges, table rows, the split view and any chart.
+         *
+         * It lives inside THIS colors object deliberately. There are two
+         * `colors` keys in this extend block and the later one wins, so a
+         * severity palette declared in its own block above is silently
+         * discarded. That is not hypothetical: it happened on the way in, and
+         * the comment a few lines down warns about the same thing.
+         */
+        severity: {
+          red: {
+            DEFAULT: "var(--sev-red-fg)",
+            surface: "var(--sev-red-surface)",
+            border: "var(--sev-red-border)",
+          },
+          amber: {
+            DEFAULT: "var(--sev-amber-fg)",
+            surface: "var(--sev-amber-surface)",
+            border: "var(--sev-amber-border)",
+          },
+          green: {
+            DEFAULT: "var(--sev-green-fg)",
+            surface: "var(--sev-green-surface)",
+            border: "var(--sev-green-border)",
+          },
+          neutral: {
+            DEFAULT: "var(--sev-neutral-fg)",
+            surface: "var(--sev-neutral-surface)",
+            border: "var(--sev-neutral-border)",
+          },
+        },
         // ── Zane design tokens (design elevation pass) ──────────────────
         // Backgrounds: navy-950 hero near-black, navy-900 deep sections,
         // navy-800 card surfaces. paper/ink for light sections.

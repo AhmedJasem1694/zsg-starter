@@ -156,16 +156,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     [features.executive, features.bulkReview, features.playbookEditing],
   );
 
-  // Which sub-menus are expanded. Default: only the group containing the current
-  // route is open (falls back to the first group on a fresh load).
+  /**
+   * Which sub-menus are expanded. All of them, on load.
+   *
+   * This used to open only the group containing the current route, which meant
+   * two of the three sat collapsed and most of the product was invisible until
+   * you guessed which heading hid it. The nav is twelve items; it fits. A
+   * reader can still collapse a group, and that choice lasts for the session.
+   */
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
-    for (const g of LEGAL_GROUPS) init[g.label] = groupHasActive(location.pathname, g);
-    if (!Object.values(init).some(Boolean) && LEGAL_GROUPS[0]) init[LEGAL_GROUPS[0].label] = true;
+    for (const g of LEGAL_GROUPS) init[g.label] = true;
     return init;
   });
 
-  // Keep the active item visible: whenever the route changes, ensure its group is open.
+  // Keep the active item visible. Groups start open, so this only matters
+  // after someone has collapsed one and then navigated into it.
   useEffect(() => {
     const g = legalGroups.find((gr) => groupHasActive(location.pathname, gr));
     if (g) setOpenGroups((prev) => (prev[g.label] ? prev : { ...prev, [g.label]: true }));
