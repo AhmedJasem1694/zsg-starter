@@ -86,15 +86,27 @@ html.theme-zane {
   --accent-contrast: #FFFFFF;
   --border-soft: #1E293B;
   --focus: #2563EB;
-  --severity-red: #A32D2D;
-  --severity-red-surface: #FCEBEB;
-  --severity-red-border: #F2D2D2;
-  --severity-amber: #854F0B;
-  --severity-amber-surface: #FAEEDA;
-  --severity-amber-border: #EFDCBC;
-  --severity-green: #1B7A4B;
-  --severity-green-surface: #E7F6EE;
-  --severity-green-border: #C9E9D8;
+  --sev-red-fg: #A32D2D;
+  --sev-red-surface: #FCEBEB;
+  --sev-red-border: #F2D2D2;
+  --sev-amber-fg: #854F0B;
+  --sev-amber-surface: #FAEEDA;
+  --sev-amber-border: #EFDCBC;
+  --sev-green-fg: #1B7A4B;
+  --sev-green-surface: #E7F6EE;
+  --sev-green-border: #C9E9D8;
+
+  /* Neutral is part of the scale, not the absence of one: it is what
+     "no finding" looks like and it has to sit beside the other three.
+     Nothing declared it before, in either theme, so every neutral badge
+     fell through to the default palette. */
+  /* Exactly the values styles/tokens.css shipped, because this is a rebrand
+     and the legal brand has to render identically before and after. They pair
+     at 4.34:1, which is under AA; see the allowance in themes.test.ts. Raising
+     it is a change to the legal brand and belongs in its own commit. */
+  --sev-neutral-fg:      #64748B;
+  --sev-neutral-surface: #F1F5F9;
+  --sev-neutral-border:  #E2E8F0;
   --font-ui: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   /* No --radius here. :root above already sets it to 0.75rem, and redeclaring
      it lower silently rounded every card on the legal brand. The theme

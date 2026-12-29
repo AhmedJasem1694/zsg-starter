@@ -213,14 +213,6 @@
     @apply bg-white rounded-xl border shadow-soft;
     border-color: #E2E8F0;
   }
-  /* RAG statuses as soft tinted pills, not harsh blocks */
-  .rag-pill       { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
-  .rag-pill-red   { color: var(--severity-red); background: var(--severity-red-surface); }
-  .rag-pill-amber { color: var(--severity-amber); background: var(--severity-amber-surface); }
-  .rag-pill-blue  { color: var(--accent-ink); background: hsl(var(--accent)); }
-  .rag-pill-green { color: var(--severity-green); background: var(--severity-green-surface); }
-  .rag-pill-grey  { color: var(--severity-neutral); background: var(--severity-neutral-surface); }
-
   /* ── Inputs ─────────────────────────────────────────────────────────── */
   .input {
     @apply w-full rounded-lg px-3 py-2 text-sm transition-colors
@@ -592,7 +584,6 @@
    One border colour, one radius per element class. */
 .theme-light .card { border-radius: 12px; border-color: #E2E8F0; }
 .theme-light .input { border-radius: 8px; min-height: 36px; }
-.theme-light .rag-pill,
 .theme-light :is(.rag-red, .rag-amber, .rag-green, .rag-grey) { border-radius: 6px; }
 .theme-light .card-header,
 .theme-light .card-body { padding-left: 20px; padding-right: 20px; }
