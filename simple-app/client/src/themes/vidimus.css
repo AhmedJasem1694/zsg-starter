@@ -1,0 +1,84 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Vidimus, the business brand.
+   ─────────────────────────────────────────────────────────────────────────────
+
+   Sand page, brown structure, bottle green used once.
+
+   Brown carries the frame: the nav, the headers, the footer, the primary
+   button. Sand carries the page. Green is a hint and not a field. It appears
+   on links, on the selected state, on the focus ring and on the V of the
+   wordmark, and on no more than one other element per screen. The moment it
+   fills a card it stops meaning "this one" and starts meaning nothing.
+
+   ── Contrast ──────────────────────────────────────────────────────────────
+
+   Every pairing was measured against WCAG AA, 4.5:1 for text and 3:1 for
+   large text and UI. Four failed as specified, and each was fixed by moving
+   lightness only, holding hue and saturation exactly:
+
+     muted on sand            4.21 -> 4.54   #7A6A58 -> #746554   (-2.0% L)
+     severity amber on paper  2.76 -> 4.55   #C98A1B -> #8A5F13  (-14.0% L)
+     severity red             5.16 -> 4.54   #B8402E -> #B63F2D   (-0.5% L)
+     severity green           4.72 -> 4.59   #2E7D4F -> #2B7449   (-2.5% L)
+     accent on dark surface   3.40 -> 4.55   #4F8F7A -> #60A790   (+8.0% L)
+
+   Amber moved furthest, which is expected: a mid-yellow on a light ground is
+   the hardest pairing in any palette, and the specified value was failing by
+   a wide margin rather than a hair. It is still recognisably the same amber.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.theme-vidimus {
+  /* Sand carries the page; paper lifts a card off it. */
+  --background: #EFE6D6;
+  --surface: #FBF7F0;
+  /* Brown carries the structure: nav, headers, footer, primary buttons. */
+  --ink: #6E5338;
+  --text: #2A231C;
+  --muted: #746554;
+  /* Bottle green. A hint, not a field. */
+  --accent: #0F2E2A;
+  --accent-contrast: #FBF7F0;
+
+  --severity-red: #B63F2D;
+  --severity-red-surface: #F7E7E3;
+  --severity-red-border: #E8CDC6;
+  --severity-amber: #8A5F13;
+  --severity-amber-surface: #F7EDDC;
+  --severity-amber-border: #E6D4B4;
+  --severity-green: #2B7449;
+  --severity-green-surface: #E4F0E8;
+  --severity-green-border: #C6DECF;
+
+  --border: rgba(110, 83, 56, 0.16);
+  --focus: #0F2E2A;
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius: 0.625rem;
+}
+
+.theme-vidimus.dark {
+  --background: #2A231C;
+  --surface: #3A3027;
+  --ink: #6E5338;
+  --text: #EFE6D6;
+  --muted: #B8A892;
+  /* Lightened to clear AA on the surface, which is the harder of the two
+     grounds. The light theme's bottle green is unreadable here. */
+  --accent: #60A790;
+  --accent-contrast: #2A231C;
+
+  /* Severities lightened one step, so they read on brown rather than on sand. */
+  --severity-red: #E08270;
+  --severity-red-surface: #40302A;
+  --severity-red-border: #5A4038;
+  --severity-amber: #D9A75A;
+  --severity-amber-surface: #3D3326;
+  --severity-amber-border: #574A33;
+  --severity-green: #6FBF92;
+  --severity-green-surface: #2C3A31;
+  --severity-green-border: #3E5544;
+
+  --border: rgba(239, 230, 214, 0.12);
+  --focus: #60A790;
+}

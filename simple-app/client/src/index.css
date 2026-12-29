@@ -1,5 +1,9 @@
 /* Design tokens. One file, read by Tailwind and by every component. */
 @import "./styles/tokens.css";
+/* One per brand, same variable names in each. The server puts the class
+   on <html> from the resolved brand, so no component chooses. */
+@import "./themes/zane.css";
+@import "./themes/vidimus.css";
 
 @tailwind base;
 @tailwind components;
@@ -50,6 +54,21 @@
   font-family: 'Syncopate';
   src: url('/fonts/Syncopate-700.woff2') format('woff2');
   font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }

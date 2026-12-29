@@ -67,16 +67,27 @@ describe("the business hostname", () => {
   it("gets its own title, canonical and share card", () => {
     const html = render(BUSINESS);
     expect(html).toContain(
-      "<title>Zane Business: know what your company has committed to</title>",
+      "<title>Vidimus: know what your company has signed, who approved it, and why</title>",
     );
     expect(html).toContain(`<link rel="canonical" href="https://${BUSINESS}/" />`);
     expect(html).toContain(`content="https://${BUSINESS}/og-image-business.png"`);
-    expect(html).toContain('content="Zane Business"');
+    expect(html).toContain('content="Vidimus"');
+    // The theme class has to be in the served markup, not applied by script,
+    // or the first paint is the wrong brand.
+    expect(html).toContain('<html lang="en-GB" class="theme-vidimus">');
+    expect(html).toContain('content="#6E5338"');
   });
 
   it("does not carry the other brand's title or share card", () => {
+    /**
+     * This used to assert on "who approved it, and why", which was unique to
+     * the legal brand's title. It is not any more: Vidimus's proposition is
+     * that same sentence, by instruction, so the two titles now differ only
+     * in the name in front of them. The brand name is the only discriminator
+     * left, which is worth knowing rather than papering over.
+     */
     const html = render(BUSINESS);
-    expect(html).not.toContain("who approved it, and why</title>");
+    expect(html).not.toContain("<title>Zane:");
     expect(html).not.toContain("/og-image.png");
     expect(html).not.toContain("www.zanelegal.ai/");
   });
@@ -104,8 +115,9 @@ describe("the brand handed to the client", () => {
     expect(match).not.toBeNull();
     const brand = JSON.parse(match![1]!);
     expect(brand.id).toBe("business");
-    expect(brand.name).toBe("Zane Business");
-    expect(brand.wordmark).toBe("ZANE BUSINESS");
+    expect(brand.name).toBe("Vidimus");
+    expect(brand.wordmark).toBe("vidimus");
+    expect(brand.theme).toBe("vidimus");
     expect(brand.canonicalDomain).toBe(BUSINESS);
   });
 
@@ -163,6 +175,6 @@ describe("SITE_URL", () => {
     const html = render(BUSINESS);
     expect(html).toContain('<link rel="canonical" href="https://staging.example.com/" />');
     // The brand is unaffected: SITE_URL is about addressing, not identity.
-    expect(html).toContain("<title>Zane Business:");
+    expect(html).toContain("<title>Vidimus:");
   });
 });

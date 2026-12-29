@@ -55,6 +55,32 @@ function brandScript(brand: PublicBrand): string {
   return `<script>window.__BRAND__=${inlineJson(brand)};</script>`;
 }
 
+
+/**
+ * The faces a brand paints its first screen with, preloaded.
+ *
+ * Per brand because the two share none: Zane is Satoshi and Source Serif 4,
+ * Vidimus is Inter and Fraunces. Preloading both sets would fetch the other
+ * brand's fonts before first paint for no reason.
+ *
+ * Only the faces that paint above the fold are listed. The rest are declared
+ * in index.css and fetched when something needs them.
+ */
+const PRELOADS: Record<string, string[]> = {
+  zane: [
+    "/fonts/Satoshi-Variable.woff2",
+    "/fonts/SourceSerif4-Variable.woff2",
+    "/fonts/Syncopate-700.woff2",
+  ],
+  vidimus: ["/fonts/Inter-Variable.woff2", "/fonts/Fraunces-Variable.woff2"],
+};
+
+function fontPreloads(theme: string): string {
+  return (PRELOADS[theme] ?? PRELOADS["zane"]!)
+    .map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin />`)
+    .join("\n    ");
+}
+
 const cache = new Map<string, string>();
 
 /**
@@ -83,6 +109,9 @@ export function renderBrandedHtml(
     .replaceAll("__BRAND_TITLE__", attr(brand.title))
     .replaceAll("__BRAND_DESCRIPTION__", attr(brand.description))
     .replaceAll("__BRAND_NAME__", attr(brand.name))
+    .replaceAll("__BRAND_THEME__", `theme-${brand.theme}`)
+    .replaceAll("__BRAND_THEME_COLOR__", attr(brand.themeColor))
+    .replaceAll("__BRAND_FONT_PRELOADS__", fontPreloads(brand.theme))
     .replaceAll("__BRAND_OG_IMAGE_ALT__", attr(brand.ogImageAlt))
     .replaceAll("__BRAND_OG_IMAGE__", attr(brand.ogImage))
     .replaceAll("__BRAND_FAVICON__", attr(brand.favicon))

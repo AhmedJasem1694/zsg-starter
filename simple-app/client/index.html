@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" class="__BRAND_THEME__">
   <head>
     <meta charset="UTF-8" />
     <!-- maximum-scale removed: it blocked pinch zoom, which fails WCAG 1.4.4. -->
@@ -23,23 +23,20 @@
     <link rel="canonical" href="__SITE_URL__/" />
 
     <!-- Typefaces are self-hosted from /fonts and declared in index.css. No
-         third party font host is contacted at any point.
+         third party font host is contacted at any point, at build or at
+         runtime: there is no Google Fonts link and no @import of one.
 
-         Three of the five faces are preloaded: the three that paint above the
-         fold. Satoshi is the interface, Source Serif 4 sets every headline,
-         Syncopate sets the wordmark. Satoshi Italic and JetBrains Mono are
-         not used on the public pages, and preloading all five would pull
-         191 kB before first paint to no benefit. -->
-    <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/SourceSerif4-Variable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Syncopate-700.woff2" as="font" type="font/woff2" crossorigin />
+         The preloads are per brand, substituted by server/lib/brandHtml.ts,
+         because the two brands share no faces. Preloading both sets would
+         pull the other brand's fonts before first paint for nothing. -->
+    __BRAND_FONT_PRELOADS__
 
     <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="__BRAND_FAVICON__" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#080E1C" />
+    <meta name="theme-color" content="__BRAND_THEME_COLOR__" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
