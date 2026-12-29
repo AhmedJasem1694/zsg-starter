@@ -77,12 +77,15 @@ export const HERO = {
   id: "hero",
   eyebrow: "For CFOs, and the lean legal teams who work with them",
   /**
-   * No longer rendered. The h1 comes from the brand's `proposition` in
-   * shared/brand.ts, because this page serves two brands and the headline is
-   * the one line that must say which. Kept as the record of what this page
-   * was written around; edit the brand, not this.
+   * There is deliberately no `headline` here.
+   *
+   * The h1 is the one line that has to say which product this is, and this
+   * page serves two brands, so it comes from the serving brand's
+   * `proposition` in shared/brand.ts. A headline sitting in this file was
+   * dead for a while and still read as the source of truth, which is how the
+   * business brand ended up shipping under the legal brand's proposition.
+   * Edit the brand, not this.
    */
-  headline: "Know what your company has signed, who approved it, and why.",
   subheadline:
     "Every supplier and customer contract through one door. Standard terms clear against your own positions. Anything outside policy goes to the right approver, with the reason recorded, so the business can see what it has committed to and what it gave away.",
   primaryCta: { label: "Book a conversation", href: "#cta" },
