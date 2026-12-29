@@ -61,17 +61,32 @@ async function routes(): Promise<Array<[string, string]>> {
   ];
 }
 
+/**
+ * Connects by address and names the host in a header.
+ *
+ * Chrome resolves *.localhost to the loopback; Node's resolver does not, so
+ * pointing this at the business host failed with ENOTFOUND while the browser
+ * half of the same run was perfectly happy. Connecting to 127.0.0.1 and
+ * setting Host explicitly works for both, and is also what makes the brand
+ * resolve: the server reads the header, not the socket.
+ */
 function login(base: string, email: string, password: string): Promise<string> {
   const url = new URL("/api/auth/login", base);
   const body = JSON.stringify({ email, password });
+  const hostHeader = url.port ? `${url.hostname}:${url.port}` : url.hostname;
   return new Promise((resolve, reject) => {
     const req = http.request(
       {
-        hostname: url.hostname,
+        hostname: "127.0.0.1",
         port: url.port || 80,
         path: url.pathname,
         method: "POST",
-        headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) },
+        setHost: false,
+        headers: {
+          Host: hostHeader,
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body),
+        },
       },
       (res) => {
         const chunks: Buffer[] = [];

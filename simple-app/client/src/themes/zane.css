@@ -96,7 +96,10 @@ html.theme-zane {
   --severity-green-surface: #E7F6EE;
   --severity-green-border: #C9E9D8;
   --font-ui: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --radius: 0.625rem;
+  /* No --radius here. :root above already sets it to 0.75rem, and redeclaring
+     it lower silently rounded every card on the legal brand. The theme
+     contract's radius is --radius-base in styles/tokens.css, which is what
+     Tailwind reads; this one is shadcn's and belongs to the generated block. */
 
   /* ── Marketing bands ─────────────────────────────────────────────────────
      The public page alternates a light band and a contrasting dark one. The
@@ -132,6 +135,33 @@ html.theme-zane {
   --cta-deep: #2563EB;
   --cta-deep-ink: #FFFFFF;
   --cta-deep-hover: #1D4ED8;
+
+
+  /* The nav rail. Zane's existing values, copied from :root. */
+  --sidebar:                    225 49% 8%;
+  --sidebar-foreground:         215 20% 65%;
+  --sidebar-border:             217 33% 14%;
+  --sidebar-primary:            221 83% 53%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent:             221 60% 15%;
+  --sidebar-accent-foreground:  212 96% 78%;
+  --sidebar-ring:               221 83% 53%;
+  --sidebar-primary-border:     #2563EB;
+  --sidebar-danger:             #F87171;
+
+
+  /* Nav item states, as literal values rather than derived ones.
+     Deriving them from --sidebar-accent changed the legal brand: the active
+     row was a 12% cobalt tint, not a solid, and the active icon was #3B82F6,
+     not the #2563EB that --sidebar-primary holds. Close is not identical. */
+  --nav-item-fg:        #94A3B8;
+  --nav-item-hover-fg:  #F1F5F9;
+  --nav-item-hover-bg:  rgba(255, 255, 255, 0.05);
+  --nav-item-active-fg: #F8FAFC;
+  --nav-item-active-bg: rgba(37, 99, 235, 0.12);
+  --nav-icon:           #64748B;
+  --nav-item-active-bar: #2563EB;
+  --nav-icon-active:    #3B82F6;
 
 }
 

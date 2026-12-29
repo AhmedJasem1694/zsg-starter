@@ -144,6 +144,35 @@ html.theme-vidimus {
   --cta-deep-ink: #6E5338;
   --cta-deep-hover: #E2D5BE;
 
+
+  /* The nav rail in brown, which is what "ink carries the structure" means
+     once you leave the marketing page. Every pairing measured on the rail:
+     idle label 4.53, active text on the active row 4.98, sign out 4.51, and
+     the green selection bar 4.12. The selected row carries that bar as well
+     as a fill, so selection is never signalled by colour alone. */
+  --sidebar:                    30 33% 33%;
+  --sidebar-foreground:         38 30% 79%;
+  --sidebar-border:             29 33% 27%;
+  --sidebar-primary:            158 44% 69%;
+  --sidebar-primary-foreground: 30 33% 33%;
+  --sidebar-accent:             32 36% 39%;
+  --sidebar-accent-foreground:  38 58% 96%;
+  --sidebar-ring:               158 44% 69%;
+  --sidebar-primary-border:     #8FD3BA;
+  --sidebar-danger:             #F1C4B8;
+
+
+  /* Nav item states on the brown rail. Idle label 4.53:1, active text on the
+     active row 4.98:1, both measured. */
+  --nav-item-fg:        #D9CDB9;
+  --nav-item-hover-fg:  #FBF7F0;
+  --nav-item-hover-bg:  rgba(251, 247, 240, 0.07);
+  --nav-item-active-fg: #FBF7F0;
+  --nav-item-active-bg: #86653F;
+  --nav-icon:           #D9CDB9;
+  --nav-item-active-bar: #8FD3BA;
+  --nav-icon-active:    #8FD3BA;
+
 }
 
 html.theme-vidimus.dark {

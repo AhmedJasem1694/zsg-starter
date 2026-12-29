@@ -215,11 +215,11 @@
   }
   /* RAG statuses as soft tinted pills, not harsh blocks */
   .rag-pill       { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
-  .rag-pill-red   { color: #A32D2D; background: #FCEBEB; }
-  .rag-pill-amber { color: #854F0B; background: #FAEEDA; }
-  .rag-pill-blue  { color: #185FA5; background: #E6F1FB; }
-  .rag-pill-green { color: #1B7A4B; background: #E7F6EE; }
-  .rag-pill-grey  { color: #475569; background: #F1F5F9; }
+  .rag-pill-red   { color: var(--severity-red); background: var(--severity-red-surface); }
+  .rag-pill-amber { color: var(--severity-amber); background: var(--severity-amber-surface); }
+  .rag-pill-blue  { color: var(--accent-ink); background: hsl(var(--accent)); }
+  .rag-pill-green { color: var(--severity-green); background: var(--severity-green-surface); }
+  .rag-pill-grey  { color: var(--severity-neutral); background: var(--severity-neutral-surface); }
 
   /* ── Inputs ─────────────────────────────────────────────────────────── */
   .input {
@@ -238,12 +238,15 @@
   /* ── Buttons ────────────────────────────────────────────────────────── */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg
-      px-4 py-2 text-sm font-semibold text-white
+      px-4 py-2 text-sm font-semibold
       transition-colors active:scale-[0.98]
       disabled:opacity-50 disabled:pointer-events-none;
-    background: #2563EB;
+    /* The brand's primary, not cobalt. text-white was hardcoded too, which
+       would have been invisible on any brand whose primary is light. */
+    background: var(--cta);
+    color: var(--cta-ink);
   }
-  .btn-primary:hover:not(:disabled) { background: #1D4ED8; }
+  .btn-primary:hover:not(:disabled) { background: var(--cta-hover); }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg
@@ -360,16 +363,19 @@
   .nav-item {
     @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
       transition-colors cursor-pointer;
-    color: #94A3B8;
+    color: var(--nav-item-fg);
   }
   .nav-item:hover {
-    color: #F1F5F9;
-    background: rgba(255,255,255,0.05);
+    color: var(--nav-item-hover-fg);
+    background: var(--nav-item-hover-bg);
   }
   .nav-item-active {
-    background: rgba(37, 99, 235, 0.12);
-    color: #F8FAFC;
-    box-shadow: inset 2px 0 0 #2563EB;
+    background: var(--nav-item-active-bg);
+    color: var(--nav-item-active-fg);
+    /* The left accent bar. Dropped on the way through tokenising this rule,
+       which removed the selected row's only non-colour cue and shifted every
+       label 2px. Restored, and now the brand's colour rather than cobalt. */
+    box-shadow: inset 2px 0 0 var(--nav-item-active-bar);
   }
 
   /* ── Clause / fallback language block (JetBrains Mono) ─────────────── */

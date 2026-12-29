@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { ZaneLogo } from "../ZaneLogo";
+// Dispatches by brand; resolves to ZaneLogo untouched for the legal brand.
+import { Wordmark } from "../wordmark";
 import {
   LayoutDashboard, BookOpen, Settings, LogOut, Menu,
   PieChart, CalendarClock, LayoutGrid, Activity, ClipboardList, Library, Users,
@@ -103,7 +104,7 @@ function TrialBanner() {
   const urgent = trialDaysRemaining <= 3;
   return (
     <div className={`flex items-center justify-between gap-4 px-6 py-2.5 text-xs ${
-      urgent ? "bg-[#1F0A0A] border-b border-[#450A0A]" : "bg-[#1C0F00] border-b border-[#431407]"
+      urgent ? "bg-severity-red-surface border-b border-severity-red-border" : "bg-severity-amber-surface border-b border-severity-amber-border"
     }`}>
       <div className="flex items-center gap-2">
         <AlertTriangle size={12} className={urgent ? "text-white" : "text-white"} />
@@ -186,7 +187,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         onClick={() => setOpen(false)}
         className={`nav-item ${active ? "nav-item-active" : ""}`}
       >
-        <Icon size={16} className="shrink-0" style={{ color: active ? "#3B82F6" : "#64748B" }} />
+        <Icon size={16} className="shrink-0" style={{ color: active ? "var(--nav-icon-active)" : "var(--nav-icon)" }} />
         {label}
       </Link>
     );
@@ -211,7 +212,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         {/* Logo */}
         <Link to="/" className="flex items-center px-5 py-4 border-b border-sidebar-border hover:opacity-80 transition-opacity">
-          <ZaneLogo size="sm" light={true} />
+          <Wordmark size={24} />
         </Link>
 
         {/* Company chip */}
@@ -240,13 +241,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       aria-expanded={isOpen}
                     >
                       <span className="flex items-center gap-3">
-                        <GIcon size={16} className="shrink-0" style={{ color: hasActive ? "#3B82F6" : "#64748B" }} />
+                        <GIcon size={16} className="shrink-0" style={{ color: hasActive ? "var(--nav-icon-active)" : "var(--nav-icon)" }} />
                         {group.label}
                       </span>
                       <ChevronDown
                         size={14}
                         className="shrink-0 transition-transform"
-                        style={{ color: "#64748B", transform: isOpen ? "none" : "rotate(-90deg)" }}
+                        style={{ color: "var(--nav-icon)", transform: isOpen ? "none" : "rotate(-90deg)" }}
                       />
                     </button>
                     {isOpen && (
@@ -265,11 +266,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             className={`nav-item w-full ${isPathActive(location.pathname, "/settings") ? "nav-item-active" : ""}`}
             onClick={() => { setOpen(false); navigate("/settings"); }}
           >
-            <Settings size={16} className="shrink-0" style={{ color: isPathActive(location.pathname, "/settings") ? "#3B82F6" : "#64748B" }} />
+            <Settings size={16} className="shrink-0" style={{ color: isPathActive(location.pathname, "/settings") ? "var(--nav-icon-active)" : "var(--nav-icon)" }} />
             Settings
           </button>
           <button
-            className="nav-item w-full text-red-400 hover:text-red-300"
+            // --sidebar-danger: a red chosen against navy is not legible on brown,
+            // and this is the one control a reader must not misread.
+            className="nav-item w-full"
+            style={{ color: "var(--sidebar-danger)" }}
             onClick={() => logout.mutate()}
           >
             <LogOut size={16} className="shrink-0" />
