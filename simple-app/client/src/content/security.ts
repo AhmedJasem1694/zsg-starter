@@ -68,18 +68,18 @@ export const SECURITY_PAGE = {
   /** Verified against the codebase on 25 October 2026. */
   TODAY: [
     {
-      title: "Personal data is removed before any model call",
-      body: "Party names, emails, phone numbers, postcodes and bank identifiers are replaced with placeholders before text leaves the server, and restored afterwards. The reversal map is stored by Zane and is never returned to the browser.",
+      title: "Our position on inputs",
+      body: "What we do: party names, emails, phone numbers, postcodes and bank identifiers are replaced with placeholders before text leaves the server, and restored afterwards. The reversal map is stored by Zane and is not returned to the browser. That control is ours and it is implemented, under ALLOWED_CLAIMS.anonymisation. What we do not control: the contract text itself still reaches the provider, with the placeholders in place. Anonymisation reduces what is exposed; it does not stop the clause language being read.",
       claims: ["anonymisation"],
     },
     {
-      title: "Your wording is never rewritten",
-      body: "Clause text is taken from your document, not from model output. The model that sorts clauses returns positions in the text, never the text itself, and stored clauses are written once and never updated.",
+      title: "Our position on outputs",
+      body: "What we do: clause text is taken from your document, not from model output. The model that sorts clauses returns positions in the text, never the text itself, and stored clauses are not updated afterwards. The word never is used there deliberately and is the one ALLOWED_CLAIMS.source-text-integrity uses, because it is a property of the code rather than an intention. What we do not control: the suggested fallback wording a review offers you is model output, and is meant to be read and edited rather than pasted.",
       claims: ["source-text-integrity"],
     },
     {
-      title: "Contract text is sent, not cached",
-      body: "Text travels as an ordinary message in a single request. Zane uses no prompt caching, so nothing is held between calls on our side.",
+      title: "Our position on transport",
+      body: "What we do: text travels as an ordinary message in a single request. Zane uses no prompt caching, so nothing is held between calls on our side, under ALLOWED_CLAIMS.llm-transport. What we do not control: that entry describes what Zane sends, not what happens to it on arrival. See our position on training below.",
       claims: ["llm-transport"],
     },
     {
@@ -132,8 +132,8 @@ export const SECURITY_PAGE = {
       notYet: "backups",
     },
     {
-      title: "No retention agreement with the model provider",
-      body: "Anonymisation before each call is ours and is real. What the model provider does with what it receives is governed by its own terms, and Zane sends no retention or training instruction. Anyone telling you otherwise is describing something that is not built.",
+      title: "Our position on training",
+      body: "What we do: we do not train on your documents, and nothing in the product feeds them to a model for that purpose. What we do not control, and this is the gap: Zane sends no retention or training instruction to the provider, so what happens to the text after it arrives is governed by that provider\u2019s own terms, and OpenRouter brokers to more than one upstream. NOT_YET_CLAIMS.provider-retention is why this is a position and not a promise. We will not tell you your contracts are never trained on, because we have not agreed anything with anyone that would make that true. Anyone telling you otherwise is describing something that is not built.",
       notYet: "provider-retention",
     },
     {

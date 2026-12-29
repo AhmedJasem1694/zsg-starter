@@ -67,6 +67,8 @@ export const LEGAL_HOMEPAGE_CLAIMS = [
   "portfolio-exposure",
   // Portfolio risk card: upcoming renewals and notice windows.
   "timings",
+  // The ask: send back a contract you have already signed.
+  "legacy-import",
 ] as const;
 
 /**
@@ -300,5 +302,91 @@ export const LEGAL_HOMEPAGE_AUDIT: CopyChange[] = [
     why:
       "Not a claim: a hardcoded support address. Read from the resolved brand now, so it " +
       "cannot name the wrong mailbox if this page is ever served under another one.",
+  },
+];
+
+// ── The copy pass ───────────────────────────────────────────────────────────
+
+/**
+ * Section leads rewritten on 29 December 2026 to name the moment the value
+ * lands rather than the mechanism that delivers it.
+ *
+ * Kept separate from LEGAL_HOMEPAGE_AUDIT above, and the distinction matters.
+ * That array records sentences that were **not supportable** and had to change.
+ * These were all perfectly true; they just described how the product works at
+ * a reader who wants to know when it helps. Filing the two together would
+ * blur the only question the audit exists to answer, which is what this page
+ * once claimed and could not back.
+ *
+ * Every line below still has to pass the register, so each carries the entry
+ * it rests on. None of them states a figure, a duration or a comparison.
+ */
+export const LEGAL_HOMEPAGE_COPY_PASS: CopyChange[] = [
+  {
+    where: "The problem, section lead",
+    before: "Every contract you sign carries decisions nobody wrote down.",
+    after: "Legal shows up at the right moment, not the last minute.",
+    why:
+      "Rests on ALLOWED_CLAIMS.intake and escalation-routing: contracts arrive by " +
+      "email, upload or a watched folder, and anything outside policy routes to a " +
+      "named approver before execution. Worth being plain about the limit, since " +
+      "the line is confident: the product cannot make anyone send a contract early. " +
+      "It can be in the path they already use, which is what intake covers, and it " +
+      "routes what it sees. It states no figure and promises no duration.",
+  },
+  {
+    where: "What it costs, section lead",
+    before: "You negotiate the same position twice.",
+    after: "The second time they push, you already know what you gave them last time.",
+    why:
+      "ALLOWED_CLAIMS.negotiation-intelligence: repeated concessions and counterparty " +
+      "behaviour are computed from stored decision_events. The before named the " +
+      "problem; the after names the moment it stops being one. Careful not to say " +
+      "the system warns you, which it does not: the record is there when you look.",
+  },
+  {
+    where: "How Zane works, section lead",
+    before: "From counterparty paper to a decision you keep.",
+    after: "The answer comes back in the email thread you were already in.",
+    why:
+      "ALLOWED_CLAIMS.intake, plus the reply path in server/services/emailReview.ts. " +
+      "Deliberately says nothing about how fast it comes back: a sentence like " +
+      "\"before you have opened a tab\" would be a duration claim in disguise and " +
+      "NOT_YET_CLAIMS.implementation-time forbids those. Channel, not speed.",
+  },
+  {
+    where: "What accumulates, section lead",
+    before: "Zane notices what you keep conceding.",
+    after: "The day someone new picks up the account, your reasoning is already there.",
+    why:
+      "ALLOWED_CLAIMS.audit-trail and negotiation-intelligence. Also quietly fixes a " +
+      "residue of the self-improvement claim: \"Zane notices\" gives the product an " +
+      "agency it does not have, which is the thing playbook-baseline forbids. What " +
+      "happens is that the record was written and is still there.",
+  },
+  {
+    where: "The difference, section lead",
+    before: "Other tools remember documents. Zane remembers why you decided.",
+    after: "When someone asks why you agreed to this, the answer is already written down.",
+    why:
+      "ALLOWED_CLAIMS.audit-trail and approval-decision, where a reason is required " +
+      "and server-enforced on an approval. Drops the competitor comparison, which " +
+      "rested on nothing in the register, and keeps the only half that did.",
+  },
+  {
+    where: "The ask, section lead",
+    before:
+      "The first contract shows you what Zane does. Every one after shows you why it " +
+      "is different.",
+    after:
+      "The first contract you send back tells you something about the last one you " +
+      "signed.",
+    why:
+      "ALLOWED_CLAIMS.legacy-import, newly added to LEGAL_HOMEPAGE_CLAIMS above: " +
+      "already-signed contracts are imported and their term, value, renewal date, " +
+      "notice period and liability cap extracted, with uncapped liability and an " +
+      "open notice window flagged. Note the limit on that entry: extraction and " +
+      "registration only, no playbook comparison, so the line says it tells you " +
+      "something rather than that it reviews it.",
   },
 ];

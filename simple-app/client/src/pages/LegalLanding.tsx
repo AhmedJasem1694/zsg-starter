@@ -306,7 +306,7 @@ export default function LegalLanding() {
           <motion.div className="max-w-2xl space-y-6" {...headingReveal}>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">The problem</p>
             <h2 className="t-display text-3xl sm:text-4xl tracking-tight text-ink">
-              Every contract you sign carries decisions nobody wrote down.
+              Legal shows up at the right moment, not the last minute.
             </h2>
           </motion.div>
 
@@ -350,7 +350,7 @@ export default function LegalLanding() {
           <motion.div className="space-y-6" {...headingReveal}>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">What it costs</p>
             <h2 className="t-display text-3xl sm:text-4xl tracking-tight text-ink">
-              You negotiate the same position twice.
+              The second time they push, you already know what you gave them last time.
             </h2>
           </motion.div>
           <motion.div className="mt-8 space-y-5 text-base text-slate-600 leading-relaxed" {...fadeUp(0.1)}>
@@ -384,7 +384,7 @@ export default function LegalLanding() {
           <motion.div className="max-w-2xl space-y-6" {...headingReveal}>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">How Zane works</p>
             <h2 className="t-display text-3xl sm:text-4xl tracking-tight text-ink">
-              From counterparty paper to a decision you keep.
+              The answer comes back in the email thread you were already in.
             </h2>
             <p className="text-base text-slate-600 leading-relaxed">
               You never have to log in. Copy Zane on the email and it reviews the attachment against
@@ -442,7 +442,7 @@ export default function LegalLanding() {
             <motion.div className="space-y-6 lg:sticky lg:top-28" {...headingReveal}>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">What accumulates</p>
               <h2 className="t-display text-3xl sm:text-4xl tracking-tight text-ink">
-                Zane notices what you keep conceding.
+                The day someone new picks up the account, your reasoning is already there.
               </h2>
               <p className="text-base text-slate-600 leading-relaxed">
                 Every decision is recorded with the reasoning behind it, so a position you have given
@@ -469,7 +469,7 @@ export default function LegalLanding() {
           <motion.div className="max-w-2xl space-y-6" {...headingReveal}>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">The difference</p>
             <h2 className="t-display text-3xl sm:text-4xl tracking-tight text-[#F8FAFC]">
-              Other tools remember documents. Zane remembers why you decided.
+              When someone asks why you agreed to this, the answer is already written down.
             </h2>
             <p className="text-base text-slate-400 leading-relaxed">
               Any competent legal AI can read a contract and tell you what is in it. The question is what survives the review. Zane captures the decision and your reasoning at the moment you make it, from your own contracts and your own playbook, and holds both against the counterparty who pushed. That record belongs to your company, and it gets denser with every contract you sign.
@@ -547,7 +547,7 @@ export default function LegalLanding() {
         <div className="max-w-2xl mx-auto px-6 text-center">
           <motion.div className="space-y-6" {...headingReveal}>
             <h2 className="t-display text-3xl sm:text-4xl tracking-tight text-[#F8FAFC]">
-              The first contract shows you what Zane does. Every one after shows you why it is different.
+              The first contract you send back tells you something about the last one you signed.
             </h2>
             <p className="text-base text-slate-400 leading-relaxed max-w-lg mx-auto">
               Most tools ask you to trust them first. Zane asks for one contract you have already signed.

@@ -201,14 +201,15 @@ export const PRIVACY: LegalPage = {
         "Hosting and database: Railway, which runs the application and stores its database. The storage volumes holding the database and your uploaded files are both in Railway's europe-west4 region, in the Netherlands, and the application that processes your contracts runs in Railway's EU West region. This moved from the United States on 7 November 2026.",
         "Backup storage: Railway object storage, in its Amsterdam region in the Netherlands. A copy of the database, which includes contract metadata, the clause text extracted from your documents and the record of actions and decisions, is written there daily and the last seven are kept. Original uploaded files are not included in it.",
         "Email delivery: Resend, which sends approval requests, review notifications and replies to contact form submissions.",
-        "AI model providers, reached through a model routing service: contract text is sent to OpenRouter, which forwards it to the configured model provider. The model in use is Anthropic's Claude. Before any text is sent, party names and personal identifiers such as email addresses, telephone numbers, postcodes and bank details are replaced with placeholders, and restored only after the response comes back. [REVIEWER: obtain the data processing terms for OpenRouter and Anthropic, and confirm whether a processor agreement is needed with each.]",
+        "AI model providers, reached through a model routing service: contract text is sent to OpenRouter, which forwards it to the configured model provider. The model in use is Anthropic's Claude. Our position on inputs: before any text is sent, party names and personal identifiers such as email addresses, telephone numbers, postcodes and bank details are replaced with placeholders, and restored only after the response comes back. That is a control we implement. The contract language itself still reaches the provider. [REVIEWER: obtain the data processing terms for OpenRouter and Anthropic, and confirm whether a processor agreement is needed with each.]",
         "No document storage integration is in use. Google Drive and SharePoint are supported by the product but are not connected on this deployment, so no data reaches either.",
       ],
     },
     {
-      heading: "A limitation you should know about",
+      heading: "Our position on training, and what we do not yet control",
       paragraphs: [
-        "Anonymisation before a model call is ours and it is real. What a model provider does with the text it receives is governed by that provider's own terms. The product does not send any instruction to a provider asking it to withhold data from training or to delete it after the request, and it would be wrong to tell you otherwise.",
+        "What we do: we do not train on your documents, and anonymisation before a model call is ours and it is real.",
+        "What we do not control: what a model provider does with the text it receives is governed by that provider's own terms. The product sends no instruction to a provider asking it to withhold data from training or to delete it after the request. We state this as our position rather than as a promise because a promise here would be one we have no agreement to keep, and it would be wrong to tell you otherwise.",
         "[REVIEWER: once provider terms are obtained, replace this paragraph with what those terms actually commit the providers to.]",
       ],
     },

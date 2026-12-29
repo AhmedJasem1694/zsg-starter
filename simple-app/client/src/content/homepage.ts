@@ -139,7 +139,7 @@ export const PROBLEM: Section & { cards: Card[] } = {
 export const HOW_IT_WORKS: Section & { steps: Card[]; note: string } = {
   id: "how-it-works",
   eyebrow: "",
-  headline: "One door in. One record out.",
+  headline: "Every contract arrives the same way, and leaves with a name against it.",
   body: [],
   /** Four steps. A real sequence, so these are numbered. */
   steps: [
@@ -249,7 +249,7 @@ export const FOR_FINANCE: Section & { items: Card[]; visualAlt: string } = {
 export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
   id: "for-legal",
   eyebrow: "For the legal team",
-  headline: "Your positions, your history, applied to every contract.",
+  headline: "The legal team sets the line. The business signs inside it.",
   body: [
     "Zane checks each contract against the company's own playbook, not a generic standard, and remembers what was decided last time.",
   ],
@@ -270,7 +270,7 @@ export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
     },
     {
       /** Use this wording, not the feature name the app uses internally. */
-      title: "Counterparty memory",
+      title: "What this counterparty asked for last time",
       body: "Patterns computed from real decisions: who pushes on what, where you have conceded before, which renewals are exposed.",
     },
     {
@@ -298,7 +298,7 @@ export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
 export const WHY_NOW: Section = {
   id: "why-now",
   eyebrow: "",
-  headline: "Review is a commodity. The record is not.",
+  headline: "Anyone can read a contract. Only the record says what it cost you.",
   body: [
     "Contract review is now built into the tools companies already pay for. That is good. It also means more contracts get reviewed, more decisions get made, and none of those tools record who decided what, or why.",
     "Most legal software assumes a lawyer owns every exception. In lean businesses the exception is approved by a budget holder, a director, or a finance lead, and the reasoning lives in an email thread.",
