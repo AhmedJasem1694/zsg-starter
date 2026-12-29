@@ -1,6 +1,6 @@
 import { BookOpen, FileText, Zap, Scale, Users, BarChart3, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ZaneLogo } from "../components/ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 
 const GUIDES = [
   {
@@ -118,7 +118,7 @@ export default function Resources() {
       <header className="sticky top-0 z-20 border-b border-white/8 backdrop-blur-md" style={{ background: "rgba(11,17,24,0.97)" }}>
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/" className="hover:opacity-80 transition-opacity">
-            <ZaneLogo size="sm" light={true} />
+            <Wordmark size={24} light={true} />
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-xs">
             <Link to="/" className="text-white/50 hover:text-white transition-colors duration-300">Home</Link>
@@ -244,7 +244,7 @@ export default function Resources() {
       <footer className="border-t border-black/6 mt-auto">
         <div className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
           <Link to="/" className="hover:opacity-80 transition-opacity">
-            <ZaneLogo size="sm" light={false} />
+            <Wordmark size={24} light={false} />
           </Link>
           <div className="flex items-center gap-6 text-xs text-gray-500">
             <Link to="/case-study" className="hover:text-gray-600 transition-colors">Case study</Link>

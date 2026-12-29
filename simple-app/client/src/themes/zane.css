@@ -170,6 +170,13 @@ html.theme-zane {
   --nav-item-active-bar: #2563EB;
   --nav-icon-active:    #3B82F6;
 
+
+  /* The mark's accent where it sits on the deep band rather than on paper.
+     --accent-ink is chosen to read on paper and is 2.05:1 on Vidimus's brown,
+     which is how the nav wordmark ended up almost invisible against the band
+     it sits in. Zane never hit this because ZaneLogo carries its own colours. */
+  --mark-accent-deep: #4A6CF7;
+
 }
 
 /*

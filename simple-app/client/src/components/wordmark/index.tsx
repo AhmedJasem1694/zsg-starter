@@ -24,15 +24,42 @@ const ZANE_SIZE: Record<NonNullable<WordmarkProps["size"]>, "sm" | "md" | "lg"> 
   48: "lg",
 };
 
-export function Wordmark({ size = 32, variant = "full", className = "", title }: WordmarkProps) {
+export function Wordmark({
+  size = 32,
+  variant = "full",
+  className = "",
+  title,
+  /**
+   * Forwarded, not dropped. Every ZaneLogo call site already passed this to
+   * say whether it sat on a dark ground or on paper, so a dispatcher that
+   * swallowed it would have inverted the mark on about half of them: ZaneLogo
+   * defaults it to true, and `light` on paper is near-white on near-white.
+   */
+  light,
+}: WordmarkProps) {
   if (brand().theme === "vidimus") {
-    return <VidimusWordmark size={size} variant={variant} className={className} title={title} />;
+    return (
+      <VidimusWordmark
+        size={size}
+        variant={variant}
+        className={className}
+        title={title}
+        light={light}
+      />
+    );
   }
+  /**
+   * Omitted means "the page's own background", and on Zane that background is
+   * navy, so it resolves to ZaneLogo's long-standing default of true. This is
+   * what keeps the legal brand identical: the only call sites that changed are
+   * ones that passed nothing before and so got true anyway.
+   */
   return (
     <ZaneLogo
       size={ZANE_SIZE[size]}
       variant={variant === "mark" ? "symbol" : "full"}
       className={className}
+      light={light ?? true}
     />
   );
 }

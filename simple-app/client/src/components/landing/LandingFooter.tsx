@@ -30,7 +30,8 @@ export function LandingFooter({
           {/* Identity */}
           <div>
             <Link to="/" className="inline-block hover:opacity-80 transition-opacity">
-              <Wordmark size={24} />
+              {/* bg-band-page: a paper band on both brands. */}
+              <Wordmark size={24} light={false} />
             </Link>
             <p className="mt-4 text-sm text-band-page-muted leading-relaxed max-w-xs">{FOOTER.tagline}</p>
           </div>

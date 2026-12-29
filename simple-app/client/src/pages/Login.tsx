@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ZaneLogo } from "../components/ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { login } from "../lib/api";
 
@@ -58,7 +58,7 @@ export default function Login() {
         {/* Logo */}
         <div className="text-center space-y-2">
           <div className="flex justify-center">
-            <ZaneLogo size="sm" light={false} />
+            <Wordmark size={24} light={false} />
           </div>
           <div>
             <div className="font-semibold text-lg">Sign in to Zane</div>

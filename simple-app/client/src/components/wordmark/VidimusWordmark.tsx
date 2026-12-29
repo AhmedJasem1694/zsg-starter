@@ -21,10 +21,15 @@
  *
  * ── Colour ────────────────────────────────────────────────────────────────
  *
- * The v stroke is bottle green on both themes, which is the one place the
- * accent is allowed to appear without counting against the one-per-screen
- * rule: it is the mark, not a highlight. The rest of the word takes --text,
- * so it is ink on sand and paper on brown without the component knowing which.
+ * The v stroke is the accent, which is the one place it may appear without
+ * counting against the one-per-screen rule: it is the mark, not a highlight.
+ *
+ * Which accent, and which ink, depends on the ground. The mark took --text
+ * and --accent-ink unconditionally at first, and both are chosen to read on
+ * paper: in the nav, which sits on the brown band, that painted #2A231C on
+ * #6E5338 and the wordmark was very nearly invisible. A mark cannot work this
+ * out for itself, because the band is set by whatever placed it, so the caller
+ * says, with the same `light` prop ZaneLogo already took for the same reason.
  */
 
 import { useId } from "react";
@@ -37,6 +42,21 @@ export interface WordmarkProps {
   className?: string;
   /** Overrides the accessible name. Defaults to the brand name. */
   title?: string;
+  /**
+   * Which ground the mark is sitting on.
+   *
+   *   true       a deep band, whatever colour that brand's deep band is
+   *   false      a paper band
+   *   omitted    the page's own background
+   *
+   * The third case is not the same as either of the others and cannot be
+   * written as one, which is the whole reason this is not a plain boolean.
+   * `bg-background` is navy on Zane at 7% lightness and sand on Vidimus at
+   * 89%, so any fixed boolean for a page using it is right on one brand and
+   * inverted on the other. Omitting it takes --text and --accent-ink, which
+   * each theme has already set to read on its own background.
+   */
+  light?: boolean;
 }
 
 /**
@@ -49,7 +69,14 @@ export interface WordmarkProps {
 const VIEW_H = 100;
 const V_W = 62;
 const GAP = 16;
-const WORD_W = 232;
+/**
+ * Measured, not estimated. "idimus" in Fraunces at 96 units with -0.02em
+ * tracking has a bounding box 245.1 units wide; this was 232, so the viewBox
+ * ended 13 units early and an SVG clips to its viewport, which cut the right
+ * half of the final s off on every screen the mark appeared on. Five units of
+ * margin for the side bearing and for a fallback face being set slightly wider.
+ */
+const WORD_W = 250;
 const VIEW_W = V_W + GAP + WORD_W;
 
 /**
@@ -63,10 +90,16 @@ export function VidimusWordmark({
   variant = "full",
   className = "",
   title,
+  light,
 }: WordmarkProps) {
   const labelId = useId();
   const scale = size / VIEW_H;
   const width = variant === "mark" ? V_W * scale : VIEW_W * scale;
+
+  // Every pair comes from the theme, so this file names no colour.
+  const ink =
+    light === undefined ? "var(--text)" : light ? "var(--band-deep-ink)" : "var(--band-page-ink)";
+  const accent = light === true ? "var(--mark-accent-deep)" : "var(--accent-ink)";
 
   return (
     <svg
@@ -82,10 +115,10 @@ export function VidimusWordmark({
       <title id={labelId}>{title ?? "Vidimus"}</title>
       <path
         d={V_PATH}
-        /* --accent-ink, not --accent: the latter is an HSL triple for
+        /* A theme variable, never --accent: that one is an HSL triple for
            Tailwind's hsl() wrapper and is not a paintable colour. Using it
            here made the stroke invalid and the v silently vanished. */
-        stroke="var(--accent-ink)"
+        stroke={accent}
         strokeWidth={9}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -95,7 +128,7 @@ export function VidimusWordmark({
         <text
           x={V_W + GAP}
           y={88}
-          fill="var(--text)"
+          fill={ink}
           style={{
             fontFamily: "var(--font-display)",
             fontSize: "96px",

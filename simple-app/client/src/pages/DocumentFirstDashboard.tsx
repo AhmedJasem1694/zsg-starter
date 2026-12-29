@@ -11,7 +11,7 @@ import { useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Upload, FileText, Loader2, CheckCircle, AlertCircle, ChevronDown } from "lucide-react";
-import { ZaneLogo } from "../components/ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 import {
   uploadDocument,
   extractDocumentMetadata,
@@ -227,7 +227,7 @@ export default function DocumentFirstDashboard() {
       >
         <div className="w-full max-w-lg space-y-8">
           <div className="flex flex-col items-center gap-3">
-            <ZaneLogo size="md" light />
+            <Wordmark size={32} light />
             <div className="text-center">
               <h1 className="text-2xl font-bold text-white tracking-tight">
                 Drop your contract to get started
@@ -296,7 +296,7 @@ export default function DocumentFirstDashboard() {
     };
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ background: BG }}>
-        <ZaneLogo size="md" light />
+        <Wordmark size={32} light />
         <div className="flex flex-col items-center gap-4">
           <Loader2 size={36} className="text-primary animate-spin" />
           <p className="text-white/60 text-sm font-medium">{messages[stage]}</p>
@@ -316,7 +316,7 @@ export default function DocumentFirstDashboard() {
       <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: BG }}>
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col items-center gap-3">
-            <ZaneLogo size="sm" light />
+            <Wordmark size={24} light />
             <div className="flex items-center gap-2 text-emerald-400 text-sm font-medium">
               <CheckCircle size={15} />
               Document uploaded successfully
@@ -393,7 +393,7 @@ export default function DocumentFirstDashboard() {
       <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: BG }}>
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col items-center gap-2">
-            <ZaneLogo size="sm" light />
+            <Wordmark size={24} light />
             <div className="flex items-center gap-2 text-emerald-400 text-sm font-medium">
               <CheckCircle size={15} />
               Document uploaded

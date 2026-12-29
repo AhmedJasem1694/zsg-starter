@@ -208,6 +208,13 @@ html.theme-vidimus {
   --shadow-md: 0 4px 12px rgb(42 35 28 / 0.08);
   --shadow-lg: 0 8px 24px rgb(42 35 28 / 0.10);
 
+
+  /* The mark's accent where it sits on the deep band rather than on paper.
+     --accent-ink is chosen to read on paper and is 2.05:1 on Vidimus's brown,
+     which is how the nav wordmark ended up almost invisible against the band
+     it sits in. Zane never hit this because ZaneLogo carries its own colours. */
+  --mark-accent-deep: #8FD3BA;
+
 }
 
 html.theme-vidimus.dark {

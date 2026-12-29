@@ -110,7 +110,8 @@ export function LandingNav({
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
         <Link to="/" className="shrink-0 hover:opacity-80 transition-opacity">
-          <Wordmark size={24} />
+          {/* The nav sits on the deep band, not on the page background. */}
+          <Wordmark size={24} light />
         </Link>
 
         {/* Desktop */}

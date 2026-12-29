@@ -264,6 +264,47 @@ describe("brand config", () => {
     }
   });
 
+  it("reaches the wordmark through the dispatcher, not ZaneLogo", () => {
+    /**
+     * Ten files imported ZaneLogo directly, so the security page, the sign-in
+     * page, onboarding, the 404 and the legal pages all rendered Zane's cobalt
+     * symbol in Syncopate while serving the business brand. The word itself was
+     * right, because ZaneLogo reads brand.wordmark, which is what made it hard
+     * to see: "vidimus" set in Zane's lockup still reads as a logo.
+     *
+     * Two files may import it. The dispatcher, which is the point. And
+     * LegalLanding, which is the legal brand's own homepage and is never
+     * served to the business brand.
+     */
+    const ALLOWED = [
+      "components/wordmark/index.tsx", // the dispatcher
+      "pages/LegalLanding.tsx", // the legal brand's own homepage
+      "components/ZaneLogo.tsx", // where it is defined
+    ];
+    const root = here("../../");
+    const offenders: string[] = [];
+
+    // Imports and JSX usage only. Matching the bare name caught the several
+    // files whose comments explain that the dispatcher resolves to ZaneLogo,
+    // which is documentation rather than a dependency.
+    const USES = /<ZaneLogo[\s/>]|import\s*\{[^}]*\bZaneLogo\b[^}]*\}/;
+
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (entry.name.endsWith(".tsx")) {
+          const rel = path.relative(root, full);
+          if (ALLOWED.some((a) => rel.endsWith(a))) continue;
+          if (USES.test(fs.readFileSync(full, "utf8"))) offenders.push(rel);
+        }
+      }
+    };
+    walk(root);
+    expect(offenders).toEqual([]);
+  });
+
   it("carries the Vidimus identity", () => {
     const v = BRANDS.business;
     expect(v.name).toBe("Vidimus");

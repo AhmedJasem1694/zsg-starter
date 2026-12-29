@@ -212,7 +212,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         {/* Logo */}
         <Link to="/" className="flex items-center px-5 py-4 border-b border-sidebar-border hover:opacity-80 transition-opacity">
-          <Wordmark size={24} />
+          {/* The nav rail is a deep band on both brands. */}
+          <Wordmark size={24} light />
         </Link>
 
         {/* Company chip */}

@@ -8,7 +8,7 @@
  */
 
 import { Link } from "react-router-dom";
-import { ZaneLogo } from "@/components/ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 import { useBrand } from "@/lib/brand";
 
 export default function NotFound() {
@@ -19,7 +19,7 @@ export default function NotFound() {
     <div className="min-h-screen flex flex-col bg-navy-950 text-[#F8FAFC]">
       <header className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
         <Link to="/" className="inline-block hover:opacity-80 transition-opacity">
-          <ZaneLogo size="sm" light={true} />
+          <Wordmark size={24} light={true} />
         </Link>
       </header>
 

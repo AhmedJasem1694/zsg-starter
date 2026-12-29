@@ -6,7 +6,7 @@
 
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
-import { ZaneLogo } from "./ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 
 interface ResourcePageLayoutProps {
   category: string;
@@ -31,7 +31,7 @@ export default function ResourcePageLayout({
       >
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/" className="hover:opacity-80 transition-opacity">
-            <ZaneLogo size="sm" light={true} />
+            <Wordmark size={24} light={true} />
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-xs">
             <Link to="/" className="text-white/50 hover:text-white transition-colors duration-300">Home</Link>
@@ -109,7 +109,7 @@ export default function ResourcePageLayout({
       <footer className="border-t border-black/6 mt-auto">
         <div className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
           <Link to="/" className="hover:opacity-80 transition-opacity">
-            <ZaneLogo size="sm" light={false} />
+            <Wordmark size={24} light={false} />
           </Link>
           <div className="flex items-center gap-6 text-xs text-gray-500">
             <Link to="/case-study" className="hover:text-gray-600 transition-colors">Worked example</Link>

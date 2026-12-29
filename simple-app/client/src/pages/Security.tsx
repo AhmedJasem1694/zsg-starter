@@ -17,7 +17,7 @@
 
 import { AlertCircle, CheckCircle2, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ZaneLogo } from "@/components/ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 import { SECURITY_PAGE as C } from "@/content/security";
 
 export default function Security() {
@@ -26,7 +26,7 @@ export default function Security() {
       {/* Nav */}
       <nav className="border-b border-border/40 px-6 py-4 flex flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto">
         <Link to="/" className="hover:opacity-80 transition-opacity">
-          <ZaneLogo size="sm" />
+          <Wordmark size={24} />
         </Link>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           {C.nav.links.map((l) => (

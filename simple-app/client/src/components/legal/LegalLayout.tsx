@@ -13,7 +13,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ZaneLogo } from "@/components/ZaneLogo";
+import { Wordmark } from "@/components/wordmark";
 import { useBrand } from "@/lib/brand";
 import {
   LEGAL_BANNER,
@@ -92,7 +92,7 @@ export function LegalLayout({ page }: { page: LegalPage }) {
 
       <nav className="border-b border-border/40 px-6 py-4 flex flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto w-full">
         <Link to="/" className="hover:opacity-80 transition-opacity">
-          <ZaneLogo size="sm" />
+          <Wordmark size={24} />
         </Link>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           {LEGAL_NAV.links.map((l) => (
