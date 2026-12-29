@@ -638,14 +638,19 @@
   100% { background-position: 0 50%; }
 }
 
-/* The marketing page's display face comes from the brand theme, so Fraunces
-   and Source Serif 4 are never named outside the theme files. */
-.t-display { font-family: var(--font-display); }
-
 /* ─── Display headings ───────────────────────────────────────────────────────
-   Source Serif 4, used in exactly three places: the homepage headlines, the
-   monthly report export and the board pack export. Never inside the app
-   interface, where Satoshi carries everything.
+   The homepage headlines, the monthly report export and the board pack export.
+   Never inside the app interface, where the brand's sans carries everything.
+
+   The face comes from the brand theme, so no family is named here: Zane
+   resolves --font-serif to Source Serif 4 and Vidimus to Fraunces.
+
+   It is --font-serif rather than --font-display on purpose, and a second
+   .t-display rule setting --font-display sat above this one until it was
+   removed. It was dead, because two rules with the same selector resolve to
+   the later one, and it would have been wrong had it won: --font-display is
+   the wordmark face, which on Zane is Syncopate, an all-caps geometric that
+   is not a headline face.
 
    Capped at 600. The serif already reads heavier than the sans at the same
    nominal weight, so 700 and above turns a headline into a masthead. */

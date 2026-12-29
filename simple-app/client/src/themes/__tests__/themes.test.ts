@@ -76,6 +76,30 @@ describe("the two themes declare the same contract", () => {
     }
   });
 
+  it("declares each variable once per scope", () => {
+    /**
+     * The same thing has now gone wrong three times in three languages: a
+     * duplicate `colors` key in tailwind.config.ts discarded the severity
+     * palette, a duplicate `--radius` in this theme's contract block changed
+     * every card corner on the legal brand, and a duplicate `.t-display` in
+     * index.css left a rule that never applied. In each case the later one
+     * wins silently and the earlier one reads as if it were in force.
+     */
+    const duplicates: string[] = [];
+    for (const theme of THEMES) {
+      const css = read(`../${theme}.css`);
+      for (const m of css.matchAll(/^(html[^{]*)\{([^}]*)\}/gm)) {
+        const seen = new Set<string>();
+        for (const d of m[2]!.matchAll(/^\s*(--[\w-]+):/gm)) {
+          const name = d[1]!;
+          if (seen.has(name)) duplicates.push(`${m[1]!.trim()} declares ${name} twice`);
+          seen.add(name);
+        }
+      }
+    }
+    expect(duplicates).toEqual([]);
+  });
+
   it("scopes .theme-light inside each brand", () => {
     // AppLayout puts .theme-light on <main>. Without a per-brand scope the
     // application renders in the other brand's colours inside its own frame.

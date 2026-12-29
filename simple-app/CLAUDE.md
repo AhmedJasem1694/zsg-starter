@@ -102,6 +102,35 @@ That is all. Nothing else reads a hostname.
 railway api 'mutation { serviceDomainCreate(input: { environmentId: "<env>", serviceId: "<service>", targetPort: 8080 }) { id domain } }'
 ```
 
+#### What a brand owns, and how to rename one
+
+A brand is two things and nothing else: **the strings in `shared/brand.ts`** and **one stylesheet in `client/src/themes/`**. The themes are `zane.css` (legal) and `vidimus.css` (business), named by each brand's `theme` field and selected by the server, which stamps `theme-<name>` on `<html>` through `brandHtml.ts`.
+
+**Renaming a brand is two strings and a file.** `name` is what a reader sees, `wordmark` is the lowercase form the mark uses, and the stylesheet is whatever `theme` points at. Nothing else needs to change, because nothing else is allowed to know.
+
+```bash
+grep -rn "Vidimus" client/src server shared --include='*.ts' --include='*.tsx' \
+  | grep -v 'shared/brand.ts\|__tests__\|/wordmark/'
+```
+
+That should return comments and nothing else. Two exclusions and why each is legitimate: the tests assert the brand's name on purpose, which is the point of having them, and `components/wordmark/` is drawn per brand, one component each behind a dispatcher that everything else imports. A hit anywhere else is a brand name that has escaped into code that should not know which brand it is rendering.
+
+**The rule: no brand name, colour or font outside `brand.ts` and the theme files.** A colour literal in a page component is correct for the brand it was picked for and wrong for the other one, and because it is correct for the brand whoever wrote it was looking at, it is invisible until a second brand exists.
+
+**Where this does not yet hold, stated plainly:** there are about 1,700 hex literals in `client/src` outside the theme files, concentrated in `ReviewDetail.tsx` (302), `FounderReview.tsx` (149), `Dashboard.tsx` (145) and `Playbook.tsx` (130). The app shell is themed; the page bodies are not. `.rag-red`, `.rag-amber`, `.rag-green` and `.rag-grey` in `index.css` are the most visible instance, 21 uses across the app, so RAG badges render Zane's palette on both brands. Converting them is not purely mechanical: `.theme-light .rag-grey` uses `#475569` where `--sev-neutral-fg` is `#64748B`, so pointing it at the variable changes the legal brand. Also `:root` in `index.css` still holds Zane's font families, which is the legal brand's values living outside its theme file.
+
+**The theme contract.** Both files must declare the same variable names. A name in one and not the other is a component painting with an empty value on one brand only, which is how the whole Vidimus interface stayed in Satoshi: `--font-sans` was declared in `zane.css` and not in `vidimus.css`, and `body` is `font-sans`. `client/src/themes/__tests__/themes.test.ts` holds the contract, the per-brand contrast measurements and a guard against declaring the same variable twice in one scope.
+
+**Severity has one vocabulary, `--sev-*`,** declared per theme in every scope. It used to have two: Tailwind's `severity.*` colours read `--sev-*` from `styles/tokens.css`, the same on both brands, while the theme files declared a parallel `--severity-*` set read only by four `.rag-pill-*` rules no component used. Every contrast correction written for Vidimus reached nothing. If you add a severity band, add all four, `red`, `amber`, `green` and `neutral`, to every scope in both themes; neutral was missing everywhere and the test now fails if a scope declares some bands and not others.
+
+**`zane.css`'s first block is `:root` from `index.css`, verbatim.** That is deliberate and it is what makes the legal brand provably unchanged by the theme work. Do not hand-edit it, do not derive a value in it, and do not re-declare one of its names lower in the file: a second copy is harmless while the two agree and a silent divergence the moment somebody edits one.
+
+**Specificity, twice learned.** `.theme-zane` and `:root` have equal specificity and `@import` must come first in a file, so `:root` always came later and always won; the selector is `html.theme-*` for that reason. And `AppLayout` puts `.theme-light` on `<main>`, so each theme also needs a nested `html.theme-* .theme-light` scope or the application renders in the other brand's colours inside its own frame.
+
+**Fonts are self-hosted, and the test enforces it.** Faces are declared once in `index.css` and served from `client/public/fonts`. No `fonts.googleapis.com`, no `fonts.gstatic.com`: a webfont fetched at render time is a third-party request on every page load and tells somebody else who is reading the site.
+
+**Verifying a theme change needs a browser, not a stylesheet.** `npx tsx scripts/verify-themes.ts` loads both hosts and reports what actually computed. It exists because a symmetric, valid stylesheet still proves nothing about the page: during this work every CSS edit appeared to do nothing for an hour because the server was serving a stale `dist/public` build rather than Vite.
+
 #### Inbound email and brand
 
 **The address is brand-independent, deliberately.** Every company has one

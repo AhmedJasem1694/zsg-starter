@@ -149,16 +149,11 @@ html.theme-zane {
   --cta-deep-hover: #1D4ED8;
 
 
-  /* The nav rail. Zane's existing values, copied from :root. */
-  --sidebar:                    225 49% 8%;
-  --sidebar-foreground:         215 20% 65%;
-  --sidebar-border:             217 33% 14%;
-  --sidebar-primary:            221 83% 53%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent:             221 60% 15%;
-  --sidebar-accent-foreground:  212 96% 78%;
-  --sidebar-ring:               221 83% 53%;
-  --sidebar-primary-border:     #2563EB;
+  /* The nav rail. Every --sidebar-* value except this one is already in the
+     generated block above, because :root declares them, and declaring them
+     again here was a second copy of the same numbers: harmless while the two
+     agreed and a silent divergence the first time somebody edited one of
+     them. --sidebar-danger is the only one :root does not carry. */
   --sidebar-danger:             #F87171;
 
 
