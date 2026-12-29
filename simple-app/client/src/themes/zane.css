@@ -2,29 +2,90 @@
    Zane, the legal brand.
    ─────────────────────────────────────────────────────────────────────────────
 
-   This file reproduces the values the legal brand already had. It introduces
-   nothing and changes nothing: the legal brand must look identical before and
-   after the Vidimus work, so every value here was read off the existing
-   index.css rather than chosen.
+   GENERATED from the :root and .theme-light blocks in index.css, verbatim.
+   Nothing here was chosen. The legal brand has to look identical before and
+   after the Vidimus work, and the only way to guarantee that is to copy the
+   values rather than retype them.
 
-   It exists so that both brands declare the SAME variable names. A component
-   reads var(--accent) and never learns which brand it is painted in, which is
-   the whole mechanism: re-skinning is a different file, not a different
-   component.
+   ── Why two scopes ────────────────────────────────────────────────────────
 
-   Navy #080E1C, cobalt #2563EB, Satoshi for UI, Source Serif 4 for display.
+   Zane is a dark product with a light scope inside it. :root is the deep navy
+   the marketing pages and the nav rail sit on; .theme-light is the light
+   canvas AppLayout puts on <main>, so the application reads as paper inside a
+   navy frame. Both had to be reproduced, because collapsing them to one would
+   change one of the two.
+
+   ── Why html.theme-zane ───────────────────────────────────────────────────
+
+   A bare class and :root have identical specificity, and @import rules must
+   come first in a file, so :root always came later and always won. The
+   symptom was quiet: only the COLLIDING names were lost. The nested selector
+   below is what keeps .theme-light working now that html.theme-zane
+   outranks it.
+
+   Palette: navy #080E1C, cobalt #2563EB, Satoshi UI, Source Serif 4 display.
    ───────────────────────────────────────────────────────────────────────── */
 
-.theme-zane {
-  --background: #F8FAFC;
-  --surface: #FFFFFF;
-  /* Structural dark: the nav rail, and anything that carries the frame. */
-  --ink: #0B1020;
-  --text: #0B1020;
-  --muted: #64748B;
-  --accent: #2563EB;
-  --accent-contrast: #FFFFFF;
+html.theme-zane {
+  --background:    222 56% 7%;         /* #080E1C — deep navy                */
+  --foreground:    210 40% 98%;        /* #F8FAFC — text on dark             */
+  --card:          221 48% 9%;         /* #0C1322 — card surface             */
+  --card-foreground: 210 40% 98%;
+  --card-border:   217 33% 17%;        /* #1E293B — hairline border          */
+  --sidebar:              225 49% 8%;  /* #0B1020 deep navy nav rail         */
+  --sidebar-foreground:   215 20% 65%; /* #94A3B8 — muted text               */
+  --sidebar-border:       217 33% 14%; /* subtle divider                     */
+  --sidebar-primary:      221 83% 53%; /* #2563EB cobalt                     */
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent:       221 60% 15%; /* active bg — deep cobalt ghost      */
+  --sidebar-accent-foreground: 212 96% 78%; /* light cobalt                  */
+  --sidebar-ring:         221 83% 53%;
+  --sidebar-primary-border: #2563EB;
+  --primary:       221 83% 53%;        /* #2563EB                            */
+  --primary-foreground: 0 0% 100%;
+  --primary-border: #2563EB;
+  --secondary:     217 33% 17%;        /* #1E293B                            */
+  --secondary-foreground: 215 20% 65%;
+  --secondary-border: hsl(217 33% 22%);
+  --muted:         222 47% 9%;         /* muted navy surface                 */
+  --muted-foreground: 215 20% 55%;    /* muted text                         */
+  --muted-border:  hsl(217 33% 14%);
+  --accent:        221 60% 15%;        /* deep cobalt ghost                  */
+  --accent-foreground: 212 96% 78%;   /* light cobalt                       */
+  --accent-border: hsl(221 60% 22%);
+  --destructive:   0 72% 41%;          /* #B91C1C                            */
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: hsl(0 80% 28%);
+  --border:        217 33% 17%;        /* #1E293B — hairline                 */
+  --input:         217 33% 17%;
+  --ring:          221 83% 53%;        /* #2563EB                            */
+  --popover:       221 48% 9%;
+  --popover-foreground: 210 40% 98%;
+  --popover-border: 217 33% 17%;
+  --font-sans: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-display: 'Syncopate', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
+  --radius: 0.75rem;                   /* 12px cards                         */
+  --elevate-1: rgba(255,255,255,.025);
+  --elevate-2: rgba(255,255,255,.05);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow:    0 4px 16px rgb(0 0 0 / 0.25);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 4px 16px rgb(0 0 0 / 0.25);
 
+  /* The names this theme contract adds. The palette above already carries the
+     colours; these give them the contract's vocabulary. */
+  --paper: #080E1C;
+  --panel: #0C1322;
+  --ink: #0B1020;
+  --text: #F8FAFC;
+  --muted-ink: #94A3B8;
+  --accent-ink: #2563EB;
+  --accent-contrast: #FFFFFF;
+  --border-soft: #1E293B;
+  --focus: #2563EB;
   --severity-red: #A32D2D;
   --severity-red-surface: #FCEBEB;
   --severity-red-border: #F2D2D2;
@@ -34,29 +95,44 @@
   --severity-green: #1B7A4B;
   --severity-green-surface: #E7F6EE;
   --severity-green-border: #C9E9D8;
-
-  --border: #E2E8F0;
-  --focus: #2563EB;
-
-  --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-ui: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --radius: 0.625rem;
 }
 
 /*
- * The legal brand has no dark variant today. The selector is declared so that
- * `.theme-zane.dark` resolves to the same values rather than inheriting a
- * half-applied dark scheme from somewhere else, and so the shape of the two
- * theme files matches.
+ * The light canvas AppLayout puts on <main>. Nested under the brand so it
+ * outranks html.theme-zane, which it would otherwise lose to.
  */
-.theme-zane.dark {
-  --background: #080E1C;
-  --surface: #0C1322;
-  --ink: #0B1020;
-  --text: #F8FAFC;
-  --muted: #94A3B8;
-  --accent: #60A5FA;
-  --accent-contrast: #0B1020;
-  --border: #1E293B;
-  --focus: #60A5FA;
+html.theme-zane .theme-light {
+  --background:      210 40% 98%;   /* #F8FAFC canvas */
+  --foreground:      225 49% 8%;    /* #0B1020 ink (primary + long-form text) */
+  --card:            0 0% 100%;     /* #FFFFFF */
+  --card-foreground: 225 49% 8%;
+  --card-border:     214 32% 91%;   /* #E2E8F0 hairline */
+  --border:          214 32% 91%;
+  --input:           214 32% 91%;
+  --muted:           210 40% 96%;   /* #F1F5F9 */
+  --muted-foreground:215 16% 47%;   /* #64748B slate */
+  --secondary:       210 40% 96%;
+  --secondary-foreground: 225 49% 8%;
+  --accent:          209 78% 94%;   /* #E6F1FB pale blue */
+  --accent-foreground: 206 75% 37%; /* #185FA5 */
+  --popover:         0 0% 100%;
+  --popover-foreground: 225 49% 8%;
+  --popover-border:  214 32% 91%;
+  --destructive:     0 57% 41%;     /* #A32D2D */
+  --destructive-foreground: 0 0% 100%;
+  --primary:         221 83% 53%;   /* #2563EB cobalt, the single accent */
+  --primary-foreground: 0 0% 100%;
+  --ring:            221 83% 53%;
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow:    0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 8px 24px rgb(16 24 40 / 0.08);
+  --paper: #F8FAFC;
+  --panel: #FFFFFF;
+  --text: #0B1020;
+  --muted-ink: #64748B;
+  --border-soft: #E2E8F0;
 }

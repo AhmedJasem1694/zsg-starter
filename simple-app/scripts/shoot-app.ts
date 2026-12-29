@@ -99,9 +99,23 @@ async function main() {
   const out = process.env.OUT ?? "/tmp/app-shots";
   fs.mkdirSync(out, { recursive: true });
 
-  const email = `shot-${Date.now()}@example.test`;
+  /**
+   * A fixed address, not a timestamped one.
+   *
+   * The sidebar prints the signed-in account's email, so a unique address per
+   * run makes every screenshot differ from every other screenshot whatever the
+   * styling did. That turned a before/after diff into noise: all 30 files
+   * differed after a change that moved nothing. Any prior account is removed
+   * first so the fixed address cannot collide with itself.
+   */
+  const email = "screenshot@example.test";
   const password = crypto.randomBytes(24).toString("base64url");
   await initPocketBase();
+  const prior = await pb
+    .collection("users")
+    .getFirstListItem(`email = "${email}"`)
+    .catch(() => null);
+  if (prior) await pb.collection("users").delete(prior.id).catch(() => {});
   const user = await pb.collection("users").create({
     email, emailVisibility: true, password, passwordConfirm: password, name: "Screenshot Session",
   });

@@ -27,16 +27,35 @@
    a wide margin rather than a hair. It is still recognisably the same amber.
    ───────────────────────────────────────────────────────────────────────── */
 
-.theme-vidimus {
+/*
+ * Selectors are `html.theme-*`, not `.theme-*`, and that is load-bearing.
+ *
+ * index.css declares the same variable names on :root. A bare class selector
+ * and :root have identical specificity (0,1,0), so the winner is whichever
+ * comes later in the stylesheet, and @import rules must come first in a CSS
+ * file: :root always came last and always won. The symptom was quiet rather
+ * than loud, because only the COLLIDING names were overridden. Vidimus got
+ * its --ink and --text, which :root does not define, and silently kept Zane's
+ * navy --background and Syncopate --font-display, which it does.
+ *
+ * `html.theme-*` is (0,1,1) and beats :root regardless of order.
+ */
+html.theme-vidimus {
   /* Sand carries the page; paper lifts a card off it. */
-  --background: #EFE6D6;
+  /* HSL triples, not hex: tailwind.config.ts wraps these in hsl(). The
+     palette's own hex values live beside them as --paper and --panel. */
+  --background: 38 44% 89%;
+  --paper: #EFE6D6;
   --surface: #FBF7F0;
+  --panel: #FBF7F0;
   /* Brown carries the structure: nav, headers, footer, primary buttons. */
   --ink: #6E5338;
   --text: #2A231C;
-  --muted: #746554;
+  --muted: 38 38% 85%;
+  --muted-ink: #746554;
   /* Bottle green. A hint, not a field. */
-  --accent: #0F2E2A;
+  --accent: 156 19% 89%;
+  --accent-ink: #0F2E2A;
   --accent-contrast: #FBF7F0;
 
   --severity-red: #B63F2D;
@@ -49,23 +68,58 @@
   --severity-green-surface: #E4F0E8;
   --severity-green-border: #C6DECF;
 
-  --border: rgba(110, 83, 56, 0.16);
+  --border: 38 30% 82%;
+  --border-soft: rgba(110, 83, 56, 0.16);
   --focus: #0F2E2A;
+
+
+  /* ── Bridge to the existing semantic names ───────────────────────────────
+     The app and shadcn's components read --background, --foreground, --card,
+     --muted, --accent and friends, as HSL triples, via tailwind.config.ts.
+     Those names existed before this theme and mean something slightly
+     different from the brief's: shadcn's --muted and --accent are SURFACES,
+     while the palette above calls --muted a text colour and --accent the mark
+     colour. Both are needed, so both are declared, and the bridge is written
+     out rather than aliased so the clash is visible rather than mysterious.
+
+     This is what makes Phase 3 free: every component already styled with
+     bg-card, text-muted-foreground or border-border re-skins with no edit. */
+  --foreground:           30 20% 14%;
+  --card:                 38 58% 96%;
+  --card-foreground:      30 20% 14%;
+  --card-border:          38 30% 82%;
+  --muted-foreground:     32 16% 39%;
+  --accent-foreground:    172 51% 12%;
+  --primary:              30 33% 33%;
+  --primary-foreground:   38 44% 89%;
+  --secondary:            38 38% 85%;
+  --secondary-foreground: 30 20% 14%;
+  --popover:              38 58% 96%;
+  --popover-foreground:   30 20% 14%;
+  --popover-border:       38 30% 82%;
+  --input:                38 30% 82%;
+  --ring:                 172 51% 12%;
+  --destructive:          9 61% 45%;
+  --destructive-foreground: 38 58% 96%;
 
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --radius: 0.625rem;
 }
 
-.theme-vidimus.dark {
-  --background: #2A231C;
+html.theme-vidimus.dark {
+  --background: 30 20% 14%;
+  --paper: #2A231C;
   --surface: #3A3027;
+  --panel: #3A3027;
   --ink: #6E5338;
   --text: #EFE6D6;
-  --muted: #B8A892;
+  --muted: 31 18% 23%;
+  --muted-ink: #B8A892;
   /* Lightened to clear AA on the surface, which is the harder of the two
      grounds. The light theme's bottle green is unreadable here. */
-  --accent: #60A790;
+  --accent: 159 14% 23%;
+  --accent-ink: #60A790;
   --accent-contrast: #2A231C;
 
   /* Severities lightened one step, so they read on brown rather than on sand. */
@@ -79,6 +133,88 @@
   --severity-green-surface: #2C3A31;
   --severity-green-border: #3E5544;
 
-  --border: rgba(239, 230, 214, 0.12);
+  --border: 31 18% 26%;
+  --border-soft: rgba(239, 230, 214, 0.12);
+
+  /* ── Bridge to the existing semantic names ───────────────────────────────
+     The app and shadcn's components read --background, --foreground, --card,
+     --muted, --accent and friends, as HSL triples, via tailwind.config.ts.
+     Those names existed before this theme and mean something slightly
+     different from the brief's: shadcn's --muted and --accent are SURFACES,
+     while the palette above calls --muted a text colour and --accent the mark
+     colour. Both are needed, so both are declared, and the bridge is written
+     out rather than aliased so the clash is visible rather than mysterious.
+
+     This is what makes Phase 3 free: every component already styled with
+     bg-card, text-muted-foreground or border-border re-skins with no edit. */
+  --foreground:           38 44% 89%;
+  --card:                 28 20% 19%;
+  --card-foreground:      38 44% 89%;
+  --card-border:          31 18% 26%;
+  --muted-foreground:     35 21% 65%;
+  --accent-foreground:    161 29% 52%;
+  --primary:              30 33% 33%;
+  --primary-foreground:   38 44% 89%;
+  --secondary:            31 18% 23%;
+  --secondary-foreground: 38 44% 89%;
+  --popover:              28 20% 19%;
+  --popover-foreground:   38 44% 89%;
+  --popover-border:       31 18% 26%;
+  --input:                31 18% 26%;
+  --ring:                 161 29% 52%;
+  --destructive:          9 66% 66%;
+  --destructive-foreground: 30 20% 14%;
   --focus: #60A790;
+}
+
+/*
+ * AppLayout puts .theme-light on <main>. Vidimus is a light product already,
+ * so this repeats the sand palette rather than switching canvas. It has to
+ * exist: without it that element falls through to Zane's light scope and the
+ * application renders in Zane's colours inside a Vidimus frame.
+ */
+html.theme-vidimus .theme-light {
+  --background: 38 44% 89%;
+  --paper: #EFE6D6;
+  --surface: #FBF7F0;
+  --panel: #FBF7F0;
+  --ink: #6E5338;
+  --text: #2A231C;
+  --muted: 38 38% 85%;
+  --muted-ink: #746554;
+  --accent: 156 19% 89%;
+  --accent-ink: #0F2E2A;
+  --accent-contrast: #FBF7F0;
+  --severity-red: #B63F2D;
+  --severity-red-surface: #F7E7E3;
+  --severity-red-border: #E8CDC6;
+  --severity-amber: #8A5F13;
+  --severity-amber-surface: #F7EDDC;
+  --severity-amber-border: #E6D4B4;
+  --severity-green: #2B7449;
+  --severity-green-surface: #E4F0E8;
+  --severity-green-border: #C6DECF;
+  --border: 38 30% 82%;
+  --border-soft: rgba(110, 83, 56, 0.16);
+  --focus: #0F2E2A;
+  --foreground:           30 20% 14%;
+  --card:                 38 58% 96%;
+  --card-foreground:      30 20% 14%;
+  --card-border:          38 30% 82%;
+  --muted-foreground:     32 16% 39%;
+  --accent-foreground:    172 51% 12%;
+  --primary:              30 33% 33%;
+  --primary-foreground:   38 44% 89%;
+  --secondary:            38 38% 85%;
+  --secondary-foreground: 30 20% 14%;
+  --popover:              38 58% 96%;
+  --popover-foreground:   30 20% 14%;
+  --popover-border:       38 30% 82%;
+  --input:                38 30% 82%;
+  --ring:                 172 51% 12%;
+  --destructive:          9 61% 45%;
+  --destructive-foreground: 38 58% 96%;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius: 0.625rem;
 }
