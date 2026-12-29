@@ -230,6 +230,11 @@ export default function LegalLanding() {
         </div>
       </header>
 
+      {/* A main landmark for the skip link to land in. Plain block, no class:
+          it changes the accessibility tree and not the layout, and the footer
+          below stays a direct flex child so its mt-auto still works. */}
+      <main>
+
       {/* ─── HERO: near-black, one idea ─────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-navy-950">
         {/* Single hero accent: soft cobalt wash that drifts very slowly, the page's one glow */}
@@ -568,6 +573,8 @@ export default function LegalLanding() {
           </motion.div>
         </div>
       </section>
+
+      </main>
 
       {/* ─── FOOTER ──────────────────────────────────────────────────────────── */}
       <footer className="bg-paper border-t border-line-light mt-auto">

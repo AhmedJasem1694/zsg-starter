@@ -57,6 +57,10 @@ export default function Security() {
         </div>
       </nav>
 
+      {/* Main landmark: this page served both brands with no landmark
+          between the nav and the footer. */}
+      <main>
+
       {/* Hero */}
       <section className="max-w-3xl mx-auto px-6 pt-20 pb-14">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium mb-6">
@@ -142,6 +146,8 @@ export default function Security() {
           {C.disclosure.email}
         </a>
       </section>
+
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-border/40 py-8 px-6">

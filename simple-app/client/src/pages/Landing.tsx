@@ -134,6 +134,13 @@ export default function Landing() {
 
       <LandingNav onAnchorClick={scrollToSection} />
 
+      {/* The skip link above needs somewhere to land and a screen reader needs
+          a main landmark to jump to. Both homepages had neither: the sections
+          sat directly in the page wrapper, so the only landmarks were the nav
+          and the footer. A plain block element, so it changes the tree and not
+          the layout. */}
+      <main>
+
       <Hero onAnchorClick={scrollToSection} />
 
       {/* Directly below the fold, before any argument: three figures from one
@@ -149,6 +156,8 @@ export default function Landing() {
 
         return <Section key={id} copy={copy} tone={tone} divided={divided} />;
       })}
+
+      </main>
 
       <LandingFooter onAnchorClick={scrollToSection} />
     </div>
