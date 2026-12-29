@@ -62,9 +62,11 @@ describe("each hostname resolves to its own brand", () => {
     expect(legal.canonicalDomain).toBe("www.zanelegal.ai");
 
     const business = resolveBrand(BUSINESS);
-    expect(business.name).toBe("Zane Business");
-    expect(business.title).toMatch(/^Zane Business: /);
-    expect(business.fromAddress).toBe("Zane Business <approvals@zanelegal.ai>");
+    expect(business.name).toBe("Vidimus");
+    expect(business.title).toMatch(/^Vidimus: /);
+    // The display name follows the brand; the address does not move until a
+    // sending domain exists for it.
+    expect(business.fromAddress).toBe("Vidimus <approvals@zanelegal.ai>");
     // No domain of its own yet, so it is canonical unto itself.
     expect(business.canonicalDomain).toBe(BUSINESS);
   });
@@ -195,8 +197,8 @@ describe("what the client is given", () => {
 
   it("keeps what a page has to render", () => {
     const pub = publicBrand(BRANDS.business);
-    expect(pub.name).toBe("Zane Business");
-    expect(pub.wordmark).toBe("ZANE BUSINESS");
+    expect(pub.name).toBe("Vidimus");
+    expect(pub.wordmark).toBe("vidimus");
     expect(pub.supportEmail).toBeTruthy();
     expect(pub.defaultPackage).toBe("business");
   });
@@ -216,5 +218,25 @@ describe("cookies", () => {
      * every request after it arrive unauthenticated.
      */
     expect(BRANDS.business.cookieDomain).toBeNull();
+  });
+});
+
+describe("themes", () => {
+  it("gives each brand a theme and a chrome colour", () => {
+    /**
+     * Both are read by the server when it renders the HTML, so a brand
+     * missing either paints the wrong first screen rather than failing.
+     */
+    expect(BRANDS.legal.theme).toBe("zane");
+    expect(BRANDS.business.theme).toBe("vidimus");
+    for (const b of Object.values(BRANDS)) {
+      expect(b.themeColor).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    }
+  });
+
+  it("does not share a theme between brands", () => {
+    // Two brands on one theme file is a rename, not a brand.
+    const themes = Object.values(BRANDS).map((b) => b.theme);
+    expect(new Set(themes).size).toBe(themes.length);
   });
 });

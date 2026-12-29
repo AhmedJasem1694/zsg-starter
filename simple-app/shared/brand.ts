@@ -53,6 +53,23 @@ export interface Brand {
   /** The small line under the wordmark in the lockup. */
   tagline: string;
   /**
+   * The browser-chrome colour, for <meta name="theme-color">.
+   *
+   * The one colour that has to live here rather than in the theme file: a
+   * meta tag cannot read a CSS variable. It is the brand's structural dark,
+   * the same value the theme calls --ink.
+   */
+  themeColor: string;
+  /**
+   * The theme file this brand is painted with, by name.
+   *
+   * Resolves to client/src/themes/<theme>.css, which is injected as a class on
+   * <html> by the server from the resolved brand. Every brand file declares
+   * the same variable names, so a component reads `var(--accent)` and never
+   * learns which brand it is in.
+   */
+  theme: "zane" | "vidimus";
+  /**
    * The homepage's h1: what this brand says it does, in one sentence.
    *
    * Here rather than in the homepage copy because it is the line that has to
@@ -119,6 +136,8 @@ export const BRANDS: Record<BrandId, Brand> = {
     name: "Zane",
     wordmark: "ZANE",
     tagline: "Legal Intelligence",
+    themeColor: "#080E1C",
+    theme: "zane",
     // The legal homepage sets its own h1, a cycling phrase restored with the
     // page. Kept here anyway so the field is never empty for a brand.
     proposition: "Contract review that remembers.",
@@ -145,10 +164,17 @@ export const BRANDS: Record<BrandId, Brand> = {
   },
   business: {
     id: "business",
-    name: "Zane Business",
-    wordmark: "ZANE BUSINESS",
-    tagline: "Contract Intelligence",
-    proposition: "Know what your company has committed to, and what it gave away.",
+    name: "Vidimus",
+    /**
+     * Lowercase deliberately, and set in Fraunces. The wordmark is drawn, not
+     * typed: see client/src/components/wordmark/. "We have seen" in Latin,
+     * which is what a signed-off contract records.
+     */
+    wordmark: "vidimus",
+    tagline: "Seen. Approved. On record.",
+    themeColor: "#6E5338",
+    proposition: "Know what your company has signed, who approved it, and why.",
+    theme: "vidimus",
     // No domain of its own yet. Resolved to the request host, which is the
     // Railway hostname in BUSINESS_HOST. Set this to the real domain when one
     // is bought and it takes precedence.
@@ -160,16 +186,16 @@ export const BRANDS: Record<BrandId, Brand> = {
      * and until it is, mail from it is rejected rather than delivered with the
      * wrong name on it. The display name carries the brand in the meantime.
      */
-    fromAddress: "Zane Business <approvals@zanelegal.ai>",
+    fromAddress: "Vidimus <approvals@zanelegal.ai>",
     replyTo: "ahmed@zanelegal.ai",
     legalEntity: "[TODO: registered company name]",
     defaultPackage: "business",
-    title: "Zane Business: know what your company has committed to",
+    title: "Vidimus: know what your company has signed, who approved it, and why",
     description:
-      "Zane Business shows the finance team what the company has signed, what it gave away and which commitments fall due, drawn from the contracts themselves.",
+      "Vidimus records what your company has signed, who approved it and why. Every commitment, every concession, every signature, on one record.",
     ogImage: "/og-image-business.png",
     ogImageAlt:
-      "The ZANE BUSINESS wordmark on a deep navy ground, above the line: Know what your company has committed to.",
+      "The vidimus wordmark on a sand ground, above the line: Know what your company has signed, who approved it, and why.",
     favicon: "/favicon.svg",
     // Host-scoped: see the field comment. A *.up.railway.app host cannot be
     // covered by any Domain attribute, so sessions are pinned to the one host.
