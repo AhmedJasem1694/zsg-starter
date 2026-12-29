@@ -65,6 +65,7 @@ const daysAgoIso = (d: number) => {
   return t.toISOString().replace("T", " ");
 };
 
+import { clauseHeading, clauseText } from "../shared/demoClauseText.js";
 import {
   PORTFOLIO_CONTRACTS as CONTRACTS,
   type PortfolioContract as Contract,
@@ -164,7 +165,7 @@ async function main() {
   // ── Contracts, reviews, decisions, audit ───────────────────────────────────
   const docIdByName = new Map<string, string>();
   const resultIdByDocCat = new Map<string, string>();
-  let rrCount = 0, deCount = 0, auditCount = 0;
+  let rrCount = 0, deCount = 0, auditCount = 0, ecCount = 0;
 
   let contractIndex = 0;
   for (const c of CONTRACTS) {
@@ -191,6 +192,7 @@ async function main() {
     });
     docIdByName.set(c.name, doc.id);
 
+    let clauseIndex = 0;
     for (const d of c.decisions) {
       const result = await pb.collection("review_results").create({
         document: doc.id,
@@ -207,6 +209,29 @@ async function main() {
       });
       resultIdByDocCat.set(`${doc.id}:${d.cat}`, result.id);
       rrCount++;
+
+      /**
+       * The clause as it reads in the document.
+       *
+       * Without this the split view has nothing to show in its left pane and
+       * renders "No document text is available for this contract", because
+       * GET /api/documents/:id/text falls back to extracted_clauses when the
+       * original file is not on disk, and a seeded document never has one.
+       *
+       * Offsets are deliberately omitted. They anchor highlighting into parsed
+       * file text, and there is no file here; the endpoint's clause-based
+       * reconstruction does not use them.
+       */
+      const body = clauseText(d, c.cp);
+      await pb.collection("extracted_clauses").create({
+        document: doc.id,
+        clauseCategory: d.cat,
+        rawText: `${clauseHeading(d.cat, clauseIndex)}\n\n${body}`,
+        normalisedSummary: d.summary,
+        confidence: 0.92,
+      });
+      clauseIndex++;
+      ecCount++;
 
       await pb.collection("decision_events").create({
         company: cid,
@@ -240,7 +265,7 @@ async function main() {
       auditCount++;
     }
   }
-  console.log(`Contracts ${CONTRACTS.length} | review_results ${rrCount} | decision_events ${deCount} | audit ${auditCount}`);
+  console.log(`Contracts ${CONTRACTS.length} | review_results ${rrCount} | extracted_clauses ${ecCount} | decision_events ${deCount} | audit ${auditCount}`);
 
   // ── Negotiation events ─────────────────────────────────────────────────────
   let neCount = 0;
