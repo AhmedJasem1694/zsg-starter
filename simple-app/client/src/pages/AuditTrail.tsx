@@ -43,8 +43,18 @@ const AUDIT_ACTION_OPTIONS = [
 ];
 
 function actionLabel(action: string) {
+  /**
+   * The audit action is an identifier written into audit_log at the time it
+   * happened, and `teach_zane_correction` is one of them. The identifier is
+   * not rewritten, here or anywhere: an audit row records what the system did
+   * when it did it, and rewriting history to match a later rename is the one
+   * thing a log like this must never do. Only the label a reader sees is
+   * brand-aware, and it is substituted after the underscores are gone, since
+   * an underscore is a word character and \bzane\b does not match inside one.
+   */
   return action
     .replace(/_/g, " ")
+    .replace(/\bzane\b/gi, BRAND)
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 

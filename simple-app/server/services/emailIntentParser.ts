@@ -9,6 +9,7 @@
 
 import { llmJsonCall } from "./llmJsonParse.js";
 import { getModelForTask } from "./modelRouter.js";
+import { BRANDS, FALLBACK_BRAND } from "../../shared/brand.js";
 
 export type EmailIntent =
   | "review_contract"   // attachment present, wants a review
@@ -41,20 +42,23 @@ function coerceIntent(raw: unknown, hasAttachments: boolean): EmailIntent {
 const cap = (s: unknown, n: number): string => String(s ?? "").trim().slice(0, n);
 
 export async function parseEmailIntent(input: {
+  /** What the assistant is called, so the classifier is told the right name. */
+  brandName?: string;
   subject: string;
   bodyText: string;
   attachmentNames: string[];
 }): Promise<EmailIntentResult> {
+  const brandName = input.brandName ?? BRANDS[FALLBACK_BRAND].name;
   const hasAttachments = input.attachmentNames.length > 0;
   const attachmentList = hasAttachments ? input.attachmentNames.join(", ") : "(none)";
 
-  const system = `You classify inbound emails sent to a legal AI assistant ("Zane"). The sender is a member of a company's legal/commercial team. Classify what they want and extract parameters. Respond with JSON only.`;
+  const system = `You classify inbound emails sent to a legal AI assistant ("${brandName}"). The sender is a member of a company's legal/commercial team. Classify what they want and extract parameters. Respond with JSON only.`;
 
   const user = `Classify this email into exactly one intent and extract parameters.
 
 INTENTS:
 - "review_contract": the sender wants a contract reviewed. Usually an attachment is present, or they reference an attached/forwarded document.
-- "draft_document": the sender asks Zane to produce a first draft of a document (e.g. "draft an NDA for Acme", "put together a mutual NDA").
+- "draft_document": the sender asks ${brandName} to produce a first draft of a document (e.g. "draft an NDA for Acme", "put together a mutual NDA").
 - "question": the sender asks a question about a contract, clause, or their negotiating position, and does not need a review or a draft.
 - "unclear": the request cannot be confidently placed in the above, or is too vague to act on.
 
@@ -111,8 +115,14 @@ Rules:
   }
 }
 
-/** The clarification email body sent when intent is "unclear" (Section 2b). */
-export const UNCLEAR_REPLY_TEXT =
+/**
+ * The clarification email body sent when intent is "unclear" (Section 2b).
+ *
+ * A function of the brand rather than a constant, for the same reason
+ * GENERAL_REFUSAL in emailQuestion.ts became one: a constant cannot know which
+ * brand is replying, and this is signed.
+ */
+export const unclearReplyText = (brandName: string) =>
   `Thanks for your email. I wasn't sure exactly what you'd like me to do.\n\n` +
   `I can:\n` +
   `  • review attached contracts,\n` +
@@ -121,4 +131,4 @@ export const UNCLEAR_REPLY_TEXT =
   `Try something like:\n` +
   `  "Review the attached MSA, we are the customer"\n` +
   `  "Draft a mutual NDA with Acme Ltd"\n\n` +
-  `Zane`;
+  brandName;

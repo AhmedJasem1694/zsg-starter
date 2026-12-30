@@ -142,8 +142,11 @@ function issueText(r: PBRecord, founder: boolean): { why: string; action: string
 
 export function buildResultHtml(opts: {
   filename: string; verdict: ResultSummary; founder: boolean; reviewUrl: string; counterpartyNote?: string;
+  /** Who is writing. Same resolution as buildResultText beside it. */
+  brandName?: string;
 }): string {
   const { filename, verdict, founder, reviewUrl, counterpartyNote } = opts;
+  const brandName = esc(opts.brandName ?? BRANDS[FALLBACK_BRAND].name);
   const issueBlocks = verdict.issues.map((r, i) => {
     const { why, action } = issueText(r, founder);
     const tag = r["ragStatus"] === "RED" ? "RED" : "AMBER";
@@ -173,7 +176,7 @@ export function buildResultHtml(opts: {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;margin:32px auto;background:#ffffff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
 
   <tr><td style="background:#0B1020;padding:20px 28px;">
-    <span style="color:#ffffff;font-weight:700;font-size:16px;">Zane</span>
+    <span style="color:#ffffff;font-weight:700;font-size:16px;">${brandName}</span>
     <span style="color:#94A3B8;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:8px;">Contract review</span>
   </td></tr>
 
@@ -195,12 +198,12 @@ export function buildResultHtml(opts: {
 
   <tr><td style="padding:20px 28px 28px;">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#2563EB;">
-      <a href="${esc(reviewUrl)}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">View full review in Zane →</a>
+      <a href="${esc(reviewUrl)}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">View full review in ${brandName} →</a>
     </td></tr></table>
   </td></tr>
 
   <tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0;">
-    <div style="font-size:11px;color:#94A3B8;line-height:1.5;">Reply to this email to ask a follow-up. Zane reviewed this against your company playbook, sector requirements, and applicable regulations.</div>
+    <div style="font-size:11px;color:#94A3B8;line-height:1.5;">Reply to this email to ask a follow-up. ${brandName} reviewed this against your company playbook, sector requirements, and applicable regulations.</div>
   </td></tr>
 
 </table></td></tr></table></body></html>`;
@@ -208,7 +211,7 @@ export function buildResultHtml(opts: {
 
 export function buildResultText(opts: { filename: string; verdict: ResultSummary; founder: boolean; reviewUrl: string; counterpartyNote?: string; brandName?: string }): string {
   const { filename, verdict, founder, reviewUrl, counterpartyNote } = opts;
-  const lines = [`Zane, contract review: ${filename}`, "", `Verdict: ${verdict.verdictLabel}`, ""];
+  const lines = [`${opts.brandName ?? BRANDS[FALLBACK_BRAND].name}, contract review: ${filename}`, "", `Verdict: ${verdict.verdictLabel}`, ""];
   if (verdict.issues.length > 0) {
     lines.push(founder ? "What to watch:" : "Top issues:");
     for (const r of verdict.issues) {
@@ -290,7 +293,7 @@ export async function processReviewByEmail(input: {
     console.error("[email-review] could not create document:", (err as Error)?.message);
     await threadReplyText(ctx(), {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: "Sorry, something went wrong setting up the review. Please try again or contact ${replyBrandRecord.supportEmail}.\n\n" + replyBrandRecord.name,
+      text: `Sorry, something went wrong setting up the review. Please try again or contact ${replyBrandRecord.supportEmail}.\n\n${replyBrandRecord.name}`,
     });
     return;
   }
@@ -329,7 +332,7 @@ export async function processReviewByEmail(input: {
     console.error(`[email-review] pipeline failed for ${doc.id}:`, (err as Error)?.message);
     await threadReplyText(docCtx, {
       to: sender, from: fromAddr, subject: replySubject, inReplyTo: messageId,
-      text: `I hit a problem reviewing ${contract.originalName}. You can retry from Zane: ${reviewUrl}\n\n${replyBrandRecord.name}`,
+      text: `I hit a problem reviewing ${contract.originalName}. You can retry from ${replyBrandRecord.name}: ${reviewUrl}\n\n${replyBrandRecord.name}`,
     });
     if (inboundRecordId) await pb.collection("inbound_emails").update(inboundRecordId, { status: "FAILED" }).catch(() => {});
     return;
@@ -355,7 +358,7 @@ export async function processReviewByEmail(input: {
     .filter((s) => s.trim())
     .join("\n\n");
 
-  const html = buildResultHtml({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote });
+  const html = buildResultHtml({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote, brandName: replyBrandRecord.name });
   const text = buildResultText({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote, brandName: replyBrandRecord.name });
 
   await threadReplyHtml(docCtx, {

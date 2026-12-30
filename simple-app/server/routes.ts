@@ -12,7 +12,7 @@ import {
   verifyMailgunSignature, extractInboundAddresses, resolveCompanyByRecipient,
   getAuthorisedSenders, normaliseEmail, logRejection,
 } from "./services/inboundEmail.js";
-import { parseEmailIntent, UNCLEAR_REPLY_TEXT } from "./services/emailIntentParser.js";
+import { parseEmailIntent, unclearReplyText } from "./services/emailIntentParser.js";
 import { sendPlainEmail, sendApprovalDecisionEmail, emailStatus, activeTransport, emailBlocker } from "./services/emailService.js";
 import { rateLimit } from "./lib/rateLimit.js";
 import { clientIdentity } from "./lib/clientIp.js";
@@ -23,7 +23,7 @@ import {
   resolveBrand,
   resolveBrandId,
 } from "../shared/brand.js";
-import { companyBrand } from "./lib/companyBrand.js";
+import { companyBrand, companyBrandRecord } from "./lib/companyBrand.js";
 import { createApprovalRequest } from "./services/approvals.js";
 import { processReviewByEmail, type InboundAttachment } from "./services/emailReview.js";
 import { processDraftByEmail } from "./services/draftGenerator.js";
@@ -376,9 +376,17 @@ async function handleInboundIntent(input: {
 }): Promise<void> {
   const companyInboundEmail = (input.company["inbound_email"] as string) || "";
   const companyId = input.company.id as string;
+  /**
+   * Inbound mail arrives at one address for every brand, so there is no Host
+   * to resolve from: the brand comes from the company's package. Resolved once
+   * here because both the classifier prompt and the clarification reply need
+   * it, and both named the legal brand before.
+   */
+  const inboundBrand = await companyBrandRecord(companyId);
   const { threadId, threadContractId } = input;
   try {
     const result = await parseEmailIntent({
+      brandName: inboundBrand.name,
       subject: input.subject,
       bodyText: input.bodyText,
       attachmentNames: input.attachments.map((a) => a.originalName),
@@ -471,7 +479,7 @@ async function handleInboundIntent(input: {
           to: input.sender,
           from: companyInboundEmail || undefined,
           subject: input.subject ? `Re: ${input.subject}` : "How can I help?",
-          text: UNCLEAR_REPLY_TEXT,
+          text: unclearReplyText(inboundBrand.name),
           inReplyTo: input.messageId || undefined,
         }
       );
@@ -755,7 +763,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // row is still there for whoever reads the collection.
     const sent = await sendPlainEmail({
       to: CONTACT_EMAIL,
-      subject: `Zane: conversation request from ${name}${company ? ` (${company})` : ""}`,
+      subject: `${resolveBrand(req.get("host")).name}: conversation request from ${name}${company ? ` (${company})` : ""}`,
       text: [
         `Name:    ${name}`,
         `Email:   ${email}`,
@@ -1460,8 +1468,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // including obligations, for a framework. That is unsafe for regulated buyers,
   // so it is disabled: Zane surfaces only curated, source-cited framework data
   // and never free-generates regulatory obligations.
-  app.post("/api/regulatory/synthesise/:regulationId", requireAuth, ah(async (_req: Request, res: Response) => {
-    sendError(res, 410, "Regulatory synthesis is disabled. Zane surfaces only curated, source-cited framework data and does not generate regulatory obligations.");
+  app.post("/api/regulatory/synthesise/:regulationId", requireAuth, ah(async (req: Request, res: Response) => {
+    const { name } = resolveBrand(req.get("host"));
+    sendError(res, 410, `Regulatory synthesis is disabled. ${name} surfaces only curated, source-cited framework data and does not generate regulatory obligations.`);
   }));
 
   // ── Regulatory updates digest (disabled) ──────────────────────────────────────
@@ -1766,7 +1775,7 @@ Each field should be 1-3 sentences of clear, practical legal language.
       REMOVED:        "removed the clause entirely",
     };
     const ACTION_LABELS: Record<string, string> = {
-      accepted:   "accepted Zane's recommendation",
+      accepted:   `accepted ${resolveBrand(req.get("host")).name}'s recommendation`,
       modified:   "negotiated amended language",
       overridden: "required a position override",
       ignored:    "flag dismissed without change",
@@ -2810,7 +2819,7 @@ ${rawText}`,
     let decisionEventId: string | null = null;
     {
       const decisionMap: Record<string, { action: import("./services/decisionEvents.js").HumanAction; position: string }> = {
-        ACCEPTED:  { action: "accepted",  position: "Accepted Zane's recommendation as-is" },
+        ACCEPTED:  { action: "accepted",  position: `Accepted ${resolveBrand(req.get("host")).name}'s recommendation as-is` },
         EDITED:    { action: "modified",  position: parsed.data.finalClauseText || parsed.data.editedOutput || "Edited the suggested language" },
         DISMISSED: { action: "ignored",   position: "Dismissed the flag" },
         ESCALATED: { action: "accepted",  position: "Escalated for approval per recommendation" },
@@ -2827,6 +2836,9 @@ ${rawText}`,
               userId: req.user?.userId,
               humanAction: d.action,
               humanFinalPosition: d.position,
+              // The prompt this produces is read by the person deciding, so
+              // it names the brand they are signed in to.
+              brandName: resolveBrand(req.get("host")).name,
             });
           }
         } catch (err) {
@@ -5403,7 +5415,7 @@ Draft the complete clause.`;
       }
       const topCat = Object.entries(catCounts).sort(([, a], [, b]) => b - a)[0];
       if (topCat) {
-        insight = `Zane has learned that ${company.name as string} consistently accepts below-fallback positions on ${topCat[0].replace(/_/g, " ").toLowerCase()} clauses (${topCat[1]} confirmed).`;
+        insight = `${resolveBrand(req.get("host")).name} has learned that ${company.name as string} consistently accepts below-fallback positions on ${topCat[0].replace(/_/g, " ").toLowerCase()} clauses (${topCat[1]} confirmed).`;
       }
     }
 

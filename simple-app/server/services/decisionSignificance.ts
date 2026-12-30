@@ -31,6 +31,7 @@
 
 import { pb } from "../pb.js";
 import type { HumanAction } from "./decisionEvents.js";
+import { BRANDS, FALLBACK_BRAND } from "../../shared/brand.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PBRecord = Record<string, any>;
@@ -70,6 +71,12 @@ export interface SignificanceInput {
   currency?: string | null;
   escalationThreshold?: number | null;
   history?: ClauseHistoryStat | null;
+  /**
+   * What to call the product in the sentence this produces. The text is shown
+   * to the person making the decision, so it has to be the brand they are
+   * looking at. Defaults to the legal brand, which is what it said before.
+   */
+  brandName?: string;
 }
 
 export interface SignificanceResult {
@@ -128,7 +135,7 @@ export function assessSignificance(input: SignificanceInput): SignificanceResult
     reasons.push("worse_than_fallback");
     const fb = clip(input.rule?.acceptableFallback, 140);
     parts.push(
-      `You are accepting a position Zane flagged ${rag === "RED" ? "RED" : "for escalation"} on ${clauseLabel}.` +
+      `You are accepting a position ${input.brandName ?? BRANDS[FALLBACK_BRAND].name} flagged ${rag === "RED" ? "RED" : "for escalation"} on ${clauseLabel}.` +
       (fb ? ` Your playbook fallback is "${fb}".` : ""),
     );
   }
@@ -318,6 +325,7 @@ export async function assessResultDecision(args: {
   userId?: string;
   humanAction: HumanAction;
   humanFinalPosition?: string;
+  brandName?: string;
 }): Promise<SignificanceResult> {
   try {
     const result = await pb.collection("review_results").getOne(args.resultId);
@@ -343,6 +351,7 @@ export async function assessResultDecision(args: {
       currency: (doc["currency"] as string) ?? null,
       escalationThreshold,
       history,
+      brandName: args.brandName,
     });
   } catch (err) {
     console.warn(`[decisionSignificance] assess for result ${args.resultId} failed (non-fatal):`, (err as Error)?.message);

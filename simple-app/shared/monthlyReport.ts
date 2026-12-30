@@ -114,6 +114,7 @@ export interface MonthlyReportInput {
 
 import type { PackageId } from "./brand";
 import type { Figures } from "./figures";
+import { BRANDS, FALLBACK_BRAND } from "./brand.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -371,7 +372,9 @@ export function buildMonthlyReportModel(input: MonthlyReportInput): MonthlyRepor
   }));
 
   const pkg = input.package ?? "both";
-  const brandName = input.brandName ?? "Zane";
+  // Every caller passes this. The fallback is the legal brand by name rather
+  // than by literal, so a new brand cannot be added without this following.
+  const brandName = input.brandName ?? BRANDS[FALLBACK_BRAND].name;
 
   return {
     companyName,

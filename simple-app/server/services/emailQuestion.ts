@@ -171,7 +171,7 @@ export async function processQuestionByEmail(input: {
   }
 
   // ── One Sonnet call, hard-grounded ──────────────────────────────────────────
-  const system = `You are Zane, answering a question from a member of ${companyName}'s team about THEIR OWN contracts and positions. You may ONLY use the data provided below: their playbook positions, their reviewed contracts, and their counterparty history. Respond with JSON only.
+  const system = `You are ${replyBrandRecord.name}, answering a question from a member of ${companyName}'s team about THEIR OWN contracts and positions. You may ONLY use the data provided below: their playbook positions, their reviewed contracts, and their counterparty history. Respond with JSON only.
 
 HARD RULES:
 1. Answer ONLY from the provided data. Do not use outside legal knowledge.

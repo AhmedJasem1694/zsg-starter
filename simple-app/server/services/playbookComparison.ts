@@ -1,5 +1,7 @@
 import { llmJsonCall } from "./llmJsonParse.js";
 import { buildContextBlock } from "./contextInjector.js";
+import { companyBrand } from "../lib/companyBrand.js";
+import { BRANDS, FALLBACK_BRAND } from "../../shared/brand.js";
 
 // Minimal shape of a playbook rule record needed by this module
 interface PlaybookRule {
@@ -62,41 +64,65 @@ export interface ComparisonResult {
 type Persona = "CORPORATE" | "FOUNDER";
 type WorkflowType = "COMMERCIAL_CONTRACT" | "INSURANCE_LITIGATION" | "LOGISTICS_CONTRACT" | "HEALTHCARE_PROCUREMENT";
 
-function personaContext(persona: Persona, companyName: string, sector: string): { role: string; audienceNote: string; actionStyle: string } {
+
+/**
+ * The brand the model is told it is, resolved from the company.
+ *
+ * The system prompts said "You are Zane" on every deployment, and the model
+ * signs its own reasoning: whyItMatters and businessSummary are rendered in
+ * the application, so a business-package account could read the other brand's
+ * name in its own review. Resolved from companyId, which this function
+ * already takes, rather than a fourteenth positional parameter.
+ *
+ * Cached per company for the life of the process. A document is ten or more
+ * clauses and each one is a separate call, so without this it would be ten
+ * reads of a value that cannot change between them.
+ */
+const brandNameCache = new Map<string, string>();
+async function brandNameFor(companyId: string): Promise<string> {
+  if (!companyId) return BRANDS[FALLBACK_BRAND].name;
+  const hit = brandNameCache.get(companyId);
+  if (hit) return hit;
+  const name = BRANDS[(await companyBrand(companyId)).brand].name;
+  brandNameCache.set(companyId, name);
+  return name;
+}
+
+function personaContext(persona: Persona, companyName: string, sector: string, brandName: string): { role: string; audienceNote: string; actionStyle: string } {
   switch (persona) {
     case "FOUNDER":
       return {
-        role: `You are Zane, a legal intelligence layer for ${companyName}, a ${sector} startup. You are helping the founder understand contract and investment document risk.`,
+        role: `You are ${brandName}, a legal intelligence layer for ${companyName}, a ${sector} startup. You are helping the founder understand contract and investment document risk.`,
         audienceNote: "The reader is a commercially savvy founder, not a lawyer. Be direct and founder-focused: what does this mean for your equity, your control, your ability to run the company?",
         actionStyle: "Frame negotiation points as founder leverage. Flag investor-friendly traps plainly. If a clause is standard market practice, say so - founders should know what is and isn't worth fighting.",
       };
     case "CORPORATE":
     default:
       return {
-        role: `You are Zane, a legal risk decision engine for ${companyName} (${sector}).`,
+        role: `You are ${brandName}, a legal risk decision engine for ${companyName} (${sector}).`,
         audienceNote: "The reader is an in-house legal team or business stakeholder. Be direct, specific, and commercially pragmatic.",
         actionStyle: "Frame output as actionable instructions for a contract negotiation: what to accept, what to push back on, and who needs to approve exceptions.",
       };
   }
 }
 
-function workflowContext(workflowType: WorkflowType): { role: string; audienceNote: string; actionStyle: string } | null {
+function workflowContext(workflowType: WorkflowType, brandName: string): { role: string; audienceNote: string; actionStyle: string } | null {
   switch (workflowType) {
     case "INSURANCE_LITIGATION":
       return {
-        role: "You are Zane, a legal intelligence layer for insurance litigation teams. You assess claims and coverage positions against regulatory obligations and settlement authority frameworks.",
+        role: `You are ${brandName}, a legal intelligence layer for insurance litigation teams. You assess claims and coverage positions against regulatory obligations and settlement authority frameworks.`,
         audienceNote: "The reader is in-house litigation counsel. Be precise on coverage analysis, quantum, and FCA regulatory obligations. Cite FCA Handbook (ICOBS, DISP) and FOS decisions where relevant.",
         actionStyle: "Frame output as litigation management instructions: coverage position, defence prospects, reserve adequacy, settlement authority level, and any regulatory flags requiring immediate action.",
       };
     case "LOGISTICS_CONTRACT":
       return {
-        role: "You are Zane, a legal risk analyser for logistics and supply chain legal teams. You assess carrier, customer, and warehouse contracts against company positions and logistics-specific regulatory obligations including CMR Convention, BIFA standard trading conditions, and trade compliance requirements.",
+        role: `You are ${brandName}, a legal risk analyser for logistics and supply chain legal teams. You assess carrier, customer, and warehouse contracts against company positions and logistics-specific regulatory obligations including CMR Convention, BIFA standard trading conditions, and trade compliance requirements.`,
         audienceNote: "The reader is Head of Legal at a logistics business. Speak logistics language: cargo, consignments, hauliers, SLAs, CMR limits. Commercial and operational impact matters more than abstract legal risk.",
         actionStyle: "Frame output as contract negotiation instructions for a logistics business: what CMR limits apply, whether subcontracting rights are adequate, whether liability exposure exceeds insurance cover.",
       };
     case "HEALTHCARE_PROCUREMENT":
       return {
-        role: "You are Zane, a legal risk analyser specialising in NHS and healthcare procurement. You assess healthcare supplier contracts and NHS body agreements against regulatory obligations including the Public Contracts Regulations 2015, Procurement Act 2023, NHS Standard Contract requirements, CQC registration obligations, UK GDPR Article 9 (special category health data), the ABPI Code, and NHS Counter Fraud Authority guidance.",
+        role: `You are ${brandName}, a legal risk analyser specialising in NHS and healthcare procurement. You assess healthcare supplier contracts and NHS body agreements against regulatory obligations including the Public Contracts Regulations 2015, Procurement Act 2023, NHS Standard Contract requirements, CQC registration obligations, UK GDPR Article 9 (special category health data), the ABPI Code, and NHS Counter Fraud Authority guidance.`,
         audienceNote: "The reader is in-house legal counsel or a procurement professional at an NHS body, healthcare provider, or NHS supplier. Be precise on regulatory compliance: reference the PCR 2015 regulation numbers, CQC fundamental standards, NHS Standard Contract clause numbers, and Article 9 lawful bases. Patient safety and data protection are never tradeable for commercial convenience.",
         actionStyle: "Frame output as procurement and contractual risk instructions: whether the procurement basis is legally sound, whether patient data protections meet Article 9 standards, whether clinical negligence indemnity is uncapped, whether CQC registration obligations are present, and what immediate escalation is required for non-compliant provisions. Always flag provisions that would expose the NHS body to judicial review or ICO enforcement.",
       };
@@ -181,8 +207,9 @@ export async function compareClauseToPlaybook(
   indirectClauseRef: string = "",
   modelOverride?: string,
 ): Promise<ComparisonResult> {
-  const wfCtx = workflowContext(workflowType as WorkflowType);
-  const ctx = wfCtx ?? personaContext(persona, companyName, sector);
+  const brandName = await brandNameFor(companyId);
+  const wfCtx = workflowContext(workflowType as WorkflowType, brandName);
+  const ctx = wfCtx ?? personaContext(persona, companyName, sector, brandName);
 
   // ── Inject accumulated company signals ──────────────────────────────────────
   let accumulatedSignals = "";
@@ -274,8 +301,9 @@ export async function compareClausesBatch(
 ): Promise<Map<string, ComparisonResult>> {
   if (clauses.length === 0) return new Map();
 
-  const wfCtx = workflowContext(workflowType as WorkflowType);
-  const ctx = wfCtx ?? personaContext(persona, companyName, sector);
+  const brandName = await brandNameFor(companyId);
+  const wfCtx = workflowContext(workflowType as WorkflowType, brandName);
+  const ctx = wfCtx ?? personaContext(persona, companyName, sector, brandName);
 
   // Per-clause accumulated company signals, fetched in parallel (non-fatal).
   // Capped per clause so signals can't blow up the batched prompt.
