@@ -377,26 +377,21 @@ describe("captures against the claims register", () => {
     "dashboard.webp":
       "intake, portfolio-exposure, timings. The pilot notice is a caution, not a claim.",
     "library.webp": "intake and legacy-import.",
+    "counterparties.webp":
+      "negotiation-intelligence. Cleared on the second pass. It failed the first " +
+      "time on that claim's limit, 'Do not describe them as predictions or advice': " +
+      "the screen headed a block 'Suggested action', badged patterns 'Action " +
+      "recommended' and told the reader to recalibrate, diarise and delegate. Those " +
+      "state what the record shows now, and the decision is left to the reader.",
   };
 
   /**
-   * Not cleared, and the reason is the point.
-   *
-   * negotiation-intelligence carries the limit "Patterns are computed from
-   * stored decision_events, not generated. Do not describe them as predictions
-   * or advice." The screen labels a block "Suggested action" and another
-   * "Action recommended". In the product that is a fixed prompt attached to a
-   * computed pattern, which is defensible; in a screenshot on a marketing page
-   * it reads as the product giving advice, which is the thing the limit exists
-   * to prevent. Publishing it needs the screen reworded first, and rewording
-   * it changes the legal brand's application too, so it is a decision rather
-   * than a tidy-up.
+   * Nothing is currently out, and the list stays because the next capture will
+   * need somewhere to go. A capture is not cleared by default: it is cleared
+   * by someone reading its text against the register and writing down which
+   * claims carry it.
    */
-  const NOT_CLEARED: Record<string, string> = {
-    "counterparties.webp":
-      "negotiation-intelligence limit: 'Do not describe them as predictions or advice'. " +
-      "The screen shows 'Suggested action' and 'Action recommended'.",
-  };
+  const NOT_CLEARED: Record<string, string> = {};
 
   it("wires only captures that have cleared the register", () => {
     const wired = Object.values(BRANDS).flatMap((b) =>

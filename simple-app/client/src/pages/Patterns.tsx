@@ -26,52 +26,69 @@ interface EnrichedPattern {
   frequency: string;
   commercialImpact: string;
   counterparties: string[];
-  suggestedAction: string;
+  /** What the record shows about this pattern. Observation, never advice. */
+  recordShows: string;
   clauseCategory?: string;
 }
 
+/**
+ * What each pattern means, stated as an observation.
+ *
+ * These used to be instructions: "Review your playbook position", "Diarise
+ * each renewal window now", "Recalibrate your playbook". ALLOWED_CLAIMS
+ * .negotiation-intelligence carries the limit "Patterns are computed from
+ * stored decision_events, not generated. Do not describe them as predictions
+ * or advice", and a block headed "Suggested action" is the product describing
+ * them as advice. That is defensible inside the application and is not
+ * defensible in a screenshot on a marketing page, which is public copy and is
+ * where this screen was going.
+ *
+ * So each one now states the gap the record shows and leaves the decision
+ * where it belongs. The reader can still see what to do; the product is no
+ * longer the one saying it.
+ */
 // ── Enrich real patterns from data ────────────────────────────────────────────
 
 const PATTERN_META: Record<string, { name: string; action: string }> = {
   below_playbook_acceptance: {
     name: "Repeated acceptance below playbook",
-    action: "Review your playbook position for this clause. Either hold the line at the next renewal, or move the stated position to where you actually settle.",
+    action: "The playbook states one position on this clause. These contracts settled on another. Both are on the record.",
   },
   auto_renewal_exposure: {
     name: "Automatic renewal exposure",
-    action: "Diarise each renewal window now, and reopen the notice period at the next negotiation.",
+    action: "Each of these renews on its existing notice period unless the window is used. The dates are in Timings and Obligations.",
   },
   recurring_red: {
     name: "Recurring red position",
-    action: "Review your playbook position for this clause. Either tighten enforcement or move your stated red line to where you actually settle.",
+    action: "The stated red line on this clause was crossed in each of these contracts and accepted anyway.",
   },
   counterparty_concentration: {
     name: "Counterparty position",
-    action: "Prepare a fallback for this clause before the next negotiation with this counterparty.",
+    action: "This counterparty has taken the same position on this clause in every contract listed.",
   },
   repeated_acceptance: {
     name: "Repeated red-line acceptance",
-    action: "Review your playbook position for this clause type and consider tightening enforcement.",
+    action: "The red line on this clause type was accepted rather than held, more than once.",
   },
   repeated_escalation: {
     name: "Consistent escalation pattern",
-    action: "Delegate approval authority or clarify playbook guidance to reduce escalations.",
+    action: "This clause reached the same approver on each of these contracts.",
   },
   frequently_absent: {
     name: "Clause frequently missing",
-    action: "Request this clause proactively in your standard template.",
+    action: "This clause was not found in the contracts listed.",
   },
   high_red_acceptance: {
     name: "High red acceptance rate",
-    action: "Recalibrate your playbook to reflect realistic negotiation positions.",
+    action: "A high proportion of the clauses flagged Red on this position were accepted as drafted.",
   },
   consistently_clean: {
     name: "Position holding",
-    action: "No action required. Continue enforcing this position.",
+    action: "This position was held in every contract where it was flagged.",
   },
   clean_streak: {
     name: "Strong playbook alignment",
-    action: "Maintain current playbook positions. Continue monitoring.",
+    action: "No clause on this position has been conceded across the contracts reviewed.",
   },
 };
 
@@ -124,7 +141,7 @@ function enrichPattern(p: ZanePattern, outcomes: ClauseOutcome[], currency: stri
     counterparties: p.counterparties,
     // The server sends an action citing the company's own playbook rule where
     // one exists; the generic wording is only a fallback.
-    suggestedAction: p.suggestedAction ?? meta.action,
+    recordShows: p.suggestedAction ?? meta.action,
     clauseCategory: p.clauseCategory,
   };
 }
@@ -141,12 +158,12 @@ const SEVERITY_CONFIG: Record<ZanePattern["severity"], {
   },
   warn: {
     bg: "#FAEEDA", border: "#FAEEDA",
-    badge: "bg-[#FAEEDA] text-foreground", badgeText: "Action recommended",
+    badge: "bg-[#FAEEDA] text-foreground", badgeText: "Recurring",
     icon: <AlertTriangle size={14} className="text-foreground shrink-0" />,
   },
   info: {
     bg: "#E6F1FB", border: "#E6F1FB",
-    badge: "bg-info-tint text-foreground", badgeText: "Monitor",
+    badge: "bg-info-tint text-foreground", badgeText: "Observed",
     icon: <Info size={14} className="text-foreground shrink-0" />,
   },
 };
@@ -207,10 +224,10 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
           )}
         </div>
 
-        {/* Suggested action */}
+        {/* What the record shows. Not "suggested action": see below. */}
         <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">Suggested action</div>
-          <div className="text-xs text-foreground/80 leading-relaxed">{pattern.suggestedAction}</div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">What the record shows</div>
+          <div className="text-xs text-foreground/80 leading-relaxed">{pattern.recordShows}</div>
         </div>
       </div>
 

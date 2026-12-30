@@ -3375,7 +3375,7 @@ ${rawText}`,
         clauseCategory: cat,
         ...a,
         suggestedAction: preferred
-          ? `Your playbook position is: ${preferred} Either hold that line at the next renewal, or move the stated position to where you actually settle.`
+          ? `Your playbook position is: ${preferred} These contracts settled on a different one.`
           : undefined,
       });
     }
@@ -3398,7 +3398,7 @@ ${rawText}`,
         clauseCategory: "AUTO_RENEWAL",
         ...a,
         suggestedAction: redline
-          ? `Your red line is: ${redline} Diarise each renewal window now, and reopen the notice period at the next negotiation.`
+          ? `Your red line is: ${redline} Each of these renews on its existing notice period unless the window is used.`
           : undefined,
       });
     }
