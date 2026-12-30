@@ -23,6 +23,7 @@
 
 import type { Claim } from "./claims";
 import { claimById } from "./claims";
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 
 export interface Stat {
   value: string;
@@ -132,7 +133,7 @@ export const PROBLEM: Section & { cards: Card[] } = {
       body: "The contract is in the system. Why you agreed to it is not. The reasoning was in a thread, or with a lawyer who has since moved on.",
     },
   ],
-  closingLine: "Every tool records the document. Zane records the decision.",
+  closingLine: `Every tool records the document. ${BRAND} records the decision.`,
   claims: ["audit-trail", "approval-decision"],
 };
 
@@ -148,7 +149,7 @@ export const HOW_IT_WORKS: Section & { steps: Card[]; note: string } = {
     {
       step: "01",
       title: "Arrive",
-      body: "Contracts come in by email, upload, or from a watched folder. Zane reads them, removes personal data before anything reaches a model, and checks each clause against your own positions.",
+      body: `Contracts come in by email, upload, or from a watched folder. ${BRAND} reads them, removes personal data before anything reaches a model, and checks each clause against your own positions.`,
     },
     {
       step: "02",
@@ -174,7 +175,7 @@ export const HOW_IT_WORKS: Section & { steps: Card[]; note: string } = {
     },
   ],
   /** Quiet line under the steps. Positioning, not a product claim. */
-  note: "Review happens everywhere now. Zane is for what happens after it.",
+  note: `Review happens everywhere now. ${BRAND} is for what happens after it.`,
   claims: [
     "intake",
     "anonymisation",
@@ -193,7 +194,7 @@ export const FOR_FINANCE: Section & { items: Card[]; visualAlt: string } = {
   eyebrow: "For the CFO and the board",
   headline: "See what the business has committed to, in plain English.",
   body: [
-    "Zane gives the people who own the risk a view of the whole contract estate, without reading a single clause.",
+    `${BRAND} gives the people who own the risk a view of the whole contract estate, without reading a single clause.`,
     "In plain English and in pounds, not clause names and colour codes.",
   ],
   items: [
@@ -233,7 +234,7 @@ export const FOR_FINANCE: Section & { items: Card[]; visualAlt: string } = {
    * refreshed. The screenshot carries the figures; this describes the shape.
    */
   visualAlt:
-    "A Zane monthly legal report for Meridian Financial Technologies, showing red-flag exposure, the contracts reviewed this month, the renewals falling due next quarter, and the counterparties deviating from standard terms.",
+    `A ${BRAND} monthly legal report for Meridian Financial Technologies, showing red-flag exposure, the contracts reviewed this month, the renewals falling due next quarter, and the counterparties deviating from standard terms.`,
   claims: [
     "portfolio-exposure",
     "portfolio-total-value",
@@ -253,7 +254,7 @@ export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
   eyebrow: "For the legal team",
   headline: "The legal team sets the line. The business signs inside it.",
   body: [
-    "Zane checks each contract against the company's own playbook, not a generic standard, and remembers what was decided last time.",
+    `${BRAND} checks each contract against the company's own playbook, not a generic standard, and remembers what was decided last time.`,
   ],
   cards: [
     {
@@ -282,7 +283,7 @@ export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
   ],
   /** Written against the actual capture, not the intention. */
   visualAlt:
-    "A Zane contract review, showing the counterparty's known negotiating patterns, the escalation routed to Legal with its reason, and a clause flagged Red with the wording that triggered it.",
+    `A ${BRAND} contract review, showing the counterparty's known negotiating patterns, the escalation routed to Legal with its reason, and a clause flagged Red with the wording that triggered it.`,
   claims: [
     "playbook-baseline",
     "rag-verdict",
@@ -304,7 +305,7 @@ export const WHY_NOW: Section = {
   body: [
     "Contract review is now built into the tools companies already pay for. That is good. It also means more contracts get reviewed, more decisions get made, and none of those tools record who decided what, or why.",
     "Most legal software assumes a lawyer owns every exception. In lean businesses the exception is approved by a budget holder, a director, or a finance lead, and the reasoning lives in an email thread.",
-    "Zane sits where the decision is made. It does not compete with whoever read the contract. It records what the company did with it.",
+    `${BRAND} sits where the decision is made. It does not compete with whoever read the contract. It records what the company did with it.`,
   ],
   claims: ["audit-trail", "approval-decision"],
 };
@@ -337,7 +338,7 @@ export const START: Section & { steps: Card[] } = {
   eyebrow: "",
   headline: "Start with the contracts you have already signed.",
   body: [
-    "Send Zane your executed contracts. It builds the register, extracts renewal dates and notice windows, and flags what is already exposed: liability left uncapped, a renewal window open now, governing law missing. No workflow change on day one.",
+    `Send ${BRAND} your executed contracts. It builds the register, extracts renewal dates and notice windows, and flags what is already exposed: liability left uncapped, a renewal window open now, governing law missing. No workflow change on day one.`,
   ],
   steps: [
     { step: "01", title: "Share your signed contracts", body: "" },
@@ -391,11 +392,11 @@ export const SECURITY: Section & { items: string[]; note: string; contactEmail: 
      */
     "Contract text is never rewritten by a model. The source wording stays as it was.",
     "Every upload, review, decision, escalation and approval is written to an audit trail, viewable across the business and per contract.",
-    "Zane is not tied to a single model provider.",
+    `${BRAND} is not tied to a single model provider.`,
   ],
   note: "Full data-processing details on request.",
   /** Canonical public address: used on the Security page and every error path. */
-  contactEmail: "ahmed@zanelegal.ai",
+  contactEmail: `${SUPPORT_EMAIL}`,
   claims: ["anonymisation", "source-text-integrity", "audit-trail", "model-routing"],
 };
 
@@ -411,7 +412,7 @@ export const ABOUT: Section = {
   eyebrow: "",
   headline: "Built by someone who had to answer for what the business signed.",
   body: [
-    "Zane is being built by a UK commercial solicitor who has spent his career inside small legal teams carrying the contract load for an entire business: private equity backed and high-growth companies, and now a large UK private healthcare group. The problem Zane solves is the one he kept meeting: the decision was made, and nobody could later say by whom or why.",
+    `${BRAND} is being built by a UK commercial solicitor who has spent his career inside small legal teams carrying the contract load for an entire business: private equity backed and high-growth companies, and now a large UK private healthcare group. The problem ${BRAND} solves is the one he kept meeting: the decision was made, and nobody could later say by whom or why.`,
   ],
 };
 
@@ -452,12 +453,12 @@ export const CTA: Section & {
   eyebrow: "",
   headline: "Who signed off on your last contract?",
   body: [
-    "Zane is working with a small number of design customers before general release. If you want to know what your company has signed before someone else asks, let's talk.",
+    `${BRAND} is working with a small number of design customers before general release. If you want to know what your company has signed before someone else asks, let's talk.`,
   ],
   ctaLabel: "Request a conversation",
   contact: {
     before: "Or email",
-    email: "ahmed@zanelegal.ai",
+    email: `${SUPPORT_EMAIL}`,
     after: "with a question first.",
   },
   form: {
@@ -525,10 +526,10 @@ export const FOOTER = {
     { to: "/terms", label: "Terms" },
   ],
   contactLabel: "Contact",
-  contactEmail: "ahmed@zanelegal.ai",
+  contactEmail: `${SUPPORT_EMAIL}`,
   social: [] as Array<{ href: string; label: string }>,
   /** The year is computed at render. Only the wording lives here. */
-  legalSuffix: "Zane. All rights reserved.",
+  legalSuffix: `${BRAND}. All rights reserved.`,
   note: "",
 };
 
@@ -562,7 +563,7 @@ export const REQUEST_ACCESS = {
   submittingLabel: "Sending",
   closeLabel: "Close",
   successHeading: "Thank you. We will be in touch.",
-  errorFallback: "Something went wrong. Please try again, or email ahmed@zanelegal.ai.",
+  errorFallback: `Something went wrong. Please try again, or email ${SUPPORT_EMAIL}.`,
 };
 
 // ── Page order ────────────────────────────────────────────────────────────────

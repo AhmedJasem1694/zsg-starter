@@ -14,6 +14,7 @@ import ZaneNoticedPanel from "../../components/ZaneNoticedPanel";
 import MissingDocsPanel from "../../components/MissingDocsPanel";
 import InvestorFlagsPanel from "../../components/InvestorFlagsPanel";
 import type { DocumentStatus, UploadedDocument } from "../../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -48,7 +49,7 @@ const VERDICT_CONFIG: Record<Verdict, {
   safe:    { label: "Looks good",           sublabel: "No major issues found",       color: "text-foreground",            bg: "bg-[#E7F6EE]",  border: "border-[#E7F6EE]",  icon: CheckCircle   },
   caution: { label: "Worth a closer look",  sublabel: "A few things to negotiate",   color: "text-foreground",            bg: "bg-[#FAEEDA]",  border: "border-[#FAEEDA]",  icon: AlertTriangle },
   danger:  { label: "Don't sign yet",       sublabel: "Fix these issues first",      color: "text-foreground",            bg: "bg-[#FCEBEB]",  border: "border-[#FCEBEB]",  icon: AlertTriangle },
-  pending: { label: "Reviewing…",           sublabel: "Zane is reading your contract", color: "text-muted-foreground", bg: "bg-muted", border: "border-border",      icon: Clock         },
+  pending: { label: "Reviewing…",           sublabel: `${BRAND} is reading your contract`, color: "text-muted-foreground", bg: "bg-muted", border: "border-border",      icon: Clock         },
 };
 
 const CONTRACT_TYPES = [
@@ -167,7 +168,7 @@ export default function FounderDashboard() {
           <div>
             <h1 className="text-2xl font-semibold">Hi, {firstName}</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Drop a contract below. Zane will tell you if it is safe to sign.
+              Drop a contract below. {BRAND} will tell you if it is safe to sign.
             </p>
           </div>
           {processing && (
@@ -252,7 +253,7 @@ export default function FounderDashboard() {
                     <div className="space-y-3">
                       <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
                       <div className="text-sm font-medium">Reading your contract…</div>
-                      <div className="text-xs text-muted-foreground">Zane is checking every clause for you</div>
+                      <div className="text-xs text-muted-foreground">{BRAND} is checking every clause for you</div>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -440,7 +441,7 @@ export default function FounderDashboard() {
               <div className="card-body space-y-4">
                 <div className="flex items-center gap-2">
                   <Sparkles size={14} className="text-primary" />
-                  <span className="text-sm font-semibold text-accent-foreground">What Zane checks</span>
+                  <span className="text-sm font-semibold text-accent-foreground">What {BRAND} checks</span>
                 </div>
                 <div className="space-y-3 text-xs text-foreground/80">
                   {[

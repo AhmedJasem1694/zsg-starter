@@ -49,9 +49,17 @@ export function useLogout() {
       try {
         document.cookie.split(";").forEach((c) => {
           const name = c.split("=")[0].trim();
-          // Clear on root path and on the production domain
+          /**
+           * Root path, then the registrable domain, derived from the host
+           * rather than named. This said `.zanelegal.ai`, which a browser
+           * rejects outright on any other host: on the business brand the
+           * second clear silently did nothing. Deriving it also means a
+           * browser rejects it harmlessly where no parent domain applies,
+           * which is the same no-op as before but for the right reason.
+           */
           document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
-          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.zanelegal.ai`;
+          const parent = location.hostname.split(".").slice(-2).join(".");
+          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.${parent}`;
         });
       } catch { /* ignore */ }
 

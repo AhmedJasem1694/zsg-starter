@@ -1,10 +1,11 @@
 import ResourcePageLayout from "../../components/ResourcePageLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function SraGuidance() {
   return (
     <ResourcePageLayout
       category="Legal"
-      title="Zane and the SRA Code of Conduct"
+      title={`${BRAND} and the SRA Code of Conduct`}
       readTime="5 min read"
     >
       <p>
@@ -13,7 +14,7 @@ export default function SraGuidance() {
         under the SRA Code of Conduct 2019?
       </p>
       <p>
-        The short answer is no, provided Zane is used as it is designed to be used, which is
+        The short answer is no, provided {BRAND} is used as it is designed to be used, which is
         as a decision support tool that informs human judgment rather than replacing it. This
         document explains why, with specific reference to the relevant SRA obligations.
       </p>
@@ -37,7 +38,7 @@ export default function SraGuidance() {
       <p>
         <strong>Paragraph 4.3</strong> requires solicitors to act within the limits of their
         competence and refer matters to others where they lack the necessary competence to deal
-        with them adequately. Using Zane to identify clause-level risks outside a solicitor's
+        with them adequately. Using {BRAND} to identify clause-level risks outside a solicitor's
         usual area of expertise, and then seeking advice from a specialist before making a
         decision, is entirely consistent with this obligation. The tool extends competence;
         it does not substitute for it.
@@ -45,7 +46,7 @@ export default function SraGuidance() {
       <p>
         <strong>Paragraph 1.4</strong> requires solicitors to only make referrals or recommend
         third-party services when it is in the client's best interests. For in-house solicitors,
-        the "client" is the business. Using Zane to process contracts more efficiently and
+        the "client" is the business. Using {BRAND} to process contracts more efficiently and
         consistently, and to surface risks that might otherwise be missed in a manual review,
         is plainly in the client's best interests when the output is reviewed critically by
         a qualified lawyer.
@@ -53,9 +54,9 @@ export default function SraGuidance() {
 
       <hr />
 
-      <h2>How Zane is designed with professional obligations in mind</h2>
+      <h2>How {BRAND} is designed with professional obligations in mind</h2>
       <p>
-        Every element of Zane's output is framed as a recommendation, not a decision. The system
+        Every element of {BRAND}'s output is framed as a recommendation, not a decision. The system
         never signs anything, never sends anything, and never takes any irreversible action
         without explicit human instruction.
       </p>
@@ -64,20 +65,20 @@ export default function SraGuidance() {
       </p>
       <ul>
         <li>
-          <strong>Override functionality.</strong> Every Zane assessment can be overridden by the
-          reviewing lawyer. When a lawyer marks a Zane recommendation as incorrect, they record
+          <strong>Override functionality.</strong> Every {BRAND} assessment can be overridden by the
+          reviewing lawyer. When a lawyer marks a {BRAND} recommendation as incorrect, they record
           their reasoning. This creates a documented trail of professional judgment applied to
           AI output, exactly what the SRA guidance contemplates. It also trains the system to
           be more accurate for that company's specific context over time.
         </li>
         <li>
-          <strong>Confidence signals.</strong> Zane flags clauses where it has lower confidence
+          <strong>Confidence signals.</strong> {BRAND} flags clauses where it has lower confidence
           in its assessment and recommends lawyer review. Flagging uncertainty is a design
           choice, not a limitation. The system is not designed to appear more confident than
           it is.
         </li>
         <li>
-          <strong>Audit trail.</strong> Every Zane recommendation, every human decision made
+          <strong>Audit trail.</strong> Every {BRAND} recommendation, every human decision made
           in response, and every override with recorded reasoning is stored in a timestamped,
           attributed audit trail. This audit trail is the documented evidence that a qualified
           lawyer reviewed the contract, considered the AI recommendations, and made informed
@@ -85,7 +86,7 @@ export default function SraGuidance() {
         </li>
         <li>
           <strong>Human-gated escalations.</strong> Escalation requests require human sign-off.
-          Zane identifies who should approve a decision and routes the request, but the approval
+          {BRAND} identifies who should approve a decision and routes the request, but the approval
           is a human act by a named, accountable individual. The system cannot approve its own
           escalation requests.
         </li>
@@ -101,7 +102,7 @@ export default function SraGuidance() {
         concern.
       </p>
       <p>
-        Zane addresses this through PII anonymisation before any contract text reaches an AI model.
+        {BRAND} addresses this through PII anonymisation before any contract text reaches an AI model.
         The anonymisation engine identifies and replaces personally identifiable information,
         such as party names, individual names in signature blocks, email addresses, phone numbers,
         financial account details, and other regulated data categories, with placeholder tokens
@@ -116,7 +117,7 @@ export default function SraGuidance() {
       </p>
       <p>
         This does not eliminate all data protection considerations. Your team should still
-        review Zane's data processing agreement and understand what data is retained and for
+        review {BRAND}'s data processing agreement and understand what data is retained and for
         how long. But it significantly reduces the surface area of personal data exposure
         in the AI analysis pipeline.
       </p>
@@ -125,28 +126,28 @@ export default function SraGuidance() {
 
       <h2>Practical guidance for in-house solicitors</h2>
       <p>
-        Using Zane in a way that is consistent with your SRA obligations is straightforward.
+        Using {BRAND} in a way that is consistent with your SRA obligations is straightforward.
         The same professional habits that apply to any research or analysis tool apply here.
       </p>
       <ul>
         <li>
-          <strong>Review the output critically.</strong> Read what Zane says about each clause.
+          <strong>Review the output critically.</strong> Read what {BRAND} says about each clause.
           Do not accept its assessment without asking whether it makes sense given your knowledge
           of the contract, the counterparty, and the commercial context.
         </li>
         <li>
-          <strong>Apply your own judgment.</strong> Zane knows your playbook and can apply it
+          <strong>Apply your own judgment.</strong> {BRAND} knows your playbook and can apply it
           mechanically to a clause. You know the business, the relationship, and the risk
           tolerance for this particular transaction. Those are different inputs. Both matter.
         </li>
         <li>
-          <strong>Record your reasoning when you override.</strong> If you disagree with Zane's
+          <strong>Record your reasoning when you override.</strong> If you disagree with {BRAND}'s
           assessment, say why. The override record is the documentation of your professional
           judgment. It is also the audit trail that demonstrates you engaged with the AI output
           rather than delegating your judgment to it.
         </li>
         <li>
-          <strong>Know Zane's limitations.</strong> Zane is calibrated for standard commercial
+          <strong>Know {BRAND}'s limitations.</strong> {BRAND} is calibrated for standard commercial
           contracts in English. It performs less reliably on heavily negotiated bespoke structures,
           non-standard drafting conventions, and contracts in legal systems it has limited
           training data for. In these situations, apply additional scrutiny. Do not rely on
@@ -154,7 +155,7 @@ export default function SraGuidance() {
         </li>
         <li>
           <strong>Maintain awareness of the technology.</strong> This is itself a competence
-          obligation under paragraph 4.2. Understanding what Zane does, how it does it, and
+          obligation under paragraph 4.2. Understanding what {BRAND} does, how it does it, and
           what its limitations are is part of using it competently. The SRA expects solicitors
           who use AI tools to understand those tools well enough to apply appropriate judgment
           to their outputs.
@@ -165,21 +166,21 @@ export default function SraGuidance() {
 
       <h2>A note on legal professional privilege</h2>
       <p>
-        Contract review outputs generated through Zane, including risk summaries, escalation
+        Contract review outputs generated through {BRAND}, including risk summaries, escalation
         recommendations, and override reasoning, may be subject to legal professional privilege
         where they are created for the dominant purpose of anticipated litigation or in
         connection with legal advice from a qualified lawyer to their client.
       </p>
       <p>
         In-house solicitors should apply the same privilege analysis they would apply to any
-        internal legal document. A risk memo generated with Zane's assistance and reviewed and
+        internal legal document. A risk memo generated with {BRAND}'s assistance and reviewed and
         approved by a qualified solicitor may attract privilege in appropriate circumstances.
         A purely administrative output, such as a contract value record or a renewal date alert,
         is unlikely to.
       </p>
       <p>
         If privilege is a concern for a particular contract or context, take specialist advice
-        before sharing Zane outputs beyond the legal team. The existence of an AI tool in the
+        before sharing {BRAND} outputs beyond the legal team. The existence of an AI tool in the
         review process does not change the privilege analysis, but the nature and purpose of
         the specific output does.
       </p>
@@ -188,7 +189,7 @@ export default function SraGuidance() {
 
       <p>
         <em>
-          This document is guidance for in-house legal teams using Zane and does not constitute
+          This document is guidance for in-house legal teams using {BRAND} and does not constitute
           legal advice. Questions about specific professional obligations should be directed to
           the SRA or specialist professional regulation counsel.
         </em>

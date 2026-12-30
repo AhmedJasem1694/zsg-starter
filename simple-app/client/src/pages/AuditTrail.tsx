@@ -5,6 +5,7 @@ import AppLayout from "../components/layout/AppLayout";
 import { getAuditLog, exportAuditLogCSV } from "../lib/api";
 import type { AuditEntry } from "../lib/api";
 import { formatDateTime } from "../lib/dateUtils";
+import { BRAND } from "@/lib/brandCopy";
 
 const AUDIT_ACTION_OPTIONS = [
   "contract_uploaded",
@@ -133,7 +134,7 @@ export default function AuditTrail() {
             <div>
               <h1 className="t-page-title">Audit Trail</h1>
               <p className="text-sm text-muted-foreground mt-0.5">
-                A record of every significant action taken by Zane and your team, written as it happens.
+                A record of every significant action taken by {BRAND} and your team, written as it happens.
               </p>
             </div>
           </div>

@@ -19,6 +19,7 @@ import { detectContradictions } from "./contradictionDetector.js";
 import { getRegulationSummaryForLLM } from "./regulatoryDetection.js";
 import { getRegulatoryContext, formatRegulatoryContextForPrompt } from "./regulatoryEngine.js";
 import { sendEscalationEmail } from "./emailService.js";
+import { companyBrand } from "../lib/companyBrand.js";
 import { anonymise, deanonymise, buildKnownEntities } from "./piiAnonymiser.js";
 import { audit } from "./auditLogger.js";
 import { persistOutcomePatterns } from "./outcomeCapture.js";
@@ -1296,6 +1297,11 @@ ${snippet}`;
           recommendedAction: esc.recommendedAction,
           businessSummary:   esc.businessSummary,
           companyName:       effectiveCompanyName,
+          // Resolved from the company's package: this send is triggered by the
+          // review pipeline, which has no request and so no Host to read a
+          // brand from. Without it the approver got an email signed by the
+          // legal brand and a link to its domain whatever they had bought.
+          brandId:           (await companyBrand(company.id)).brand,
         }).catch((err: unknown) => {
           console.error(`[Zane] Escalation email failed for ${esc.clauseCategory}:`, err);
         });

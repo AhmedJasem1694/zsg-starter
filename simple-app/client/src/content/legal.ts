@@ -1,3 +1,4 @@
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 /**
  * Legal page copy: privacy notice and website terms.
  *
@@ -130,7 +131,7 @@ export const LEGAL_NAV = {
   ],
 };
 
-export const CONTACT_EMAIL = "ahmed@zanelegal.ai";
+export const CONTACT_EMAIL = `${SUPPORT_EMAIL}`;
 
 // ── Privacy notice ────────────────────────────────────────────────────────────
 
@@ -138,7 +139,7 @@ export const PRIVACY: LegalPage = {
   title: "Privacy notice",
   updatedLabel: "Last updated: [TODO: date this notice is approved]",
   intro: [
-    "This notice explains what personal data Zane collects, why, and what rights you have over it. It covers both this website and the Zane product.",
+    `This notice explains what personal data ${BRAND} collects, why, and what rights you have over it. It covers both this website and the ${BRAND} product.`,
     "It is written for UK GDPR and the Data Protection Act 2018. [REVIEWER: confirm with the reviewing solicitor whether EU GDPR also applies, which depends on whether customers or their counterparties are established in the EU.]",
   ],
   blocks: [
@@ -147,7 +148,7 @@ export const PRIVACY: LegalPage = {
       paragraphs: [
         "[TODO: registered company name] is the controller for personal data collected through this website, and for the personal data of the people who use the product.",
         "[TODO: registered company number]. [TODO: registered office address]. Neither is recorded anywhere in this product, so both must be supplied rather than assumed.",
-        "For personal data contained inside contracts that a customer uploads, the customer is the controller and Zane is a processor acting on their instructions. [REVIEWER: confirm this split with the reviewing solicitor, and confirm whether a separate data processing agreement is needed before the first paying customer.]",
+        `For personal data contained inside contracts that a customer uploads, the customer is the controller and ${BRAND} is a processor acting on their instructions. [REVIEWER: confirm this split with the reviewing solicitor, and confirm whether a separate data processing agreement is needed before the first paying customer.]`,
       ],
     },
     {
@@ -271,8 +272,8 @@ export const TERMS: LegalPage = {
   title: "Terms of use",
   updatedLabel: "Last updated: [TODO: date these terms are approved]",
   intro: [
-    "These terms govern your use of this website. They do not govern use of the Zane product itself, which is provided under a separate agreement with the customer organisation.",
-    "These terms cover this website only. The terms on which the Zane product itself is supplied are a separate agreement, and nothing here replaces or summarises them. [REVIEWER: those subscription terms have not been drafted. They are needed before the first paying customer.]",
+    `These terms govern your use of this website. They do not govern use of the ${BRAND} product itself, which is provided under a separate agreement with the customer organisation.`,
+    `These terms cover this website only. The terms on which the ${BRAND} product itself is supplied are a separate agreement, and nothing here replaces or summarises them. [REVIEWER: those subscription terms have not been drafted. They are needed before the first paying customer.]`,
   ],
   blocks: [
     {
@@ -291,7 +292,7 @@ export const TERMS: LegalPage = {
     {
       heading: "Information on this site",
       paragraphs: [
-        "The content of this site is for general information about the product. It is not legal advice and must not be relied on as legal advice. Zane is a tool used by legal and finance teams; it does not replace a qualified adviser, and no part of this site creates a solicitor and client relationship.",
+        `The content of this site is for general information about the product. It is not legal advice and must not be relied on as legal advice. ${BRAND} is a tool used by legal and finance teams; it does not replace a qualified adviser, and no part of this site creates a solicitor and client relationship.`,
         "We try to keep what we publish about the product accurate and current. If you find something on this site that is wrong, please tell us using the contact details below.",
       ],
     },

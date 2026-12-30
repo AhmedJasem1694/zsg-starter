@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { register } from "../lib/api";
+import { BRAND } from "@/lib/brandCopy";
 
 type ErrorType = "already_exists" | "generic" | null;
 
@@ -83,7 +84,7 @@ export default function Register() {
             <span className="text-white text-sm font-bold">Z</span>
           </div>
           <div>
-            <div className="font-semibold text-lg">Create your Zane account</div>
+            <div className="font-semibold text-lg">Create your {BRAND} account</div>
             <div className="text-sm text-muted-foreground">Step {preStep} of 4</div>
           </div>
         </div>

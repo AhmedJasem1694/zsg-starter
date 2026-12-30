@@ -10,6 +10,7 @@ import {
   type LegacyReportRow, type LegacyQuote,
 } from "../lib/api";
 import { useAuth } from "../hooks/useAuth";
+import { BRAND } from "@/lib/brandCopy";
 
 // ─── Client-side upload queue ─────────────────────────────────────────────────
 
@@ -473,7 +474,7 @@ export default function LegacyReview() {
             <div className="space-y-2">
               <div className="font-semibold">No legacy contracts yet</div>
               <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-                Upload your historical contracts above. Zane extracts key terms, renewal dates, and risk
+                Upload your historical contracts above. {BRAND} extracts key terms, renewal dates, and risk
                 flags from each one and builds a structured map of your entire contract estate.
               </p>
             </div>

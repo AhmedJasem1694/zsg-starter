@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import type { DocumentStatus } from "../lib/types";
 import { MOCK_MODE, MOCK_DOCUMENTS, MOCK_URGENCY_SIGNALS } from "../lib/mockData";
 import type { UploadedDocument } from "../lib/types";
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 
 // ─── Format lastError for display ────────────────────────────────────────────
 
@@ -24,18 +25,18 @@ function formatLastError(raw: string): string {
     return "This document took too long to process. Try again or split it into smaller sections.";
   }
   if (raw.includes("Could not extract text") || raw.includes("mammoth") || raw.includes("docx")) {
-    return "Zane could not read this Word document. Try saving it as a PDF and uploading again.";
+    return `${BRAND} could not read this Word document. Try saving it as a PDF and uploading again.`;
   }
   if (raw.includes("pdf-parse") || raw.includes("scanned") || raw.includes("no text")) {
     return "This looks like a scanned document. Please try a text-based PDF or Word document.";
   }
   if (raw.includes("LLM returned invalid JSON") || raw.includes("OpenRouter")) {
-    return "Zane could not complete the analysis. Please retry. This is usually a temporary issue.";
+    return `${BRAND} could not complete the analysis. Please retry. This is usually a temporary issue.`;
   }
   if (raw.includes("not found on disk") || raw.includes("uploads directory")) {
     return "The uploaded file could not be found. Please upload the document again.";
   }
-  return "Review failed. Please retry or contact ahmed@zanelegal.ai if this persists.";
+  return `Review failed. Please retry or contact ${SUPPORT_EMAIL} if this persists.`;
 }
 
 // ─── Pilot safety notice ──────────────────────────────────────────────────────
@@ -50,7 +51,7 @@ function PilotNoticeBanner() {
       <AlertTriangle size={15} className="text-[#854F0B] shrink-0 mt-0.5" />
       <p className="text-xs text-[#854F0B]/90 leading-relaxed flex-1">
         <span className="font-semibold text-[#854F0B]">Pilot use only.</span>{" "}
-        Do not upload highly sensitive, privileged, or production-critical documents without prior agreement with Zane.
+        Do not upload highly sensitive, privileged, or production-critical documents without prior agreement with {BRAND}.
       </p>
       <button
         onClick={() => { localStorage.setItem("zane_pilot_notice_dismissed", "true"); setDismissed(true); }}
@@ -664,7 +665,7 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="t-section-label">What Zane can do</h2>
+      <h2 className="t-section-label">What {BRAND} can do</h2>
 
       {/* Email Zane: the prominent, central new capability */}
       <div className="card shadow-sm p-5 sm:p-6 space-y-4">
@@ -673,9 +674,9 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
             <Mail size={18} className="text-[#185FA5]" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-foreground">Email Zane</div>
+            <div className="text-sm font-semibold text-foreground">Email {BRAND}</div>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed max-w-xl">
-              CC or forward any contract to this address and Zane reviews it against your playbook and replies in the thread.
+              CC or forward any contract to this address and {BRAND} reviews it against your playbook and replies in the thread.
             </p>
           </div>
         </div>
@@ -692,7 +693,7 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
           </div>
         ) : (
           <p className="text-xs text-muted-foreground max-w-xl">
-            Your dedicated Zane address is being set up. You can also find it in Settings, Email Zane.
+            Your dedicated {BRAND} address is being set up. You can also find it in Settings, Email {BRAND}.
           </p>
         )}
       </div>
@@ -719,7 +720,7 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
           <div className="min-w-0">
             <div className="text-sm font-semibold text-foreground">Counterparty intelligence</div>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Zane now tracks how each counterparty negotiates over time. See it on each clause in your playbook.
+              {BRAND} now tracks how each counterparty negotiates over time. See it on each clause in your playbook.
             </p>
           </div>
         </Link>
@@ -886,12 +887,13 @@ export default function Dashboard() {
       const status = e instanceof Error ? (e as { status?: number }).status : undefined;
 
       if (status === 413 || msg.includes("413") || msg.toLowerCase().includes("too large") || msg.toLowerCase().includes("50mb") || msg.toLowerCase().includes("20mb")) {
-        setUploadError("This file exceeds the 50MB limit. Very large documents like litigation bundles can be split into sections before uploading. Contact ahmed@zanelegal.ai if you need help.");
+        setUploadError(`This file exceeds the 50MB limit. Very large documents like litigation bundles can be split into sections before uploading. Contact ${SUPPORT_EMAIL} if you need help.`);
       } else if (status === 415 || msg.includes("415") || msg.toLowerCase().includes("not supported") || msg.toLowerCase().includes("unsupported")) {
-        setUploadError("Zane only accepts PDF and Word documents (.pdf, .docx).\nPlease upload one of these formats.");
+        setUploadError(`${BRAND} only accepts PDF and Word documents (.pdf, .docx).
+Please upload one of these formats.`);
       } else if (status === 402 || msg.toLowerCase().includes("reviews this month")) {
         // Monthly review limit reached: surface the server's specific quota message.
-        setUploadError(msg || "You have reached your monthly review limit. Upgrade for more reviews, or contact ahmed@zanelegal.ai.");
+        setUploadError(msg || `You have reached your monthly review limit. Upgrade for more reviews, or contact ${SUPPORT_EMAIL}.`);
       } else if (status === 401 || msg.includes("401")) {
         setUploadError("Your session has expired. Please log in again.");
       } else if (msg) {
@@ -1037,7 +1039,7 @@ export default function Dashboard() {
             <div className="space-y-1.5">
               <h2 className="text-lg font-semibold">Review your first contract</h2>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
-                Upload a contract or CC it to Zane. You will get a clause-by-clause review against your playbook, with a clear Red, Amber, Green verdict, in minutes.
+                Upload a contract or CC it to {BRAND}. You will get a clause-by-clause review against your playbook, with a clear Red, Amber, Green verdict, in minutes.
               </p>
             </div>
             <div className="flex justify-center">
@@ -1053,7 +1055,7 @@ export default function Dashboard() {
                 <div className="min-w-0">
                   <div className="text-xs font-medium text-foreground">Prefer email?</div>
                   <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                    CC <code className="font-mono text-foreground">{company.inbound_email}</code> on any contract and Zane handles it.
+                    CC <code className="font-mono text-foreground">{company.inbound_email}</code> on any contract and {BRAND} handles it.
                   </div>
                 </div>
               </div>
@@ -1269,7 +1271,7 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <div className="text-xs font-medium text-foreground">Prefer email?</div>
                       <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                        CC <code className="font-mono text-foreground">{company.inbound_email}</code> on any contract and Zane handles it.
+                        CC <code className="font-mono text-foreground">{company.inbound_email}</code> on any contract and {BRAND} handles it.
                       </div>
                     </div>
                   </div>
@@ -1369,7 +1371,7 @@ export default function Dashboard() {
             <div className="card p-5 space-y-4">
               <div>
                 <div className="text-sm font-semibold">Connect your document storage</div>
-                <p className="text-xs text-muted-foreground mt-0.5">So Zane can review contracts automatically as they arrive, no manual upload needed.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">So {BRAND} can review contracts automatically as they arrive, no manual upload needed.</p>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 <a href="/settings?tab=integrations&connect=google-drive"

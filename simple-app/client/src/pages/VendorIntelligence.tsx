@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, FileText, Activity, Lightbulb, ScrollText, ChevronRight } from "lucide-react";
 import AppLayout from "../components/layout/AppLayout";
 import { getVendorIntelligence, type VendorDocument } from "../lib/api";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Labels ──────────────────────────────────────────────────────────────────────
 
@@ -65,7 +66,7 @@ export default function VendorIntelligence() {
             <ArrowLeft size={13} /> Back to library
           </Link>
           <h1 className="text-2xl font-bold text-foreground">{name}</h1>
-          <p className="text-sm text-muted-foreground">Everything Zane knows about how you deal with this vendor.</p>
+          <p className="text-sm text-muted-foreground">Everything {BRAND} knows about how you deal with this vendor.</p>
         </div>
 
         {isLoading && <div className="text-center py-16 text-muted-foreground text-sm">Loading vendor intelligence…</div>}

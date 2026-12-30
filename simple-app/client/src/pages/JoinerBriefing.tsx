@@ -4,6 +4,7 @@ import { Brain, Loader2, RefreshCw, BookOpen, Scale, Users, Lightbulb, BarChart2
 import { getTeamBriefing, generateTeamBriefing, type TeamBriefing } from "../lib/api";
 import { formatDateShort } from "../lib/dateUtils";
 import AppLayout from "../components/layout/AppLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 // The inheritance layer made visible: a single briefing a new joiner reads on day
 // one, assembled from everything Zane has captured for the company. Sections map
@@ -42,7 +43,7 @@ export default function JoinerBriefing() {
               <h1 className="text-xl font-bold tracking-tight text-foreground">New joiner briefing</h1>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
-              When someone leaves, the knowledge stays. This is everything Zane has captured about how
+              When someone leaves, the knowledge stays. This is everything {BRAND} has captured about how
               your company decides, assembled so a new joiner inherits it instead of starting from zero.
             </p>
             {briefing && (

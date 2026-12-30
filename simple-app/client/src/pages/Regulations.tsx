@@ -8,6 +8,7 @@ import { getRegulations, detectRegulations, getCompany, getRegulatoryUpdates, sy
 import { formatContractDate } from "../lib/dateUtils";
 import AppLayout from "../components/layout/AppLayout";
 import type { CompanyRegulation } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 const JURISDICTION_LABELS: Record<string, string> = {
   GB:  "United Kingdom",
@@ -94,7 +95,7 @@ function SynthesisPanel({ regId }: { regId: string }) {
           <ChevronRight size={12} />
         )}
         <Zap size={11} />
-        {loading ? "Generating Zane synthesis…" : open ? "Hide synthesis" : "Generate Zane synthesis"}
+        {loading ? `Generating ${BRAND} synthesis…` : open ? "Hide synthesis" : `Generate ${BRAND} synthesis`}
         {cached && !loading && <span className="text-[9px] text-muted-foreground">(cached)</span>}
       </button>
 
@@ -237,7 +238,7 @@ export default function Regulations() {
           <div>
             <h1 className="text-2xl font-semibold">Regulatory Profile</h1>
             <p className="text-muted-foreground text-sm mt-1">
-              Frameworks Zane uses as review context, detected from your company sector and jurisdiction.
+              Frameworks {BRAND} uses as review context, detected from your company sector and jurisdiction.
             </p>
           </div>
           <button
@@ -254,7 +255,7 @@ export default function Regulations() {
         <div className="card bg-accent border-accent-border p-4 flex gap-3">
           <Shield size={16} className="text-primary mt-0.5 shrink-0" />
           <p className="text-sm text-foreground/80">
-            Zane uses these frameworks as review context - flagging where clauses may intersect with material
+            {BRAND} uses these frameworks as review context - flagging where clauses may intersect with material
             obligations, even when your playbook doesn't explicitly address them. This is not legal advice.
           </p>
         </div>
@@ -267,7 +268,7 @@ export default function Regulations() {
             <div>
               <div className="text-sm font-medium">No regulatory frameworks detected yet</div>
               <div className="text-xs text-muted-foreground mt-1">
-                Click "Re-detect" above - Zane will analyse your company sector and jurisdiction.
+                Click "Re-detect" above - {BRAND} will analyse your company sector and jurisdiction.
               </div>
             </div>
             <button
@@ -374,7 +375,7 @@ export default function Regulations() {
                       {cfg.label}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {items.length} framework{items.length !== 1 ? "s" : ""} · Click "Generate Zane synthesis" on any card for an in-depth analysis
+                      {items.length} framework{items.length !== 1 ? "s" : ""} · Click "Generate {BRAND} synthesis" on any card for an in-depth analysis
                     </span>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">

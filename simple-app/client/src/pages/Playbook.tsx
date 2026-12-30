@@ -8,6 +8,7 @@ import { CLAUSE_LABELS, type ClauseCategory, type PlaybookRule, type ApprovalRol
 import type { ClauseOutcome, PlaybookDriftSuggestion, CompanyRule, ExtendedClauseOutcome, CounterpartyIntelligenceEntry } from "../lib/api";
 import { useFeatureFlags } from "../contexts/FeatureFlagsContext";
 import UpgradePrompt from "../components/UpgradePrompt";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Key clauses for demo highlight ───────────────────────────────────────────
 // These are the 3 clause types that matter most in the majority of commercial contracts
@@ -134,7 +135,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
               </div>
               {outcome.accepted > 0 && outcome.redCount > 0 && (
                 <p className="text-xs text-[#854F0B]">
-                  You accepted {outcome.accepted} clause{outcome.accepted > 1 ? "s" : ""} that Zane flagged as red.
+                  You accepted {outcome.accepted} clause{outcome.accepted > 1 ? "s" : ""} that {BRAND} flagged as red.
                   Consider reviewing your position below.
                 </p>
               )}
@@ -185,7 +186,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
               {suggestionLoading ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
               {suggestionLoading ? "Generating…" : "Generate suggested position"}
             </button>
-            <span className="text-[10px] text-muted-foreground">Zane suggests a starting position based on market standards for your sector</span>
+            <span className="text-[10px] text-muted-foreground">{BRAND} suggests a starting position based on market standards for your sector</span>
           </div>
 
           {/* Suggestion panel */}
@@ -403,7 +404,7 @@ function AddClausePanel({ workflowType, onSaved, startOpen }: { workflowType?: s
             </button>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Enter the clause name then click Generate. Zane suggests a starting position based on market standards.
+            Enter the clause name then click Generate. {BRAND} suggests a starting position based on market standards.
           </p>
         </div>
 
@@ -478,7 +479,7 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
         <div className="card border-[#FAEEDA] bg-[#FAEEDA] p-4 space-y-2">
           <div className="text-sm font-semibold text-[#854F0B]">Negotiation drift detected</div>
           <p className="text-xs text-[#854F0B] opacity-80">
-            These clause types have been accepted even when Zane flagged them as red. Your team may be drifting from the playbook position.
+            These clause types have been accepted even when {BRAND} flagged them as red. Your team may be drifting from the playbook position.
           </p>
           <div className="flex flex-wrap gap-2 mt-1">
             {drifted.map((o) => (
@@ -568,7 +569,7 @@ function DriftSuggestionsView({
         <TrendingUp size={28} className="text-muted-foreground mx-auto" />
         <div className="text-sm font-medium">No updates needed</div>
         <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-          Your playbook positions appear to match your actual negotiation outcomes. Keep reviewing contracts and Zane will
+          Your playbook positions appear to match your actual negotiation outcomes. Keep reviewing contracts and {BRAND} will
           flag drift as it emerges.
         </p>
       </div>
@@ -582,7 +583,7 @@ function DriftSuggestionsView({
         <div>
           <div className="text-sm font-semibold text-[#854F0B]">Playbook drift detected</div>
           <p className="text-xs text-[#854F0B]/80 mt-0.5">
-            Zane has detected {suggestions.length} clause{suggestions.length !== 1 ? "s" : ""} where your team consistently accepts below the playbook red line.
+            {BRAND} has detected {suggestions.length} clause{suggestions.length !== 1 ? "s" : ""} where your team consistently accepts below the playbook red line.
             Review and apply the suggested updates below.
           </p>
         </div>
@@ -617,7 +618,7 @@ function DriftSuggestionsView({
 
             <div className="px-5 py-4 space-y-4">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Zane's analysis</div>
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">{BRAND}'s analysis</div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{sug.reasoning}</p>
               </div>
 
@@ -733,7 +734,7 @@ function PendingRulesView() {
           <Shield size={24} className="mx-auto text-muted-foreground" />
           <div className="text-sm font-medium text-muted-foreground">No pending rules</div>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            As Zane detects patterns in your overrides and negotiated outcomes, it will suggest rules here for GC approval.
+            As {BRAND} detects patterns in your overrides and negotiated outcomes, it will suggest rules here for GC approval.
           </p>
         </div>
       ) : (
@@ -1130,7 +1131,7 @@ export default function Playbook() {
             <p className="text-sm text-foreground/85 leading-relaxed">{synthesisData.companyKnowledge.content}</p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Zane distils your captured decisions and outcomes into a plain-English view of how your company
+              {BRAND} distils your captured decisions and outcomes into a plain-English view of how your company
               actually negotiates. Regenerate once you have a few reviewed contracts.
             </p>
           )}
@@ -1308,7 +1309,7 @@ export default function Playbook() {
                 <div className="rounded-lg border border-card-border bg-card p-5 space-y-3">
                   <div>
                     <div className="t-section-label">Counterparty negotiation profiles</div>
-                    <p className="text-[11px] text-muted-foreground mt-1">Built automatically from negotiation threads emailed to Zane.</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Built automatically from negotiation threads emailed to {BRAND}.</p>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {Object.values(counterpartyData.profiles)

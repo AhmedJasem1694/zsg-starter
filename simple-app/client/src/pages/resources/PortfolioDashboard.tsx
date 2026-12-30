@@ -1,4 +1,5 @@
 import ResourcePageLayout from "../../components/ResourcePageLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function PortfolioDashboard() {
   return (
@@ -14,7 +15,7 @@ export default function PortfolioDashboard() {
         across ten contracts, because nobody has looked at them together.
       </p>
       <p>
-        The Portfolio Risk dashboard changes that. Every contract Zane has reviewed contributes to
+        The Portfolio Risk dashboard changes that. Every contract {BRAND} has reviewed contributes to
         a single view of your legal risk across the entire portfolio, in commercial terms, not in
         the abstract language of clause categories.
       </p>

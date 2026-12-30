@@ -1,14 +1,15 @@
 import ResourcePageLayout from "../../components/ResourcePageLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function RagStatus() {
   return (
     <ResourcePageLayout
       category="Contract Review"
-      title="Reading a Zane review: what each RAG status actually means"
+      title={`Reading a ${BRAND} review: what each RAG status actually means`}
       readTime="5 min read"
     >
       <p>
-        When Zane completes a contract review, every clause gets one of four statuses: RED, AMBER,
+        When {BRAND} completes a contract review, every clause gets one of four statuses: RED, AMBER,
         GREEN, or ABSENT. Understanding what each status actually means, and what action it
         requires, is the difference between a useful review and a piece of paper that goes in a
         drawer.
@@ -50,7 +51,7 @@ export default function RagStatus() {
         </li>
       </ul>
       <p>
-        RED clauses automatically trigger Zane's escalation routing. The appropriate approver is
+        RED clauses automatically trigger {BRAND}'s escalation routing. The appropriate approver is
         determined by your approval matrix: clause category, contract value, and any applicable
         governance triggers.
       </p>
@@ -116,7 +117,7 @@ export default function RagStatus() {
       </ul>
       <p>
         GREEN clauses require no action. They are logged in the audit trail and contribute to
-        Zane's outcome data, which over time tells you which counterparties consistently offer
+        {BRAND}'s outcome data, which over time tells you which counterparties consistently offer
         strong positions and which consistently push on specific clauses.
       </p>
 
@@ -124,7 +125,7 @@ export default function RagStatus() {
 
       <h2>ABSENT: The clause was not found</h2>
       <p>
-        ABSENT means Zane could not identify this clause category in the contract. This is not
+        ABSENT means {BRAND} could not identify this clause category in the contract. This is not
         necessarily a problem. Many clause types are irrelevant to many contracts. But for
         critical categories it can itself be a significant risk.
       </p>
@@ -136,14 +137,14 @@ export default function RagStatus() {
         ambiguity that defaults in favour of the counterparty under English law.
       </p>
       <p>
-        Zane applies your playbook's severity configuration to absent clauses. Clause categories
+        {BRAND} applies your playbook's severity configuration to absent clauses. Clause categories
         you have flagged as critical will generate an ABSENT flag treated as RED. Categories you
         have flagged as optional will note the absence without triggering escalation.
       </p>
       <p>
         <strong>When ABSENT is acceptable:</strong> A force majeure clause absent from a short
         one-off services agreement is not a material concern. A change of control clause absent
-        from an NDA between two private individuals is not a concern. Use judgment. Zane will
+        from an NDA between two private individuals is not a concern. Use judgment. {BRAND} will
         tell you the clause is absent. You decide whether that matters in context.
       </p>
 
@@ -151,18 +152,18 @@ export default function RagStatus() {
 
       <h2>Using the override function</h2>
       <p>
-        Zane gets things wrong. Clause extraction from complex or non-standard documents is
+        {BRAND} gets things wrong. Clause extraction from complex or non-standard documents is
         genuinely difficult, and even frontier language models misclassify clauses that are
         unusual, indirect, or buried in definitions.
       </p>
       <p>
-        When Zane gets it wrong, whether it flags something as RED when you disagree with the analysis,
+        When {BRAND} gets it wrong, whether it flags something as RED when you disagree with the analysis,
         or misses a clause that is clearly present, use the override function. Mark the result
         as a false positive and record your reasoning.
       </p>
       <p>
         This matters beyond the immediate review. Every override you record is a data point that
-        Zane uses to understand your company's specific interpretation of clause language. Over
+        {BRAND} uses to understand your company's specific interpretation of clause language. Over
         time, this makes the system more accurate for your contracts, your counterparties, and
         your sector.
       </p>
@@ -194,7 +195,7 @@ export default function RagStatus() {
         indemnity where your professional indemnity insurance has a £1 million cap is a legal stop.
       </p>
       <p>
-        Zane flags both as RED. Your approval matrix determines how each routes. The distinction
+        {BRAND} flags both as RED. Your approval matrix determines how each routes. The distinction
         between a negotiation risk and a legal stop is a judgment call that belongs to the lawyer,
         not the system.
       </p>

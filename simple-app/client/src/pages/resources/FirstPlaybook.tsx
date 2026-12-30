@@ -1,4 +1,5 @@
 import ResourcePageLayout from "../../components/ResourcePageLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function FirstPlaybook() {
   return (
@@ -14,7 +15,7 @@ export default function FirstPlaybook() {
         document by accident and realise quickly that ignoring it is the norm.
       </p>
       <p>
-        This guide is about building a playbook that reflects reality, and using Zane to keep it
+        This guide is about building a playbook that reflects reality, and using {BRAND} to keep it
         there.
       </p>
 
@@ -284,7 +285,7 @@ export default function FirstPlaybook() {
         business or regulatory problem.
       </p>
       <p>
-        Zane's outcome tracking fixes this over time automatically. After ten contracts, Zane
+        {BRAND}'s outcome tracking fixes this over time automatically. After ten contracts, {BRAND}
         shows you which clause categories you consistently accept below your stated fallback. After
         twenty, it flags which counterparties push hardest on which clauses. After fifty, your
         playbook reflects reality rather than aspiration, and your red lines are the only ones

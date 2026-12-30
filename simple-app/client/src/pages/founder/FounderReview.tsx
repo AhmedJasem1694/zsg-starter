@@ -15,6 +15,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import ReasoningPrompt from "../../components/ReasoningPrompt";
 import type { ReviewResult, RagStatus, FeedbackAction, UploadedDocument, FounderStatus, FeedbackResponse, SignificanceResult } from "../../lib/types";
 import { CLAUSE_LABELS } from "../../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -178,7 +179,7 @@ function NegotiationEmailModal({
           </div>
 
           <p className="text-[11px] text-muted-foreground">
-            Edit freely. This is your email. Zane has drafted it based on the issues you flagged.
+            Edit freely. This is your email. {BRAND} has drafted it based on the issues you flagged.
           </p>
         </div>
 
@@ -758,7 +759,7 @@ function FounderFallbackCard({ result }: { result: ReviewResult }) {
       </div>
       <div className="px-4 py-4 space-y-3">
         <p className="text-sm text-foreground/70 leading-relaxed">
-          Zane identified an issue with this clause but could not generate a reliable recommendation automatically.
+          {BRAND} identified an issue with this clause but could not generate a reliable recommendation automatically.
         </p>
         <div className="bg-[#FFFFFF] rounded-lg px-3 py-2.5 space-y-1">
           <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">What was found</div>
@@ -1199,7 +1200,7 @@ export default function FounderReview() {
             <div className="flex items-center gap-3">
               <Sparkles size={18} className="text-[#2563EB]" />
               <div>
-                <div className="font-semibold text-[#2563EB]">Zane is reviewing your contract</div>
+                <div className="font-semibold text-[#2563EB]">{BRAND} is reviewing your contract</div>
                 <div className="text-xs text-muted-foreground mt-0.5 truncate">{doc.originalName}</div>
               </div>
             </div>
@@ -1437,7 +1438,7 @@ export default function FounderReview() {
                 <span className="font-semibold text-[#2563EB]">Draft full negotiation response</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Zane writes one professional email covering all the issues you want to raise, ready to edit and send.
+                {BRAND} writes one professional email covering all the issues you want to raise, ready to edit and send.
               </p>
             </div>
 
@@ -1471,7 +1472,7 @@ export default function FounderReview() {
         {/* ── Persistent disclaimer ── */}
         <div className="rounded-xl border border-white/8 bg-[#FFFFFF] px-4 py-3">
           <p className="text-[11px] text-foreground/35 leading-relaxed text-center">
-            Zane's output is based on the contract text you uploaded and your configured playbook positions.
+            {BRAND}'s output is based on the contract text you uploaded and your configured playbook positions.
             It is decision support, not legal advice. For contracts above £10,000 in value or involving
             unusual terms we recommend a qualified solicitor reviews before you sign.
           </p>

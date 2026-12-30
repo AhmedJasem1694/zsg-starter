@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Wordmark } from "@/components/wordmark";
+import { brand } from "@/lib/brand";
+import { BRAND } from "@/lib/brandCopy";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { login } from "../lib/api";
 
@@ -61,8 +63,8 @@ export default function Login() {
             <Wordmark size={24} light={false} />
           </div>
           <div>
-            <div className="font-semibold text-lg">Sign in to Zane</div>
-            <div className="text-sm text-muted-foreground">Your legal decision engine</div>
+            <div className="font-semibold text-lg">Sign in to {BRAND}</div>
+            <div className="text-sm text-muted-foreground">{brand().signInSubtitle}</div>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 /**
  * Security page copy, in one place.
  *
@@ -57,7 +58,7 @@ export const SECURITY_PAGE = {
   hero: {
     eyebrow: "Security",
     headline: "What happens to your contracts, precisely.",
-    body: "Zane is early and privately piloted. This page describes what the product does today and, below that, what it does not do. Where something is not built, it says so rather than describing the intention.",
+    body: `${BRAND} is early and privately piloted. This page describes what the product does today and, below that, what it does not do. Where something is not built, it says so rather than describing the intention.`,
   },
 
   today: {
@@ -69,7 +70,7 @@ export const SECURITY_PAGE = {
   TODAY: [
     {
       title: "Our position on inputs",
-      body: "What we do: party names, emails, phone numbers, postcodes and bank identifiers are replaced with placeholders before text leaves the server, and restored afterwards. The reversal map is stored by Zane and is not returned to the browser. That control is ours and it is implemented, under ALLOWED_CLAIMS.anonymisation. What we do not control: the contract text itself still reaches the provider, with the placeholders in place. Anonymisation reduces what is exposed; it does not stop the clause language being read.",
+      body: `What we do: party names, emails, phone numbers, postcodes and bank identifiers are replaced with placeholders before text leaves the server, and restored afterwards. The reversal map is stored by ${BRAND} and is not returned to the browser. That control is ours and it is implemented, under ALLOWED_CLAIMS.anonymisation. What we do not control: the contract text itself still reaches the provider, with the placeholders in place. Anonymisation reduces what is exposed; it does not stop the clause language being read.`,
       claims: ["anonymisation"],
     },
     {
@@ -79,7 +80,7 @@ export const SECURITY_PAGE = {
     },
     {
       title: "Our position on transport",
-      body: "What we do: text travels as an ordinary message in a single request. Zane uses no prompt caching, so nothing is held between calls on our side, under ALLOWED_CLAIMS.llm-transport. What we do not control: that entry describes what Zane sends, not what happens to it on arrival. See our position on training below.",
+      body: `What we do: text travels as an ordinary message in a single request. ${BRAND} uses no prompt caching, so nothing is held between calls on our side, under ALLOWED_CLAIMS.llm-transport. What we do not control: that entry describes what ${BRAND} sends, not what happens to it on arrival. See our position on training below.`,
       claims: ["llm-transport"],
     },
     {
@@ -110,7 +111,7 @@ export const SECURITY_PAGE = {
   ] as SecurityPoint[],
 
   notDone: {
-    heading: "What Zane does not do",
+    heading: `What ${BRAND} does not do`,
     subheading:
       "Plainly, because a buyer would reasonably assume otherwise. Ask for any of these and the answer will be a date, not a yes.",
   },
@@ -118,11 +119,11 @@ export const SECURITY_PAGE = {
   NOT_DONE: [
     {
       title: "No certifications",
-      body: "Zane holds no ISO 27001, SOC 2 or Cyber Essentials certification, and there is no penetration test report. None of these is in progress.",
+      body: `${BRAND} holds no ISO 27001, SOC 2 or Cyber Essentials certification, and there is no penetration test report. None of these is in progress.`,
       notYet: "certifications",
     },
     {
-      title: "No encryption at rest by Zane",
+      title: `No encryption at rest by ${BRAND}`,
       body: "The application encrypts nothing itself. Uploaded files and extracted clause text are stored as ordinary data, protected by the hosting platform and by access control rather than by cryptography we apply.",
       notYet: "encryption-at-rest",
     },
@@ -133,7 +134,7 @@ export const SECURITY_PAGE = {
     },
     {
       title: "Our position on training",
-      body: "What we do: we do not train on your documents, and nothing in the product feeds them to a model for that purpose. What we do not control, and this is the gap: Zane sends no retention or training instruction to the provider, so what happens to the text after it arrives is governed by that provider\u2019s own terms, and OpenRouter brokers to more than one upstream. NOT_YET_CLAIMS.provider-retention is why this is a position and not a promise. We will not tell you your contracts are never trained on, because we have not agreed anything with anyone that would make that true. Anyone telling you otherwise is describing something that is not built.",
+      body: `What we do: we do not train on your documents, and nothing in the product feeds them to a model for that purpose. What we do not control, and this is the gap: ${BRAND} sends no retention or training instruction to the provider, so what happens to the text after it arrives is governed by that provider\u2019s own terms, and OpenRouter brokers to more than one upstream. NOT_YET_CLAIMS.provider-retention is why this is a position and not a promise. We will not tell you your contracts are never trained on, because we have not agreed anything with anyone that would make that true. Anyone telling you otherwise is describing something that is not built.`,
       notYet: "provider-retention",
     },
     {
@@ -143,7 +144,7 @@ export const SECURITY_PAGE = {
     },
     {
       title: "No self-hosting, no bring-your-own keys",
-      body: "Zane runs as a hosted service with its own model credentials. There is no deployment you can run yourself and no way to supply your own provider keys.",
+      body: `${BRAND} runs as a hosted service with its own model credentials. There is no deployment you can run yourself and no way to supply your own provider keys.`,
       notYet: "self-hosting",
     },
     {
@@ -155,9 +156,9 @@ export const SECURITY_PAGE = {
 
   processing: {
     heading: "Personal data and GDPR",
-    body: "Contracts contain personal data, and Zane processes it to review them: names, contact details and anything else the document happens to carry. Anonymisation runs before any model call. A data processing agreement can be discussed as part of a pilot conversation rather than being offered as a standard document today.",
+    body: `Contracts contain personal data, and ${BRAND} processes it to review them: names, contact details and anything else the document happens to carry. Anonymisation runs before any model call. A data processing agreement can be discussed as part of a pilot conversation rather than being offered as a standard document today.`,
     noteBefore: "Full data-processing details on request:",
-    email: "ahmed@zanelegal.ai",
+    email: `${SUPPORT_EMAIL}`,
   },
 
   disclosure: {
@@ -167,12 +168,12 @@ export const SECURITY_PAGE = {
      * timeline within 72. One person is building Zane and no on-call rota
      * exists, so that was a service level nobody was holding.
      */
-    body: "If you find a security problem, please report it to the address below rather than disclosing it publicly. Reports are read by the person building Zane and answered directly.",
-    email: "ahmed@zanelegal.ai",
+    body: `If you find a security problem, please report it to the address below rather than disclosing it publicly. Reports are read by the person building ${BRAND} and answered directly.`,
+    email: `${SUPPORT_EMAIL}`,
   },
 
   footer: {
-    copyright: "2026 Zane",
+    copyright: `2026 ${BRAND}`,
     links: [
       { to: "/", label: "Home" },
       { to: "/resources", label: "Resources" },

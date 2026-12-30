@@ -14,6 +14,7 @@ import type { Persona } from "../../lib/types";
 import { useFeatureFlags } from "../../contexts/FeatureFlagsContext";
 import { usePackage } from "../../lib/usePackage";
 import type { PackageFeatures } from "../../../../shared/brand";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Nav model ─────────────────────────────────────────────────────────────────
 
@@ -295,7 +296,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button onClick={() => setOpen(true)}>
             <Menu size={20} />
           </button>
-          <span className="font-semibold text-sm">Zane</span>
+          <span className="font-semibold text-sm">{BRAND}</span>
         </div>
 
         {/* Light theme applied app-wide: the content area renders on the light

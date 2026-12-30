@@ -76,7 +76,7 @@ async function sendViaResend(p: {
   to: string; subject: string; text: string; html?: string; from?: string; inReplyTo?: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const from = p.from
-    ? (p.from.includes("<") ? p.from : `Zane <${p.from}>`)
+    ? (p.from.includes("<") ? p.from : `${BRANDS[FALLBACK_BRAND].name} <${p.from}>`)
     : SMTP_FROM;
   try {
     const res = await fetch(RESEND_ENDPOINT, {
@@ -450,7 +450,7 @@ export async function sendPlainEmail(p: {
 
   const transporter = getTransporter()!;
   const from = p.from
-    ? (p.from.includes("<") ? p.from : `Zane <${p.from}>`)
+    ? (p.from.includes("<") ? p.from : `${BRANDS[FALLBACK_BRAND].name} <${p.from}>`)
     : SMTP_FROM;
   const headers = p.inReplyTo
     ? { "In-Reply-To": p.inReplyTo, "References": p.inReplyTo }
@@ -494,7 +494,7 @@ export async function sendHtmlEmail(p: {
   }
   const transporter = getTransporter()!;
   const from = p.from
-    ? (p.from.includes("<") ? p.from : `Zane <${p.from}>`)
+    ? (p.from.includes("<") ? p.from : `${BRANDS[FALLBACK_BRAND].name} <${p.from}>`)
     : SMTP_FROM;
   const headers = p.inReplyTo
     ? { "In-Reply-To": p.inReplyTo, "References": p.inReplyTo }
@@ -521,6 +521,17 @@ export interface EscalationEmailParams {
   recommendedAction: string;
   businessSummary:   string;
   companyName:       string;
+  /**
+   * Which brand is writing. A scheduled or pipeline-triggered send has no
+   * Host header to resolve a brand from, so the caller resolves it from the
+   * company's package through companyBrandRecord() and passes it, exactly as
+   * the inbound reply handlers do.
+   *
+   * Optional, defaulting to the legal brand, because that is the behaviour
+   * this had before and a missing brand should not stop an approver being
+   * told their sign-off is needed.
+   */
+  brandId?:          BrandId;
 }
 
 export async function sendEscalationEmail(p: EscalationEmailParams): Promise<void> {
@@ -530,7 +541,11 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
     return;
   }
 
-  const reviewUrl = `${baseUrl()}/review/${p.documentId}`;
+  const brandId = p.brandId ?? FALLBACK_BRAND;
+  const brandName = BRANDS[brandId].name;
+  // baseUrl() took no argument here, so every escalation link pointed at the
+  // legal brand's domain whichever brand the company belongs to.
+  const reviewUrl = `${baseUrl(brandId)}/review/${p.documentId}`;
   const accent    = p.ragStatus === "RED" ? "#dc2626" : "#d97706";
   const accentBg  = p.ragStatus === "RED" ? "#fef2f2" : "#fffbeb";
   const accentBorder = p.ragStatus === "RED" ? "#fecaca" : "#fde68a";
@@ -546,7 +561,7 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
     <div style="width:30px;height:30px;background:#0d9488;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;">
       <span style="color:#fff;font-weight:700;font-size:13px;">M</span>
     </div>
-    <span style="color:#fff;font-weight:600;font-size:15px;margin-left:2px;">Zane</span>
+    <span style="color:#fff;font-weight:600;font-size:15px;margin-left:2px;">${brandName}</span>
     <span style="color:rgba(255,255,255,0.3);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:6px;">Legal Decision Engine</span>
   </div>
 
@@ -560,7 +575,7 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
   <div style="padding:28px 28px 24px;">
     <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi ${p.to.name},</p>
     <p style="margin:0 0 24px;font-size:14px;color:#1e293b;line-height:1.65;">
-      Zane has reviewed <strong>${p.contractName}</strong> and flagged a clause that requires your sign-off before the team can proceed.
+      ${brandName} has reviewed <strong>${p.contractName}</strong> and flagged a clause that requires your sign-off before the team can proceed.
     </p>
 
     <!-- Clause detail card -->
@@ -589,15 +604,15 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
     <!-- CTA -->
     <a href="${reviewUrl}"
        style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:13px 26px;border-radius:8px;margin-bottom:28px;">
-      Review in Zane &rarr;
+      Review in ${brandName} &rarr;
     </a>
 
     <!-- Footer -->
     <div style="border-top:1px solid #f1f5f9;padding-top:18px;">
       <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">
-        This notification was sent by Zane on behalf of <strong>${p.companyName}</strong>.
+        This notification was sent by ${brandName} on behalf of <strong>${p.companyName}</strong>.
         You are receiving it because you are listed as an approver in their escalation matrix.
-        To update your notification preferences, contact your Zane administrator.
+        To update your notification preferences, contact your ${brandName} administrator.
       </p>
     </div>
   </div>
@@ -607,12 +622,12 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
 </html>`;
 
   const text = [
-    `Zane: Escalation required - ${p.clauseLabel}`,
+    `${brandName}: Escalation required - ${p.clauseLabel}`,
     `Contract: ${p.contractName}`,
     "",
     `Hi ${p.to.name},`,
     "",
-    `Zane has reviewed "${p.contractName}" and flagged a clause that requires your approval.`,
+    `${brandName} has reviewed "${p.contractName}" and flagged a clause that requires your approval.`,
     "",
     `Clause:                ${p.clauseLabel}`,
     `Status:                ${p.ragStatus}`,
@@ -623,13 +638,13 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
     "",
     `View the full review: ${reviewUrl}`,
     "",
-    `Sent by Zane on behalf of ${p.companyName}.`,
+    `Sent by ${brandName} on behalf of ${p.companyName}.`,
   ].join("\n");
 
   await transporter.sendMail({
     from:    SMTP_FROM,
     to:      `${p.to.name} <${p.to.email}>`,
-    subject: `[Zane] Approval needed: ${p.clauseLabel} - ${p.contractName}`,
+    subject: `[${brandName}] Approval needed: ${p.clauseLabel} - ${p.contractName}`,
     text,
     html,
   });

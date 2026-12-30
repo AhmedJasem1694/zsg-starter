@@ -1,6 +1,7 @@
 import { BookOpen, FileText, Zap, Scale, Users, BarChart3, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Wordmark } from "@/components/wordmark";
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 
 const GUIDES = [
   {
@@ -8,7 +9,7 @@ const GUIDES = [
     category: "Getting started",
     title: "How to build your first playbook in 20 minutes",
     description:
-      "A step-by-step guide to calibrating Zane's playbook for your risk appetite, sector, and jurisdiction. With specific examples for UK financial services.",
+      `A step-by-step guide to calibrating ${BRAND}'s playbook for your risk appetite, sector, and jurisdiction. With specific examples for UK financial services.`,
     readTime: "8 min read",
     tag: "Guide",
     href: "/resources/first-playbook",
@@ -16,7 +17,7 @@ const GUIDES = [
   {
     icon: FileText,
     category: "Contract review",
-    title: "Reading a Zane review: what each RAG status actually means",
+    title: `Reading a ${BRAND} review: what each RAG status actually means`,
     description:
       "RED, AMBER, GREEN, and ABSENT, with specific examples. Understanding the difference between a negotiation risk and a legal stop.",
     readTime: "5 min read",
@@ -38,7 +39,7 @@ const GUIDES = [
     category: "Team",
     title: "Setting up your approval matrix",
     description:
-      "The three escalation tiers Zane uses simultaneously. How to configure clause risk, value thresholds, and governance triggers.",
+      `The three escalation tiers ${BRAND} uses simultaneously. How to configure clause risk, value thresholds, and governance triggers.`,
     readTime: "6 min read",
     tag: "Guide",
     href: "/resources/approval-matrix",
@@ -56,9 +57,9 @@ const GUIDES = [
   {
     icon: Scale,
     category: "Legal",
-    title: "Zane and the SRA Code of Conduct",
+    title: `${BRAND} and the SRA Code of Conduct`,
     description:
-      "Can in-house solicitors use Zane without breaching their professional obligations? The short answer, with the relevant SRA paragraphs cited.",
+      `Can in-house solicitors use ${BRAND} without breaching their professional obligations? The short answer, with the relevant SRA paragraphs cited.`,
     readTime: "5 min read",
     tag: "Legal",
     href: "/resources/sra-guidance",
@@ -67,36 +68,36 @@ const GUIDES = [
 
 const FAQS = [
   {
-    q: "Is Zane a law firm or providing legal advice?",
-    a: "No. Zane is a decision support tool for in-house legal teams. It surfaces risks and suggests positions based on your playbook, but all decisions remain with your qualified lawyers. Zane does not provide legal advice and should not be relied upon as a substitute for professional legal judgment.",
+    q: `Is ${BRAND} a law firm or providing legal advice?`,
+    a: `No. ${BRAND} is a decision support tool for in-house legal teams. It surfaces risks and suggests positions based on your playbook, but all decisions remain with your qualified lawyers. ${BRAND} does not provide legal advice and should not be relied upon as a substitute for professional legal judgment.`,
   },
   {
-    q: "What contract types does Zane support?",
-    a: "Zane reviews any commercial contract in PDF or DOCX format. It works best on supplier agreements, customer agreements, NDAs, SaaS/tech contracts, employment agreements, and commercial leases. The playbook covers 22 clause categories across commercial and property contracts.",
+    q: `What contract types does ${BRAND} support?`,
+    a: `${BRAND} reviews any commercial contract in PDF or DOCX format. It works best on supplier agreements, customer agreements, NDAs, SaaS/tech contracts, employment agreements, and commercial leases. The playbook covers 22 clause categories across commercial and property contracts.`,
   },
   {
-    q: "How accurate is Zane's clause classification?",
-    a: "Zane uses frontier LLMs (Claude Sonnet via OpenRouter) to classify and compare clauses. In testing on commercial contracts, clause identification accuracy is above 90% for clearly-drafted English law contracts. Performance may vary on heavily negotiated bespoke documents.",
+    q: `How accurate is ${BRAND}'s clause classification?`,
+    a: `${BRAND} uses frontier LLMs (Claude Sonnet via OpenRouter) to classify and compare clauses. In testing on commercial contracts, clause identification accuracy is above 90% for clearly-drafted English law contracts. Performance may vary on heavily negotiated bespoke documents.`,
   },
   {
-    q: "What happens if Zane doesn't find a clause?",
-    a: "Absent clauses are flagged as GREY - 'not found'. For high-risk categories like liability caps or data privacy, an absent clause is often itself a risk. Zane will flag this and suggest whether absence is acceptable given your playbook.",
+    q: `What happens if ${BRAND} doesn't find a clause?`,
+    a: `Absent clauses are flagged as GREY - 'not found'. For high-risk categories like liability caps or data privacy, an absent clause is often itself a risk. ${BRAND} will flag this and suggest whether absence is acceptable given your playbook.`,
   },
   {
-    q: "Can Zane handle non-English contracts?",
-    a: "Zane is optimised for English-language contracts under English, Scots, US, Singapore, and UAE law. Non-English contracts may produce lower confidence results. Multi-language support is on the roadmap.",
+    q: `Can ${BRAND} handle non-English contracts?`,
+    a: `${BRAND} is optimised for English-language contracts under English, Scots, US, Singapore, and UAE law. Non-English contracts may produce lower confidence results. Multi-language support is on the roadmap.`,
   },
   {
-    q: "Does Zane replace my law firm?",
-    a: "Zane is designed for the 80% of commercial contracts that don't need external counsel - the routine supplier paper that sits in inboxes for weeks. For high-value, heavily negotiated, or litigation-sensitive matters, you should always use qualified lawyers.",
+    q: `Does ${BRAND} replace my law firm?`,
+    a: `${BRAND} is designed for the 80% of commercial contracts that don't need external counsel - the routine supplier paper that sits in inboxes for weeks. For high-value, heavily negotiated, or litigation-sensitive matters, you should always use qualified lawyers.`,
   },
   {
-    q: "What data does Zane store?",
-    a: "Zane stores your company profile, playbook rules, uploaded documents (encrypted), and review results. Your contract text is processed by the LLM API for the purpose of review only. See our Security page for full details.",
+    q: `What data does ${BRAND} store?`,
+    a: `${BRAND} stores your company profile, playbook rules, uploaded documents (encrypted), and review results. Your contract text is processed by the LLM API for the purpose of review only. See our Security page for full details.`,
   },
   {
-    q: "Can I export Zane's review output?",
-    a: "Export to PDF and Word is on the roadmap. Currently, review results are accessible in the Zane interface. Enterprise customers can access results via API.",
+    q: `Can I export ${BRAND}'s review output?`,
+    a: `Export to PDF and Word is on the roadmap. Currently, review results are accessible in the ${BRAND} interface. Enterprise customers can access results via API.`,
   },
 ];
 
@@ -149,7 +150,7 @@ export default function Resources() {
           </span>
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          Guides, explainers, and FAQs for in-house teams deploying Zane for the first time.
+          Guides, explainers, and FAQs for in-house teams deploying {BRAND} for the first time.
         </p>
       </section>
 
@@ -184,7 +185,7 @@ export default function Resources() {
           ))}
         </div>
         <p className="text-xs text-muted-foreground mt-6 text-center">
-          Full guide library coming soon. <a href="mailto:ahmed@zanelegal.ai" className="text-primary hover:underline">Email us</a> if you need help with a specific use case.
+          Full guide library coming soon. <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">Email us</a> if you need help with a specific use case.
         </p>
       </section>
 
@@ -192,7 +193,7 @@ export default function Resources() {
       <section className="max-w-4xl mx-auto px-6 pb-20">
         <h2 className="text-xl font-bold mb-2">Clause explainers</h2>
         <p className="text-muted-foreground text-sm mb-8">
-          Plain-English summaries of the clause categories Zane reviews.
+          Plain-English summaries of the clause categories {BRAND} reviews.
         </p>
         <div className="grid md:grid-cols-2 gap-3">
           {CLAUSE_EXPLAINERS.map(({ category, summary }) => (
@@ -206,7 +207,7 @@ export default function Resources() {
           ))}
         </div>
         <p className="text-xs text-muted-foreground mt-5 text-center">
-          Zane reviews 22 clause categories in total - 10 standard commercial + 4 property-specific + 8 general commercial.
+          {BRAND} reviews 22 clause categories in total - 10 standard commercial + 4 property-specific + 8 general commercial.
         </p>
       </section>
 

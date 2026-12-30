@@ -10,6 +10,7 @@ import AppLayout from "../components/layout/AppLayout";
 import ContractAuditModal from "../components/ContractAuditModal";
 import { getLibrary, setDocumentFolder, linkDocumentVersion, uploadDocument, startReview, getCompany } from "../lib/api";
 import type { UploadedDocument } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Contract types ────────────────────────────────────────────────────────────
 
@@ -250,7 +251,7 @@ function TableRow({ doc, allDocs, onFolderChange, onAudit }: {
             {doc.originalName ?? doc.filename}
           </span>
           {doc.draft && (
-            <span title="Zane-generated first draft" className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-[#854F0B]">
+            <span title={`${BRAND}-generated first draft`} className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-[#854F0B]">
               Draft
             </span>
           )}

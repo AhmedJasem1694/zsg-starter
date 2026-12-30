@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertTriangle } from "lucide-react";
+import { SUPPORT_EMAIL } from "@/lib/brandCopy";
 
 interface State {
   hasError: boolean;
@@ -42,8 +43,8 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
               <p className="text-xs text-[#FCA5A5]/70 leading-relaxed">
                 An unexpected error occurred. Please refresh the page and try again.
                 If this keeps happening, contact{" "}
-                <a href="mailto:ahmed@zanelegal.ai" className="underline">
-                  ahmed@zanelegal.ai
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">
+                  {SUPPORT_EMAIL}
                 </a>
               </p>
             </div>

@@ -29,6 +29,7 @@ import {
   SETTING_LABELS,
   type RegulationAnalysisSetting,
 } from "../lib/regulationProminence";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -421,7 +422,7 @@ export default function Settings() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">Settings</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Configure integrations and preferences for Zane.
+            Configure integrations and preferences for {BRAND}.
           </p>
         </div>
 
@@ -445,7 +446,7 @@ export default function Settings() {
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
-            Email Zane
+            Email {BRAND}
           </button>
           <button
             onClick={() => setActiveTab("regulatory")}
@@ -485,7 +486,7 @@ export default function Settings() {
         {activeTab === "integrations" && (
           <div className="flex flex-col gap-5">
             <p className="text-sm text-muted-foreground">
-              Connect a cloud storage folder. Zane will automatically review any
+              Connect a cloud storage folder. {BRAND} will automatically review any
               contract document added to the watched folder.
             </p>
 
@@ -672,9 +673,9 @@ function EmailZaneSettings() {
           <Mail size={18} className="text-[#185FA5]" />
         </div>
         <div>
-          <div className="text-sm font-semibold text-foreground">Your company's Zane address</div>
+          <div className="text-sm font-semibold text-foreground">Your company's {BRAND} address</div>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-            CC or forward any contract to this address and Zane will handle it, review it,
+            CC or forward any contract to this address and {BRAND} will handle it, review it,
             summarise it, or draft from your playbook, then reply by email with the result.
           </p>
         </div>

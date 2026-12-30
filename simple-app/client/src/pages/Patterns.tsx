@@ -11,6 +11,7 @@ import { CLAUSE_LABELS } from "../lib/types";
 import type { ClauseCategory } from "../lib/types";
 import { useFeatureFlags } from "../contexts/FeatureFlagsContext";
 import UpgradePrompt from "../components/UpgradePrompt";
+import { BRAND } from "@/lib/brandCopy";
 
 function label(cat: string) {
   return CLAUSE_LABELS[cat as ClauseCategory] ?? cat.replace(/_/g, " ");
@@ -314,7 +315,7 @@ function OverrideTrendSection() {
             ? "bg-[#E7F6EE] border-[#E7F6EE] text-foreground"
             : "bg-[#FAEEDA] border-[#FAEEDA] text-foreground"
         }`}>
-          {declining ? <><TrendingDown size={11} /> Zane is learning</> : <><TrendingUp size={11} /> Calibration needed</>}
+          {declining ? <><TrendingDown size={11} /> {BRAND} is learning</> : <><TrendingUp size={11} /> Calibration needed</>}
         </div>
       </div>
       <div className="card p-4">
@@ -334,7 +335,7 @@ function OverrideTrendSection() {
           })}
         </div>
         <div className="mt-2 text-[11px] text-muted-foreground">
-          A declining override rate means Zane's analysis is aligning more closely with your team's judgement.
+          A declining override rate means {BRAND}'s analysis is aligning more closely with your team's judgement.
         </div>
       </div>
     </div>
@@ -553,7 +554,7 @@ export default function Patterns() {
               <div className="card border-[#FAEEDA] bg-[#FAEEDA] p-4">
                 <div className="text-sm font-semibold text-[#854F0B] mb-1">Negotiation drift detected</div>
                 <p className="text-xs text-[#854F0B]/80 leading-relaxed">
-                  Some clause types have been accepted even when Zane flagged them RED.
+                  Some clause types have been accepted even when {BRAND} flagged them RED.
                   Consider reviewing your playbook positions or updating your hard red lines.
                 </p>
               </div>

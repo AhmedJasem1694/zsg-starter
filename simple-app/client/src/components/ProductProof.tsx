@@ -25,6 +25,7 @@ import {
   demoPatternFor,
 } from "../../../shared/demoSeed";
 import { money } from "../../../shared/figures";
+import { BRAND } from "@/lib/brandCopy";
 
 /** The single frame every product visual sits in. */
 export function ProductFrame({ label, children }: { label?: string; children: ReactNode }) {
@@ -209,7 +210,7 @@ export function ReviewEmailCard() {
         </div>
         <div className="px-5 py-4 bg-paper">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink">Zane</span>
+            <span className="text-sm font-semibold text-ink">{BRAND}</span>
             <span className="text-xs text-slate-400">9:04</span>
           </div>
           <p className="mt-1 text-sm text-slate-600 leading-relaxed">

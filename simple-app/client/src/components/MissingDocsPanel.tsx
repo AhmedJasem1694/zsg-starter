@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { FolderOpen, AlertCircle, Circle } from "lucide-react";
 import { getMissingDocuments } from "../lib/api";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function MissingDocsPanel() {
   const { data, isLoading } = useQuery({
@@ -21,7 +22,7 @@ export default function MissingDocsPanel() {
           <span className="text-sm font-semibold">Documents to review</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          These document types are typically important for your setup. Zane has not seen them yet.
+          These document types are typically important for your setup. {BRAND} has not seen them yet.
         </p>
         <div className="space-y-3">
           {missing.map((m) => (

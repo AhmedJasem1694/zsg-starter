@@ -20,6 +20,7 @@ import {
   type ExtractedDocumentMetadata,
 } from "../lib/api";
 import type { RiskAppetite, Persona } from "../lib/types";
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 
 // ── Contract-type label map (subset for display) ──────────────────────────────
 const CONTRACT_TYPE_LABELS: Record<string, string> = {
@@ -98,7 +99,7 @@ export default function DocumentFirstDashboard() {
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
-      setErrorMsg("This file exceeds the 50MB limit. Very large documents like litigation bundles can be split into sections before uploading. Contact ahmed@zanelegal.ai if you need help.");
+      setErrorMsg(`This file exceeds the 50MB limit. Very large documents like litigation bundles can be split into sections before uploading. Contact ${SUPPORT_EMAIL} if you need help.`);
       setStage("error");
       return;
     }
@@ -233,7 +234,7 @@ export default function DocumentFirstDashboard() {
                 Drop your contract to get started
               </h1>
               <p className="text-white/45 text-sm mt-1 leading-relaxed max-w-xs">
-                Zane reviews it and gives you Red / Amber / Green output in under 90 seconds. No configuration required.
+                {BRAND} reviews it and gives you Red / Amber / Green output in under 90 seconds. No configuration required.
               </p>
             </div>
           </div>
@@ -348,7 +349,7 @@ export default function DocumentFirstDashboard() {
                 persona: "CORPORATE" as Persona,
                 icon: "🤔",
                 title: "Not sure",
-                sub: "Zane will use sensible defaults and you can configure later.",
+                sub: `${BRAND} will use sensible defaults and you can configure later.`,
                 badge: "",
                 badgeColor: "",
                 isNotSure: true,
@@ -410,7 +411,7 @@ export default function DocumentFirstDashboard() {
           {hasAnyExtracted && (
             <div className="rounded-xl border border-[#1E3A5F] bg-[#0D1B2A] px-4 py-3 space-y-2">
               <p className="text-[11px] font-semibold text-[#60A5FA] uppercase tracking-widest">
-                Zane detected from your document
+                {BRAND} detected from your document
               </p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {detectedContractLabel && (
@@ -521,7 +522,7 @@ export default function DocumentFirstDashboard() {
           </button>
 
           <p className="text-center text-xs text-white/25">
-            Zane will run the full review immediately. Results in ~60 seconds.
+            {BRAND} will run the full review immediately. Results in ~60 seconds.
           </p>
 
           {errorMsg && (

@@ -7,6 +7,7 @@ import {
 import { getTeamInvites, sendTeamInvites, cancelTeamInvite } from "../lib/api";
 import { formatDateShort } from "../lib/dateUtils";
 import AppLayout from "../components/layout/AppLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Role options ──────────────────────────────────────────────────────────────
 
@@ -36,7 +37,7 @@ const ONBOARDING_STEPS = [
   {
     icon: Upload,
     title: "Upload your first contract",
-    desc: "Upload a PDF or DOCX - Zane will review it against your playbook and return a structured risk report.",
+    desc: `Upload a PDF or DOCX - ${BRAND} will review it against your playbook and return a structured risk report.`,
     href: "/app/legal/dashboard",
   },
   {
@@ -129,7 +130,7 @@ export default function TeamManagement() {
               <Users size={22} className="text-[#185FA5]" />
               <h1 className="text-2xl font-bold">Team</h1>
             </div>
-            <p className="text-sm text-muted-foreground">Invite colleagues and track their access to Zane.</p>
+            <p className="text-sm text-muted-foreground">Invite colleagues and track their access to {BRAND}.</p>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <div className="text-center">

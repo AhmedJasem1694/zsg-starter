@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Brain, CheckCircle } from "lucide-react";
 import { saveDecisionReasoning } from "../lib/api";
 import { REASONING_QUICK_REASONS, type SignificanceResult } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ─── Reasoning capture prompt (Section 2) ────────────────────────────────────
 // Shown inline only when the decision the lawyer just made was flagged
@@ -47,7 +48,7 @@ export default function ReasoningPrompt({
             <div className="text-xs text-[#64748B] leading-relaxed">{significance.description}</div>
           )}
           <div className="text-xs text-[#475569] pt-0.5">
-            What is the reason? This helps Zane apply the right judgment next time.
+            What is the reason? This helps {BRAND} apply the right judgment next time.
           </div>
         </div>
         <button onClick={onClose} aria-label="Dismiss" className="text-[#94A3B8] hover:text-[#64748B] transition-colors text-xs shrink-0">
@@ -57,7 +58,7 @@ export default function ReasoningPrompt({
 
       {saved ? (
         <div className="text-xs text-[#1B7A4B] flex items-center gap-1.5">
-          <CheckCircle size={13} /> Saved. Zane will remember this.
+          <CheckCircle size={13} /> Saved. {BRAND} will remember this.
         </div>
       ) : (
         <>

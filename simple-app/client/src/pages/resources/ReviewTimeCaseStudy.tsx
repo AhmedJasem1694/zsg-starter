@@ -1,4 +1,5 @@
 import ResourcePageLayout from "../../components/ResourcePageLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function ReviewTimeCaseStudy() {
   return (
@@ -99,17 +100,17 @@ export default function ReviewTimeCaseStudy() {
 
       <hr />
 
-      <h2>After: the Zane-assisted review</h2>
+      <h2>After: the {BRAND}-assisted review</h2>
       <h3>Upload: 2 minutes</h3>
       <p>
-        The solicitor uploads the 47-page PDF to Zane. She selects the contract type (Technology
+        The solicitor uploads the 47-page PDF to {BRAND}. She selects the contract type (Technology
         Services Agreement), enters the counterparty name, and enters the contract value of £84,000.
         She clicks Review.
       </p>
 
       <h3>PII anonymisation: automatic</h3>
       <p>
-        Before any contract text reaches an AI model, Zane's anonymisation engine runs. It
+        Before any contract text reaches an AI model, {BRAND}'s anonymisation engine runs. It
         identifies the company name, the counterparty name, individual names in the signature
         block, and financial figures. These are replaced with placeholder tokens. The AI model
         never sees the real counterparty name, the real contract value, or the names of the
@@ -118,7 +119,7 @@ export default function ReviewTimeCaseStudy() {
 
       <h3>Clause extraction and comparison: 8 minutes</h3>
       <p>
-        Zane extracts and classifies every clause in the document, maps each to the relevant
+        {BRAND} extracts and classifies every clause in the document, maps each to the relevant
         playbook category, and compares the extracted text to the company's playbook positions.
         It identifies:
       </p>
@@ -126,7 +127,7 @@ export default function ReviewTimeCaseStudy() {
         <li>Limitation of liability: AMBER. Cap at six months fees, mutual. At fallback.</li>
         <li>
           Data processing: RED. Sub-processor mechanism requires 14-day notice with no right to
-          object. Playbook requires prior written consent. Zane generates fallback language:
+          object. Playbook requires prior written consent. {BRAND} generates fallback language:
           "Supplier shall not engage any additional Sub-Processor without providing 30 days written
           notice to Company. Company shall have the right to object to the appointment of any
           new Sub-Processor within such notice period."
@@ -140,7 +141,7 @@ export default function ReviewTimeCaseStudy() {
 
       <h3>Escalation routing: automatic</h3>
       <p>
-        Zane's escalation engine runs three checks simultaneously. Clause risk: one Red clause
+        {BRAND}'s escalation engine runs three checks simultaneously. Clause risk: one Red clause
         (data protection) triggers legal review. Contract value: £84,000 triggers GC sign-off
         per the approval matrix (threshold: £50,000). Governance: the contract processes
         customer transaction data at scale, which is a configured governance trigger requiring
@@ -152,7 +153,7 @@ export default function ReviewTimeCaseStudy() {
 
       <h3>Lawyer review: 10 minutes</h3>
       <p>
-        The solicitor reviews Zane's output. She reads the Red clause analysis. She agrees with
+        The solicitor reviews {BRAND}'s output. She reads the Red clause analysis. She agrees with
         the assessment and accepts the generated fallback language with one edit. She changes
         "30 days" to "14 days" based on her knowledge that this supplier has accepted 14-day
         notice periods with objection rights in similar contracts. She records her reasoning.
@@ -200,7 +201,7 @@ export default function ReviewTimeCaseStudy() {
         valuable by the tenth.
       </p>
       <p>
-        After ten contracts with the same counterparty, Zane knows that this supplier consistently
+        After ten contracts with the same counterparty, {BRAND} knows that this supplier consistently
         pushes back on the sub-processor consent requirement and always accepts 14-day objection
         windows if you ask. It knows that their standard payment terms are 30 days and you have
         never needed to negotiate them. It knows which clauses are worth fighting for with this

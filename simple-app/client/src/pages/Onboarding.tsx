@@ -25,6 +25,7 @@ import {
   type WorkflowType,
   type CompanyRegulation,
 } from "../lib/types";
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
 
 type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
@@ -364,7 +365,7 @@ export default function Onboarding() {
       try {
         await companyMutation.mutateAsync({ ...companyForm, persona, workflowType });
       } catch (e) {
-        throw new Error(`Account setup failed. Please try again or contact ahmed@zanelegal.ai (${e instanceof Error ? e.message : String(e)})`);
+        throw new Error(`Account setup failed. Please try again or contact ${SUPPORT_EMAIL} (${e instanceof Error ? e.message : String(e)})`);
       }
 
       // Step 2: Save playbook rules - filter out any entries missing required fields
@@ -609,10 +610,10 @@ function Step1Persona({ workflowType, onNext, onBack }: { workflowType: Workflow
     <div className="space-y-8">
       <div>
         <h2 className="text-2xl font-bold text-white tracking-tight">
-          {isLitigation ? "How does your team operate?" : "How will you use Zane?"}
+          {isLitigation ? "How does your team operate?" : `How will you use ${BRAND}?`}
         </h2>
         <p className="text-white/45 text-sm mt-2 leading-relaxed">
-          Zane adapts its clause library, playbook defaults and output framing to your context.
+          {BRAND} adapts its clause library, playbook defaults and output framing to your context.
           You can change this later.
         </p>
       </div>
@@ -831,8 +832,8 @@ function Step2Company({ form, onChange, persona, workflowType, selectedJurisdict
 
   // Persona-adapted heading
   const headings: Record<Persona, { title: string; sub: string }> = {
-    CORPORATE: { title: "Tell Zane about your company", sub: "This shapes your playbook defaults and regulatory detection." },
-    FOUNDER:   { title: "Tell Zane about your startup", sub: "This configures your investment clause defaults and operational playbook." },
+    CORPORATE: { title: `Tell ${BRAND} about your company`, sub: "This shapes your playbook defaults and regulatory detection." },
+    FOUNDER:   { title: `Tell ${BRAND} about your startup`, sub: "This configures your investment clause defaults and operational playbook." },
   };
   const { title, sub } = headings[persona];
 
@@ -841,9 +842,9 @@ function Step2Company({ form, onChange, persona, workflowType, selectedJurisdict
     return (
       <div className="space-y-8">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Tell Zane about your practice</h2>
+          <h2 className="text-2xl font-bold text-white tracking-tight">Tell {BRAND} about your practice</h2>
           <p className="text-white/45 text-sm mt-2 leading-relaxed">
-            This calibrates Zane's coverage analysis, FCA obligations, and settlement authority thresholds.{" "}
+            This calibrates {BRAND}'s coverage analysis, FCA obligations, and settlement authority thresholds.{" "}
             Required fields marked <span className="text-red-400">*</span>
           </p>
         </div>
@@ -1042,7 +1043,7 @@ function Step2Company({ form, onChange, persona, workflowType, selectedJurisdict
         </DarkField>
 
         {/* Industry multi-select */}
-        <DarkField label="Industry" required hint="Select all that apply - Zane filters contract types and injects sector-specific clauses.">
+        <DarkField label="Industry" required hint={`Select all that apply - ${BRAND} filters contract types and injects sector-specific clauses.`}>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1">
             {allIndustries.map(([value, label]) => {
               const sel = selectedIndustries.includes(value);
@@ -1175,7 +1176,7 @@ function Step3ContractType({ values, industries, persona, workflowType, onChange
         <div>
           <h2 className="text-2xl font-bold text-white tracking-tight">Claim types handled</h2>
           <p className="text-white/45 text-sm mt-2">
-            Select all the claim types your team regularly handles. Zane calibrates its coverage analysis and assessment categories accordingly.
+            Select all the claim types your team regularly handles. {BRAND} calibrates its coverage analysis and assessment categories accordingly.
           </p>
         </div>
 
@@ -1236,7 +1237,7 @@ function Step3ContractType({ values, industries, persona, workflowType, onChange
     <div className="space-y-8">
       <div>
         <h2 className="text-2xl font-bold text-white tracking-tight">Contract types</h2>
-        <p className="text-white/45 text-sm mt-2">Select all the types you regularly deal with. Zane will inject the right clauses for each.</p>
+        <p className="text-white/45 text-sm mt-2">Select all the types you regularly deal with. {BRAND} will inject the right clauses for each.</p>
       </div>
 
       {/* Persona + industry tags */}
@@ -1304,7 +1305,7 @@ function StepIntegrations({ onNext, onBack }: { onNext: () => void; onBack: () =
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold text-white">Where do your contracts live?</h2>
-        <p className="text-sm text-white/50 mt-1">Connect your document storage so Zane can automatically pick up new contracts for review.</p>
+        <p className="text-sm text-white/50 mt-1">Connect your document storage so {BRAND} can automatically pick up new contracts for review.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <a href="/app/settings?tab=integrations&connect=google-drive" className="rounded-xl border border-white/10 p-5 flex flex-col gap-3 hover:border-primary/50 transition-colors cursor-pointer" style={{ background: CARD }}>
@@ -1453,7 +1454,7 @@ function Step5Approvers({ contacts, persona, onChange, onBack, onNext }: {
           {"Approval matrix"}
         </h2>
         <p className="text-white/45 text-sm mt-2">
-          When Zane triggers an escalation, it names the right person. Leave blank if not applicable.
+          When {BRAND} triggers an escalation, it names the right person. Leave blank if not applicable.
         </p>
       </div>
       <div className="space-y-3">
@@ -1693,7 +1694,7 @@ function Step6TeamInvite({
       <div>
         <h2 className="text-2xl font-bold text-white tracking-tight">Invite your team</h2>
         <p className="text-white/45 text-sm mt-2">
-          Add colleagues who should have access to Zane. They'll receive an invitation. Skip if you want to set this up later.
+          Add colleagues who should have access to {BRAND}. They'll receive an invitation. Skip if you want to set this up later.
         </p>
       </div>
 
@@ -1831,7 +1832,7 @@ function Step7Regulations({ companyForm, detected, onDetected, onBack, onNext, d
       <div>
         <h2 className="text-2xl font-bold text-white tracking-tight">Regulatory environment</h2>
         <p className="text-white/45 text-sm mt-2 leading-relaxed">
-          Zane auto-detects the laws and regulations your contracts need to comply with, based on your industry and where you operate. These are injected into every review.
+          {BRAND} auto-detects the laws and regulations your contracts need to comply with, based on your industry and where you operate. These are injected into every review.
         </p>
       </div>
 
@@ -1867,7 +1868,7 @@ function Step7Regulations({ companyForm, detected, onDetected, onBack, onNext, d
           <div className="flex items-center gap-2">
             <CheckCircle size={15} className="text-emerald-400 shrink-0" />
             <span className="text-sm font-semibold text-emerald-400">{regs.length} regulatory framework{regs.length !== 1 ? "s" : ""} detected</span>
-            <span className="text-xs text-white/30">- Zane will flag contract clauses that conflict with these</span>
+            <span className="text-xs text-white/30">- {BRAND} will flag contract clauses that conflict with these</span>
           </div>
 
           {Object.entries(byJurisdiction).map(([jurisdiction, items]) => (
@@ -1927,7 +1928,7 @@ function Step7Regulations({ companyForm, detected, onDetected, onBack, onNext, d
       )}
 
       {detected && regs.length === 0 && (
-        <p className="text-sm text-white/40">No specific frameworks detected. Zane will apply general contract standards.</p>
+        <p className="text-sm text-white/40">No specific frameworks detected. {BRAND} will apply general contract standards.</p>
       )}
 
       <div className="flex justify-between pt-2">
@@ -1953,14 +1954,14 @@ function Step8Done({ persona, saving, error, onBack, onFinish }: {
   const bullets: Record<Persona, string[]> = {
     CORPORATE: [
       "Upload counterparty paper (PDF or DOCX)",
-      "Zane extracts and classifies key clauses automatically",
+      `${BRAND} extracts and classifies key clauses automatically`,
       "Each clause is compared against your playbook + live regulations",
       "You get a Red / Amber / Green risk report with fallback language",
-      "Zane tells you exactly what to push back on and who needs to approve",
+      `${BRAND} tells you exactly what to push back on and who needs to approve`,
     ],
     FOUNDER: [
       "Upload term sheets, shareholder agreements or commercial contracts",
-      "Zane flags investment clause traps: participating preferred, full ratchet, drag-along",
+      `${BRAND} flags investment clause traps: participating preferred, full ratchet, drag-along`,
       "Operational contracts reviewed against your standard positions",
       "Plain-English explanation of what each clause means for you as founder",
       "Know what to push back on before you sign",
@@ -1970,8 +1971,8 @@ function Step8Done({ persona, saving, error, onBack, onFinish }: {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">Zane is ready</h2>
-        <p className="text-white/45 text-sm mt-2">Your playbook is set. Upload your first contract and Zane will review it within minutes.</p>
+        <h2 className="text-2xl font-bold text-white tracking-tight">{BRAND} is ready</h2>
+        <p className="text-white/45 text-sm mt-2">Your playbook is set. Upload your first contract and {BRAND} will review it within minutes.</p>
       </div>
 
       <div className="rounded-xl border border-white/10 p-6 space-y-4" style={{ background: CARD }}>
@@ -1998,7 +1999,7 @@ function Step8Done({ persona, saving, error, onBack, onFinish }: {
           className="inline-flex items-center gap-2 px-8 py-3 bg-primary text-white text-sm font-bold rounded-xl hover:opacity-90 transition-opacity shadow-xl shadow-primary/30 disabled:opacity-50">
           {saving ? (
             <><span className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" /> Setting up…</>
-          ) : "Launch Zane →"}
+          ) : `Launch ${BRAND} →`}
         </button>
       </div>
     </div>

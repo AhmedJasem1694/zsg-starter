@@ -20,6 +20,8 @@ import { resolveRegulationProminence, isCitationDirectlyRelevant, type Regulatio
 import { MOCK_REVIEW_DETAIL } from "../lib/mockData";
 import React from "react";
 import { formatContractDate, formatDateShort } from "../lib/dateUtils";
+import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
+import { brand } from "@/lib/brand";
 
 // ─── Data sanitisation ────────────────────────────────────────────────────────
 // Defensive normalisation applied to every ReviewResult before rendering.
@@ -79,18 +81,18 @@ function formatLastError(raw: string): string {
     return "This document took too long to process. Try again or split it into smaller sections.";
   }
   if (raw.includes("Could not extract text") || raw.includes("mammoth") || raw.includes("docx")) {
-    return "Zane could not read this Word document. Try saving it as a PDF and uploading again.";
+    return `${BRAND} could not read this Word document. Try saving it as a PDF and uploading again.`;
   }
   if (raw.includes("pdf-parse") || raw.includes("scanned") || raw.includes("no text")) {
     return "This looks like a scanned document. Please try a text-based PDF or Word document.";
   }
   if (raw.includes("LLM returned invalid JSON") || raw.includes("OpenRouter")) {
-    return "Zane could not complete the analysis. Please retry. This is usually a temporary issue.";
+    return `${BRAND} could not complete the analysis. Please retry. This is usually a temporary issue.`;
   }
   if (raw.includes("not found on disk") || raw.includes("uploads directory")) {
     return "The uploaded file could not be found. Please upload the document again.";
   }
-  return "Review failed. Please retry or contact ahmed@zanelegal.ai if this persists.";
+  return `Review failed. Please retry or contact ${SUPPORT_EMAIL} if this persists.`;
 }
 
 // ─── RAG styling ─────────────────────────────────────────────────────────────
@@ -365,7 +367,7 @@ export default function ReviewDetail() {
                   Back to dashboard
                 </button>
               </div>
-              <a href="mailto:ahmed@zanelegal.ai" className="text-xs text-muted-foreground underline">
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-xs text-muted-foreground underline">
                 Contact support
               </a>
             </div>
@@ -390,7 +392,7 @@ export default function ReviewDetail() {
             <div className="flex items-center gap-3">
               <Zap size={18} className="text-[#2563EB]" />
               <div>
-                <div className="font-semibold text-[#2563EB]">Zane is reviewing this contract</div>
+                <div className="font-semibold text-[#2563EB]">{BRAND} is reviewing this contract</div>
                 <div className="text-xs text-muted-foreground mt-0.5 truncate">{doc.originalName}</div>
               </div>
             </div>
@@ -439,7 +441,7 @@ export default function ReviewDetail() {
             <div className="text-center space-y-2">
               <div className="font-semibold text-[#A32D2D]">Review failed</div>
               <p className="text-sm text-[#A32D2D]/80 max-w-sm mx-auto">
-                {lastError ? formatLastError(lastError) : "Zane could not complete the analysis for this document."}
+                {lastError ? formatLastError(lastError) : `${BRAND} could not complete the analysis for this document.`}
               </p>
             </div>
             <div className="flex flex-col items-center gap-3">
@@ -457,8 +459,8 @@ export default function ReviewDetail() {
                   Back to dashboard
                 </button>
               </div>
-              <a href="mailto:ahmed@zanelegal.ai" className="text-xs text-muted-foreground underline">
-                Contact ahmed@zanelegal.ai
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-xs text-muted-foreground underline">
+                Contact {SUPPORT_EMAIL}
               </a>
               <p className="text-xs text-muted-foreground">Include the document name: "{doc.originalName}"</p>
             </div>
@@ -668,7 +670,7 @@ export default function ReviewDetail() {
                   )}
                   {!ref.found && (
                     <div className="text-[#854F0B]/70">
-                      Upload this agreement to your library, then re-check so Zane can verify the clause references line up.
+                      Upload this agreement to your library, then re-check so {BRAND} can verify the clause references line up.
                     </div>
                   )}
                 </div>
@@ -691,7 +693,7 @@ export default function ReviewDetail() {
             </div>
             {looksLikeSigned && (
               <p className="text-xs text-[#1B7A4B]/70">
-                The filename suggests this may be an executed version. Marking it helps Zane track what was actually negotiated.
+                The filename suggests this may be an executed version. Marking it helps {BRAND} track what was actually negotiated.
               </p>
             )}
             {showOutcomeNotes && (
@@ -741,7 +743,7 @@ export default function ReviewDetail() {
             <div className="flex items-center gap-2">
               <Brain size={13} className="text-[#2563EB] shrink-0" />
               <span className="text-xs font-semibold text-[#2563EB]">
-                Final version uploaded - confirm outcomes to update Zane's learning
+                Final version uploaded - confirm outcomes to update {BRAND}'s learning
               </span>
             </div>
             <Link
@@ -759,7 +761,7 @@ export default function ReviewDetail() {
             <div className="flex items-center gap-2">
               <Upload size={12} className="text-muted-foreground shrink-0" />
               <span className="text-xs text-muted-foreground">
-                Have the final signed version? Upload it so Zane can learn from the negotiation.
+                Have the final signed version? Upload it so {BRAND} can learn from the negotiation.
               </span>
             </div>
             <div>
@@ -938,7 +940,7 @@ export default function ReviewDetail() {
                   <AlertTriangle size={24} className="text-[#A32D2D] mx-auto" />
                   <div className="font-semibold text-[#A32D2D]">No clauses were analysed</div>
                   <p className="text-sm text-muted-foreground">
-                    Zane could not find any relevant clauses in this document. Try uploading a clearer version or a different format.
+                    {BRAND} could not find any relevant clauses in this document. Try uploading a clearer version or a different format.
                   </p>
                 </div>
               ) : (
@@ -1202,7 +1204,7 @@ function IntelligenceSignals({
       color: "#185FA5",
       bgColor: "#FFFFFF",
       borderColor: "#C7D2FE",
-      text: "Zane has processed 2 prior agreements with this counterparty. Liability cap position unchanged across all 3 reviews - systemic pattern flagged.",
+      text: `${BRAND} has processed 2 prior agreements with this counterparty. Liability cap position unchanged across all 3 reviews - systemic pattern flagged.`,
     });
   } else if (results.length > 0) {
     const absentCount = results.filter((r) => r.isAbsent).length;
@@ -1908,7 +1910,7 @@ function ClauseCard({
               <Scale size={11} />
               {CONFIDENCE_CONFIG[result.confidenceLabel].label}
               {result.confidenceLabel === "LOW" && (
-                <span className="ml-1 font-semibold">Zane is uncertain - have a lawyer verify before relying on this analysis.</span>
+                <span className="ml-1 font-semibold">{BRAND} is uncertain - have a lawyer verify before relying on this analysis.</span>
               )}
             </div>
           )}
@@ -2212,7 +2214,7 @@ function ClauseCard({
                     <span className="text-sm font-semibold text-foreground">Capture signed outcome</span>
                   </div>
                   <div className="text-xs text-foreground/60 leading-relaxed">
-                    Record the final agreed wording for <span className="font-medium">{label}</span>. This trains Zane on your actual negotiation outcomes.
+                    Record the final agreed wording for <span className="font-medium">{label}</span>. This trains {BRAND} on your actual negotiation outcomes.
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -2250,7 +2252,7 @@ function ClauseCard({
             <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
               {teachDone && (
                 <span className="text-xs text-foreground flex items-center gap-1">
-                  <CheckCircle size={11} /> Saved. Zane will apply this in future reviews.
+                  <CheckCircle size={11} /> Saved. {BRAND} will apply this in future reviews.
                 </span>
               )}
 
@@ -2258,10 +2260,10 @@ function ClauseCard({
                 <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
                   <div className="text-xs font-semibold text-[#2563EB]">Correct this analysis</div>
                   <div className="space-y-2">
-                    <label className="text-xs text-muted-foreground">What Zane said (incorrect part)</label>
+                    <label className="text-xs text-muted-foreground">What {BRAND} said (incorrect part)</label>
                     <textarea
                       className="input text-xs min-h-[56px] resize-none w-full"
-                      placeholder="Paste or describe the part of Zane's analysis that was wrong…"
+                      placeholder={`Paste or describe the part of ${BRAND}'s analysis that was wrong…`}
                       value={incorrectOutput}
                       onChange={(e) => setIncorrectOutput(e.target.value)}
                     />
@@ -2517,13 +2519,13 @@ function exportReviewAsText(doc: UploadedDocument) {
     lines.push("");
   }
 
-  lines.push("", "Generated by Zane", "https://zanelegal.ai");
+  lines.push("", `Generated by ${BRAND}`, `https://${brand().canonicalDomain ?? location.host}`);
 
   const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");
   a.href     = url;
-  a.download = `Zane-Review-${doc.originalName.replace(/\.[^.]+$/, "")}.txt`;
+  a.download = `${BRAND}-Review-${doc.originalName.replace(/\.[^.]+$/, "")}.txt`;
   a.click();
   URL.revokeObjectURL(url);
 }

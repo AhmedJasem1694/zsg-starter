@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Lock, ArrowRight, CheckCircle } from "lucide-react";
+import { BRAND } from "@/lib/brandCopy";
 
 interface UpgradeBannerProps {
   feature: string;
@@ -9,9 +10,9 @@ interface UpgradeBannerProps {
 }
 
 const TIER_CONFIG = {
-  starter:      { label: "Zane Starter",      price: "£300/month", color: "text-primary",        bg: "bg-primary/8 border-primary/20" },
-  professional: { label: "Zane Professional", price: "£750/month", color: "text-violet-400",     bg: "bg-violet-400/8 border-violet-400/20" },
-  enterprise:   { label: "Zane Enterprise",   price: "Custom",     color: "text-white",          bg: "bg-[#1C0F00] border-[#431407]" },
+  starter:      { label: `${BRAND} Starter`,      price: "£300/month", color: "text-primary",        bg: "bg-primary/8 border-primary/20" },
+  professional: { label: `${BRAND} Professional`, price: "£750/month", color: "text-violet-400",     bg: "bg-violet-400/8 border-violet-400/20" },
+  enterprise:   { label: `${BRAND} Enterprise`,   price: "Custom",     color: "text-white",          bg: "bg-[#1C0F00] border-[#431407]" },
 };
 
 export default function UpgradeBanner({

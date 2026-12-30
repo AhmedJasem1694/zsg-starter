@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getTimings } from "../lib/api";
 import AppLayout from "../components/layout/AppLayout";
 import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 const CLAUSE_ICONS: Partial<Record<ClauseCategory, string>> = {
   AUTO_RENEWAL:     "🔄",
@@ -42,7 +43,7 @@ export default function ContractTimings() {
             <div className="space-y-2">
               <div className="font-semibold">No renewal data yet</div>
               <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-                Zane extracts renewal dates, notice periods, and auto-renewal clauses from every reviewed contract.
+                {BRAND} extracts renewal dates, notice periods, and auto-renewal clauses from every reviewed contract.
                 Upload contracts with renewal terms to start your renewal calendar - and get alerted before notice
                 windows close.
               </p>

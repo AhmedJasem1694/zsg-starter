@@ -1,4 +1,5 @@
 import ResourcePageLayout from "../../components/ResourcePageLayout";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function ApprovalMatrix() {
   return (
@@ -8,7 +9,7 @@ export default function ApprovalMatrix() {
       readTime="6 min read"
     >
       <p>
-        The playbook tells Zane what is risky. The approval matrix tells Zane what to do about it.
+        The playbook tells {BRAND} what is risky. The approval matrix tells {BRAND} what to do about it.
         Of the two, teams consistently underinvest in the approval matrix, and consistently
         regret it when a significant clause deviation slips through because nobody was clearly
         responsible for signing off on it.
@@ -22,9 +23,9 @@ export default function ApprovalMatrix() {
 
       <hr />
 
-      <h2>The three escalation tiers Zane checks simultaneously</h2>
+      <h2>The three escalation tiers {BRAND} checks simultaneously</h2>
       <p>
-        Zane evaluates three separate escalation dimensions for every contract review. These run
+        {BRAND} evaluates three separate escalation dimensions for every contract review. These run
         in parallel. All three are checked at the same time, and the highest escalation level
         from any dimension determines the required sign-off.
       </p>
@@ -137,11 +138,11 @@ export default function ApprovalMatrix() {
       <ol>
         <li>
           <strong>Handler review.</strong> The person managing the commercial relationship reads
-          the Zane output and confirms the factual context.
+          the {BRAND} output and confirms the factual context.
         </li>
         <li>
           <strong>Legal review.</strong> Senior solicitor or paralegal reviews each Red and Amber
-          clause, accepts or overrides Zane's assessment, and requests negotiation where
+          clause, accepts or overrides {BRAND}'s assessment, and requests negotiation where
           appropriate.
         </li>
         <li>
@@ -158,7 +159,7 @@ export default function ApprovalMatrix() {
         </li>
       </ol>
       <p>
-        Configure Zane to enforce this sequence. If you allow CFO approval requests to be sent
+        Configure {BRAND} to enforce this sequence. If you allow CFO approval requests to be sent
         before the GC has reviewed, the CFO will be approving financial risk without legal
         context. They will either approve everything (because they assume legal has seen it)
         or reject everything (because they do not have the information to judge).
@@ -194,7 +195,7 @@ export default function ApprovalMatrix() {
 
       <h2>A note on accountability and audit trails</h2>
       <p>
-        Every sign-off decision in Zane is timestamped, attributed to a named approver, and
+        Every sign-off decision in {BRAND} is timestamped, attributed to a named approver, and
         stored in the audit trail. This is not just useful for internal governance. It is the
         answer to the question that gets asked when a contract dispute arises two years later:
         who knew what, and when?

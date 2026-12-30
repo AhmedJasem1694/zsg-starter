@@ -16,6 +16,7 @@ import type { OutcomeDelta, DeltaOutcome } from "../lib/api";
 import AppLayout from "../components/layout/AppLayout";
 import { CLAUSE_LABELS } from "../lib/types";
 import type { ClauseCategory, RagStatus } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Outcome badge config ──────────────────────────────────────────────────────
 
@@ -74,7 +75,7 @@ function DeltaCard({
             className="rounded-lg px-3 py-1.5 text-xs font-medium border shrink-0"
             style={{ background: llmCfg.bg, borderColor: llmCfg.border, color: llmCfg.text }}
           >
-            Zane: {llmCfg.label}
+            {BRAND}: {llmCfg.label}
           </div>
         </div>
 
@@ -107,7 +108,7 @@ function DeltaCard({
           onClick={() => setExpanded((v) => !v)}
         >
           {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-          {expanded ? "Hide reasoning" : "Show Zane's reasoning"}
+          {expanded ? "Hide reasoning" : `Show ${BRAND}'s reasoning`}
         </button>
       </div>
 
@@ -220,7 +221,7 @@ export default function OutcomeConfirmation() {
             <CheckCircle size={32} className="text-[#1B7A4B] mx-auto" />
             <div className="font-semibold text-[#1B7A4B]">All outcomes confirmed</div>
             <div className="text-sm text-muted-foreground">
-              Zane has recorded how this contract was negotiated. These signals will inform future analysis.
+              {BRAND} has recorded how this contract was negotiated. These signals will inform future analysis.
             </div>
             <Link to={`/app/legal/review/${id}`} className="inline-block text-xs text-[#2563EB] hover:underline">
               Return to review →
@@ -247,7 +248,7 @@ export default function OutcomeConfirmation() {
         <div>
           <h1 className="text-xl font-bold">Confirm negotiation outcomes</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Confirm how each flagged clause resolved in the final signed version. Zane has pre-filled its best guess - correct any mistakes.
+            Confirm how each flagged clause resolved in the final signed version. {BRAND} has pre-filled its best guess - correct any mistakes.
           </p>
         </div>
 

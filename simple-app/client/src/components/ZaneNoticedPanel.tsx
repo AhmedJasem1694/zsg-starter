@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Lightbulb, AlertTriangle, CheckCircle, Info } from "lucide-react";
 import { getFeedbackPatterns } from "../lib/api";
 import type { ZanePattern } from "../lib/api";
+import { BRAND } from "@/lib/brandCopy";
 
 function PatternIcon({ severity }: { severity: ZanePattern["severity"] }) {
   if (severity === "good")  return <CheckCircle  size={13} className="text-[#1B7A4B] shrink-0 mt-0.5" />;
@@ -28,7 +29,7 @@ export default function ZaneNoticedPanel() {
           <span className="text-sm font-semibold">Patterns detected</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Zane has identified recurring risk patterns across recent reviews.
+          {BRAND} has identified recurring risk patterns across recent reviews.
         </p>
         <div className="space-y-2.5">
           {patterns.map((p, i) => (

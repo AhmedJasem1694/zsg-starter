@@ -9,6 +9,7 @@ import { getDocuments } from "../lib/api";
 import type { UploadedDocument, ReviewResult } from "../lib/types";
 import { CLAUSE_LABELS } from "../lib/types";
 import type { ClauseCategory } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 const INVESTMENT_DOC_TYPES = new Set([
   "TERM_SHEET", "SUBSCRIPTION_AGREEMENT", "SHA", "CONVERTIBLE_NOTE",
@@ -70,7 +71,7 @@ export default function InvestorFlagsPanel() {
           <span className="text-sm font-semibold text-[#FCD34D]">Investor term flags</span>
         </div>
         <p className="text-xs text-[#FCD34D] opacity-80">
-          Zane spotted these investor-unfriendly terms in your investment documents.
+          {BRAND} spotted these investor-unfriendly terms in your investment documents.
         </p>
         <div className="space-y-2">
           {flags.slice(0, 5).map(({ docId, docName, result }) => (

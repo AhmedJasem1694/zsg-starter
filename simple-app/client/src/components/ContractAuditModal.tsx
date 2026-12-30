@@ -6,6 +6,7 @@ import {
 import { getContractAudit, type ContractAuditEvent } from "../lib/api";
 import { formatDateTime } from "../lib/dateUtils";
 import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Per-contract audit history modal ──────────────────────────────────────────
 // Chronological timeline of everything that happened to one agreement: what
@@ -45,7 +46,7 @@ function present(e: ContractAuditEvent): EventPresentation {
         lines: [str(d.originalName) ?? ""].filter(Boolean) as string[],
       };
     case "review_started":
-      return { icon: <Play size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: "Zane review started", lines: [] };
+      return { icon: <Play size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: `${BRAND} review started`, lines: [] };
     case "pii_anonymisation_started":
       return { icon: <ShieldCheck size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: "PII anonymisation started", lines: [] };
     case "pii_anonymisation_completed":
@@ -68,7 +69,7 @@ function present(e: ContractAuditEvent): EventPresentation {
       return {
         icon: <Tag size={13} className={rag === "RED" ? "text-[#A32D2D]" : rag === "AMBER" ? "text-[#854F0B]" : rag === "GREEN" ? "text-[#1B7A4B]" : "text-[#64748B]"} />,
         iconBg: rag === "RED" ? "bg-[#FCEBEB]" : rag === "AMBER" ? "bg-[#FAEEDA]" : rag === "GREEN" ? "bg-[#E7F6EE]" : "bg-[#F1F5F9]",
-        title: `Zane assessed ${clause ?? "a clause"}`,
+        title: `${BRAND} assessed ${clause ?? "a clause"}`,
         lines: [
           d.escalationRequired ? `Escalation required${e.escalationTrigger ? `: ${e.escalationTrigger}` : ""}` : "",
           str(d.confidenceLabel) ? `Confidence: ${str(d.confidenceLabel)}` : "",
@@ -84,7 +85,7 @@ function present(e: ContractAuditEvent): EventPresentation {
     case "review_completed":
       return {
         icon: <CheckCircle size={13} className="text-[#1B7A4B]" />, iconBg: "bg-[#E7F6EE]",
-        title: "Zane review completed",
+        title: `${BRAND} review completed`,
         lines: [
           [typeof d.redCount === "number" ? `${d.redCount} red` : "", typeof d.amberCount === "number" ? `${d.amberCount} amber` : "", typeof d.greenCount === "number" ? `${d.greenCount} green` : ""].filter(Boolean).join(", "),
         ].filter(Boolean) as string[],
@@ -96,7 +97,7 @@ function present(e: ContractAuditEvent): EventPresentation {
         lines: [str(d.error) ?? ""].filter(Boolean) as string[],
       };
     case "feedback_accepted":
-      return { icon: <CheckCircle size={13} className="text-[#1B7A4B]" />, iconBg: "bg-[#E7F6EE]", title: `Accepted Zane's recommendation${clause ? ` on ${clause}` : ""}`, lines: [] };
+      return { icon: <CheckCircle size={13} className="text-[#1B7A4B]" />, iconBg: "bg-[#E7F6EE]", title: `Accepted ${BRAND}'s recommendation${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "feedback_edited":
       return { icon: <MessageSquare size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `Edited the suggested language${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "feedback_escalated":
@@ -104,7 +105,7 @@ function present(e: ContractAuditEvent): EventPresentation {
     case "feedback_dismissed":
       return { icon: <XCircle size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: `Dismissed the flag${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "teach_zane_correction":
-      return { icon: <GraduationCap size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `Analysis corrected via Teach Zane${clause ? ` on ${clause}` : ""}`, lines: [] };
+      return { icon: <GraduationCap size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `Analysis corrected via Teach ${BRAND}${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "false_positive_marked":
       return { icon: <Flag size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: `Marked as false positive${clause ? `: ${clause}` : ""}`, lines: [] };
     case "contract_outcome_captured":
@@ -119,7 +120,7 @@ function present(e: ContractAuditEvent): EventPresentation {
       const reasonCat = str(d.reasonCategory);
       return {
         icon: <MessageSquare size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]",
-        title: `Decision${clause ? ` on ${clause}` : ""}: ${action ?? "recorded"}${str(d.zaneRecommendation) ? ` (Zane recommended ${str(d.zaneRecommendation)})` : ""}`,
+        title: `Decision${clause ? ` on ${clause}` : ""}: ${action ?? "recorded"}${str(d.zaneRecommendation) ? ` (${BRAND} recommended ${str(d.zaneRecommendation)})` : ""}`,
         lines: [
           str(d.finalPosition) ? `Position: ${str(d.finalPosition)}` : "",
           reasonCat ? `Reason: ${reasonCat}${reason ? ` - ${reason}` : ""}` : reason ? `Reason: ${reason}` : "",

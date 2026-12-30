@@ -7,6 +7,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Brain, TrendingDown, TrendingUp, Activity } from "lucide-react";
 import { getAccumulationProgress } from "../lib/api";
+import { BRAND } from "@/lib/brandCopy";
 
 export default function AccumulationCard() {
   const { data, isLoading } = useQuery({
@@ -20,7 +21,7 @@ export default function AccumulationCard() {
       <div className="card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Brain size={14} className="text-[#2563EB]" />
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Zane learning</span>
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{BRAND} learning</span>
         </div>
         <div className="h-20 flex items-center justify-center text-xs text-muted-foreground">Loading…</div>
       </div>
@@ -48,7 +49,7 @@ export default function AccumulationCard() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Brain size={14} className="text-[#2563EB]" />
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Zane learning</span>
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{BRAND} learning</span>
         </div>
         {overrideRate !== undefined && (
           <div className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border ${
@@ -85,7 +86,7 @@ export default function AccumulationCard() {
             </span>
             {" "}this month vs {overrideRatePrev}% last month
             {overrideImproving
-              ? " - Zane is learning"
+              ? ` - ${BRAND} is learning`
               : " - calibration needed"}
           </span>
         </div>
@@ -100,7 +101,7 @@ export default function AccumulationCard() {
 
       {!hasInsight && contractsReviewed === 0 && (
         <div className="text-xs text-muted-foreground italic">
-          Upload and review contracts to start building Zane's understanding of your negotiation patterns.
+          Upload and review contracts to start building {BRAND}'s understanding of your negotiation patterns.
         </div>
       )}
     </div>
