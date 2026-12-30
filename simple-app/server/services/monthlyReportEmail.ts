@@ -31,16 +31,35 @@ import {
   type ReportSection,
 } from "../../shared/monthlyReport.js";
 import { FIGURES } from "../../shared/figures.js";
+import { BRANDS, FALLBACK_BRAND, type BrandId } from "../../shared/brand.js";
 
-const INK = "#0B1220";
-const MUTED = "#64748B";
-const FAINT = "#94A3B8";
-const RULE = "#E2E8F0";
-const HAIRLINE = "#F1F5F9";
-const COBALT = "#2563EB";
-const RED = "#DC2626";
-const AMBER = "#D97706";
-const GREEN = "#16A34A";
+/**
+ * Named per role, resolved per brand. These were module constants, which is
+ * the right shape for one brand and the wrong one for two: a constant cannot
+ * know which brand the report is for, and this report is sent on a schedule
+ * to whichever companies hold the package.
+ */
+let INK: string, MUTED: string, FAINT: string, RULE: string, HAIRLINE: string;
+let COBALT: string, RED: string, AMBER: string, GREEN: string;
+let PAPER: string, SURFACE: string, ON_INK: string, ON_ACCENT: string;
+
+/**
+ * Binds the palette for one render.
+ *
+ * Module bindings rather than a parameter threaded through seven small
+ * helpers, which is safe here and only here: renderMonthlyReportEmail builds
+ * its HTML synchronously with no await, so no second render can interleave
+ * between this call and the string it returns. Anything that adds an await to
+ * that function has to pass the palette explicitly instead.
+ */
+function usePalette(brandId: BrandId): void {
+  const C = BRANDS[brandId].email;
+  INK = C.ink; MUTED = C.muted; FAINT = C.faint; RULE = C.rule; HAIRLINE = C.rule;
+  COBALT = C.accent; RED = C.red; AMBER = C.amber; GREEN = C.green;
+  PAPER = C.paper; SURFACE = C.surface; ON_INK = C.onInk; ON_ACCENT = C.onAccent;
+}
+usePalette(FALLBACK_BRAND);
+
 
 const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -58,7 +77,7 @@ function statCell(label: string, value: string, accent = INK): string {
 }
 
 function heading(text: string): string {
-  return `<tr><td style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:600;color:#334155;padding:26px 0 10px;">${esc(text)}</td></tr>`;
+  return `<tr><td style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:600;color:${INK};padding:26px 0 10px;">${esc(text)}</td></tr>`;
 }
 
 function th(text: string, align: "left" | "right" = "left"): string {
@@ -97,6 +116,7 @@ export function renderMonthlyReportEmail(
   model: MonthlyReportModel,
   appOrigin: string,
 ): RenderedReportEmail {
+  usePalette(model.brandId);
   const portfolioUrl = `${appOrigin}/portfolio`;
 
   const escalationBody = model.escalations.length
@@ -162,11 +182,11 @@ export function renderMonthlyReportEmail(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(model.reportTitle)}</title>
 </head>
-<body style="margin:0;padding:0;background:#F8FAFC;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F8FAFC;">
+<body style="margin:0;padding:0;background:${PAPER};">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PAPER};">
 <tr><td align="center" style="padding:24px 12px;">
 
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640" style="max-width:640px;width:100%;background:#FFFFFF;border-radius:12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640" style="max-width:640px;width:100%;background:${SURFACE};border-radius:12px;">
 <tr><td style="padding:28px 28px 32px;">
 
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
@@ -201,7 +221,7 @@ export function renderMonthlyReportEmail(
     ${model.sections.map((s) => SECTIONS[s]).join("\n\n")}
 
     <tr><td style="padding:28px 0 0;">
-      <a href="${esc(portfolioUrl)}" style="font-family:${FONT};font-size:13px;font-weight:600;color:#FFFFFF;background:${COBALT};border-radius:8px;padding:11px 18px;text-decoration:none;display:inline-block;">Open the portfolio in ${esc(model.brandName)}</a>
+      <a href="${esc(portfolioUrl)}" style="font-family:${FONT};font-size:13px;font-weight:600;color:${ON_ACCENT};background:${COBALT};border-radius:8px;padding:11px 18px;text-decoration:none;display:inline-block;">Open the portfolio in ${esc(model.brandName)}</a>
     </td></tr>
 
     <tr><td style="padding:28px 0 0;border-top:1px solid ${RULE};margin-top:32px;">

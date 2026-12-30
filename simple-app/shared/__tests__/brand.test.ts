@@ -240,3 +240,66 @@ describe("themes", () => {
     expect(new Set(themes).size).toBe(themes.length);
   });
 });
+
+describe("the email palette", () => {
+  /**
+   * Mail and exports cannot read the theme: an email client ignores custom
+   * properties and an export opens with none of the application's CSS. So the
+   * colours are literal, and the only safe place for a literal brand colour is
+   * here beside the brand it belongs to. Six renderers carried 137 of them,
+   * drifted into three different reds and a teal that exists nowhere else.
+   *
+   * These are the pairs that actually appear in the markup. Checked here
+   * rather than by eye, because the drift was invisible until it was collected
+   * into one table: #D97706 on #FFFBEB had been 3.07:1 since the first email.
+   */
+  const luminance = (hex: string) => {
+    const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+  };
+  const ratio = (a: string, b: string) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x! + 0.05) / (y! + 0.05);
+  };
+
+  const PAIRS: Array<[keyof typeof BRANDS.legal.email, keyof typeof BRANDS.legal.email, number]> = [
+    ["onInk", "ink", 4.5],
+    ["onInkMuted", "ink", 4.5],
+    ["text", "surface", 4.5],
+    ["muted", "surface", 4.5],
+    ["faint", "surface", 4.5],
+    // The escalation email puts its labels on a paper-coloured box inside the
+    // card, so faint has two grounds and has to clear both.
+    ["faint", "paper", 4.5],
+    ["text", "paper", 4.5],
+    ["muted", "paper", 4.5],
+    ["onAccent", "accent", 4.5],
+    ["red", "redSurface", 4.5],
+    ["amber", "amberSurface", 4.5],
+    ["green", "greenSurface", 4.5],
+  ];
+
+  it("reads at AA on every pair the markup puts together", () => {
+    const failures: string[] = [];
+    for (const [id, b] of Object.entries(BRANDS)) {
+      for (const [fg, bg, min] of PAIRS) {
+        const r = ratio(b.email[fg], b.email[bg]);
+        if (r < min) failures.push(`${id}: ${fg} on ${bg} is ${r.toFixed(2)}:1`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("declares every role on every brand, as a valid hex", () => {
+    // A missing role is an empty style value, which an email client renders as
+    // inherited or as nothing at all, with no error anywhere.
+    const roles = Object.keys(BRANDS.legal.email);
+    for (const [id, b] of Object.entries(BRANDS)) {
+      expect(Object.keys(b.email).sort(), `${id} declares different roles`).toEqual(roles.sort());
+      for (const [role, value] of Object.entries(b.email)) {
+        expect(value, `${id}.${role}`).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      }
+    }
+  });
+});

@@ -24,6 +24,7 @@ import { FIGURES } from "../../../shared/figures";
 import type { getPortfolio, ApprovalListItem } from "./api";
 import type { UploadedDocument } from "./types";
 import { brand } from "./brand";
+import { BRANDS } from "../../../shared/brand";
 import type { PackageId } from "../../../shared/brand";
 
 type PortfolioData = NonNullable<Awaited<ReturnType<typeof getPortfolio>>>;
@@ -52,6 +53,7 @@ export function exportMonthlyReport(opts: {
     // exported from the business host must not arrive headed with the other
     // brand. Read from the server-injected brand, never from the hostname.
     brandName: brand().name,
+    brandId: brand().id,
     ...(opts.package ? { package: opts.package } : {}),
   });
 
@@ -73,7 +75,10 @@ export function exportMonthlyReport(opts: {
  *                about:blank and silently falls back.
  */
 function renderPrintableReport(model: MonthlyReportModel, origin: string): string {
-  const stat = (label: string, value: string, accent = "#0B1220") =>
+  // Exports open with none of the application's CSS, so they carry literal
+  // values. The values come from the brand, which is where they are allowed.
+  const C = BRANDS[model.brandId].email;
+  const stat = (label: string, value: string, accent = C.ink) =>
     `<div class="stat"><div class="stat-v" style="color:${accent}">${esc(value)}</div><div class="stat-l">${esc(label)}</div></div>`;
 
   const escalationRows = model.escalations.length
@@ -148,26 +153,26 @@ function renderPrintableReport(model: MonthlyReportModel, origin: string): strin
 
   @page { margin: 18mm; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0B1220; margin: 0; line-height: 1.5; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: ${C.ink}; margin: 0; line-height: 1.5; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 8px 0 40px; }
-  header { border-bottom: 2px solid #2563EB; padding-bottom: 14px; margin-bottom: 22px; }
-  .brand { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #2563EB; font-weight: 700; }
+  header { border-bottom: 2px solid ${C.accent}; padding-bottom: 14px; margin-bottom: 22px; }
+  .brand { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: ${C.accent}; font-weight: 700; }
   h1 { font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; margin: 6px 0 2px; font-weight: 600; letter-spacing: -0.01em; }
-  .sub { color: #64748B; font-size: 13px; }
-  h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; text-transform: none; letter-spacing: 0; color: #334155; margin: 26px 0 10px; font-weight: 600; }
+  .sub { color: ${C.muted}; font-size: 13px; }
+  h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; text-transform: none; letter-spacing: 0; color: ${C.text}; margin: 26px 0 10px; font-weight: 600; }
   .stats { display: flex; flex-wrap: wrap; gap: 14px; }
-  .stat { flex: 1; min-width: 130px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; }
+  .stat { flex: 1; min-width: 130px; border: 1px solid ${C.rule}; border-radius: 10px; padding: 12px 14px; }
   .stat-v { font-size: 20px; font-weight: 700; }
-  .stat-l { font-size: 11px; color: #64748B; margin-top: 3px; }
+  .stat-l { font-size: 11px; color: ${C.muted}; margin-top: 3px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #94A3B8; border-bottom: 1px solid #E2E8F0; padding: 7px 8px; font-weight: 600; }
-  td { padding: 8px; border-bottom: 1px solid #F1F5F9; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: ${C.faint}; border-bottom: 1px solid ${C.rule}; padding: 7px 8px; font-weight: 600; }
+  td { padding: 8px; border-bottom: 1px solid ${C.rule}; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.muted, .muted { color: #94A3B8; }
+  td.muted, .muted { color: ${C.faint}; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
-  .defs { margin: 10px 0 0; font-size: 10.5px; color: #64748B; line-height: 1.55; }
-  .defs strong { color: #334155; font-weight: 600; }
-  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #94A3B8; }
+  .defs { margin: 10px 0 0; font-size: 10.5px; color: ${C.muted}; line-height: 1.55; }
+  .defs strong { color: ${C.text}; font-weight: 600; }
+  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid ${C.rule}; font-size: 11px; color: ${C.faint}; }
 </style></head>
 <body><div class="wrap">
   <header>
@@ -179,9 +184,9 @@ function renderPrintableReport(model: MonthlyReportModel, origin: string): strin
   <h2>The month at a glance</h2>
   <div class="stats">
     ${stat(`Contracts reviewed in ${esc(model.monthLabel)}`, String(model.reviewedCount))}
-    ${stat(FIGURES.valueAtRisk.label, money(model.figures.valueAtRisk.value), model.figures.valueAtRisk.value > 0 ? "#DC2626" : "#16A34A")}
-    ${stat(FIGURES.concessions.label, money(model.figures.concessions.value), model.figures.concessions.value > 0 ? "#D97706" : "#16A34A")}
-    ${stat("Escalations raised this month", String(model.escalationsRaised), model.escalationsRaised > 0 ? "#D97706" : "#16A34A")}
+    ${stat(FIGURES.valueAtRisk.label, money(model.figures.valueAtRisk.value), model.figures.valueAtRisk.value > 0 ? "${C.red}" : "${C.green}")}
+    ${stat(FIGURES.concessions.label, money(model.figures.concessions.value), model.figures.concessions.value > 0 ? "${C.amber}" : "${C.green}")}
+    ${stat("Escalations raised this month", String(model.escalationsRaised), model.escalationsRaised > 0 ? "${C.amber}" : "${C.green}")}
     ${stat("Renewals due next quarter", String(model.renewalsDueCount))}
   </div>
   <p class="defs">

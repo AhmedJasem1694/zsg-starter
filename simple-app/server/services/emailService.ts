@@ -543,26 +543,34 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
 
   const brandId = p.brandId ?? FALLBACK_BRAND;
   const brandName = BRANDS[brandId].name;
+  /**
+   * The palette, from the brand. This email was painted in Zane's navy and a
+   * teal that appears nowhere else in the product, including in Zane's own
+   * other emails, which use the cobalt accent. Unifying on the brand's accent
+   * changes the legal escalation email from teal to cobalt and makes it agree
+   * with the rest of its brand.
+   */
+  const C = BRANDS[brandId].email;
   // baseUrl() took no argument here, so every escalation link pointed at the
   // legal brand's domain whichever brand the company belongs to.
   const reviewUrl = `${baseUrl(brandId)}/review/${p.documentId}`;
-  const accent    = p.ragStatus === "RED" ? "#dc2626" : "#d97706";
-  const accentBg  = p.ragStatus === "RED" ? "#fef2f2" : "#fffbeb";
-  const accentBorder = p.ragStatus === "RED" ? "#fecaca" : "#fde68a";
+  const accent    = p.ragStatus === "RED" ? C.red : C.amber;
+  const accentBg  = p.ragStatus === "RED" ? C.redSurface : C.amberSurface;
+  const accentBorder = p.ragStatus === "RED" ? C.redRule : C.amberRule;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;">
-<div style="max-width:580px;margin:40px auto 60px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden;">
+<body style="margin:0;padding:0;background:${C.paper};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;">
+<div style="max-width:580px;margin:40px auto 60px;background:${C.surface};border-radius:12px;border:1px solid ${C.rule};overflow:hidden;">
 
   <!-- Header -->
-  <div style="background:#0f172a;padding:22px 28px;display:flex;align-items:center;gap:10px;">
-    <div style="width:30px;height:30px;background:#0d9488;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;">
-      <span style="color:#fff;font-weight:700;font-size:13px;">M</span>
+  <div style="background:${C.ink};padding:22px 28px;display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:${C.accent};border-radius:7px;display:inline-flex;align-items:center;justify-content:center;">
+      <span style="color:${C.onAccent};font-weight:700;font-size:13px;">${brandName.charAt(0)}</span>
     </div>
-    <span style="color:#fff;font-weight:600;font-size:15px;margin-left:2px;">${brandName}</span>
-    <span style="color:rgba(255,255,255,0.3);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:6px;">Legal Decision Engine</span>
+    <span style="color:${C.onInk};font-weight:600;font-size:15px;margin-left:2px;">${brandName}</span>
+    <span style="color:${C.onInkMuted};font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:6px;">${BRANDS[brandId].tagline}</span>
   </div>
 
   <!-- Alert strip -->
@@ -573,43 +581,43 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
 
   <!-- Body -->
   <div style="padding:28px 28px 24px;">
-    <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi ${p.to.name},</p>
-    <p style="margin:0 0 24px;font-size:14px;color:#1e293b;line-height:1.65;">
+    <p style="margin:0 0 6px;font-size:14px;color:${C.muted};">Hi ${p.to.name},</p>
+    <p style="margin:0 0 24px;font-size:14px;color:${C.text};line-height:1.65;">
       ${brandName} has reviewed <strong>${p.contractName}</strong> and flagged a clause that requires your sign-off before the team can proceed.
     </p>
 
     <!-- Clause detail card -->
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:20px;margin-bottom:24px;">
+    <div style="background:${C.paper};border:1px solid ${C.rule};border-radius:8px;padding:20px;margin-bottom:24px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <span style="font-size:13px;font-weight:700;color:#0f172a;">${p.clauseLabel}</span>
+        <span style="font-size:13px;font-weight:700;color:${C.ink};">${p.clauseLabel}</span>
         <span style="font-size:11px;font-weight:700;color:${accent};background:${accentBg};border:1px solid ${accentBorder};border-radius:4px;padding:3px 8px;">${p.ragStatus}</span>
       </div>
 
       <div style="margin-bottom:14px;">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:5px;">Why escalation is required</div>
-        <div style="font-size:13px;color:#1e293b;line-height:1.6;">${p.escalationTrigger}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:${C.faint};margin-bottom:5px;">Why escalation is required</div>
+        <div style="font-size:13px;color:${C.text};line-height:1.6;">${p.escalationTrigger}</div>
       </div>
 
       <div style="margin-bottom:14px;">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:5px;">Recommended action</div>
-        <div style="font-size:13px;color:#1e293b;line-height:1.6;">${p.recommendedAction}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:${C.faint};margin-bottom:5px;">Recommended action</div>
+        <div style="font-size:13px;color:${C.text};line-height:1.6;">${p.recommendedAction}</div>
       </div>
 
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:5px;">Plain English summary</div>
-        <div style="font-size:13px;color:#475569;line-height:1.65;">${p.businessSummary}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:${C.faint};margin-bottom:5px;">Plain English summary</div>
+        <div style="font-size:13px;color:${C.text};line-height:1.65;">${p.businessSummary}</div>
       </div>
     </div>
 
     <!-- CTA -->
     <a href="${reviewUrl}"
-       style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:13px 26px;border-radius:8px;margin-bottom:28px;">
+       style="display:inline-block;background:${C.accent};color:${C.onAccent};text-decoration:none;font-weight:600;font-size:14px;padding:13px 26px;border-radius:8px;margin-bottom:28px;">
       Review in ${brandName} &rarr;
     </a>
 
     <!-- Footer -->
-    <div style="border-top:1px solid #f1f5f9;padding-top:18px;">
-      <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">
+    <div style="border-top:1px solid ${C.rule};padding-top:18px;">
+      <p style="margin:0;font-size:12px;color:${C.faint};line-height:1.6;">
         This notification was sent by ${brandName} on behalf of <strong>${p.companyName}</strong>.
         You are receiving it because you are listed as an approver in their escalation matrix.
         To update your notification preferences, contact your ${brandName} administrator.

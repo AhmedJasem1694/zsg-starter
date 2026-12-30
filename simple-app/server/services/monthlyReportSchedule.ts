@@ -374,6 +374,7 @@ export async function buildReportFor(
     generatedAt,
     package: pkg,
     brandName: BRANDS[brandForPackage(pkg)].name,
+    brandId: brandForPackage(pkg),
   });
 }
 

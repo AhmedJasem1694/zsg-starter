@@ -136,6 +136,8 @@ export interface Brand {
    * scripts/capture-hero.ts, which writes both the 2x file named here and the
    * 1440-wide companion that `heroImage1440` names.
    */
+  /** Colours for mail and exports, which cannot read the theme. */
+  email: EmailPalette;
   heroImage: string;
   heroImage1440: string;
   /** What the capture actually shows. Read by a screen reader, so it is not a caption. */
@@ -175,6 +177,41 @@ export const BRANDS: Record<BrandId, Brand> = {
     title: "Zane: know what your company has signed, who approved it, and why",
     description:
       "Zane records what your company has signed, who approved it and why, so that what the business committed to and what it gave away can be read off the contracts themselves.",
+    /**
+     * Zane's email values, taken from the renderers it replaced, with four
+     * corrected.
+     *
+     * The renderers had drifted apart: the escalation email used a teal that
+     * appears nowhere else in the product, and three different reds, ambers
+     * and greens were in use across the three mails. Collapsing them onto one
+     * palette exposed that the surviving values do not read: #D97706 on
+     * #FFFBEB is 3.07:1 and #94A3B8 on white is 2.56:1, both well under AA for
+     * text, and both had been there since the first email shipped. They are
+     * darkened to the nearest value that clears 4.5:1 rather than carried
+     * forward, since this pass is changing these files anyway.
+     */
+    email: {
+      ink: "#0B1020",
+      onInk: "#FFFFFF",
+      paper: "#F8FAFC",
+      surface: "#FFFFFF",
+      text: "#334155",
+      muted: "#64748B",
+      faint: "#687381",
+      onInkMuted: "#94A3B8",
+      rule: "#E2E8F0",
+      accent: "#2563EB",
+      onAccent: "#FFFFFF",
+      red: "#D52525",
+      redSurface: "#FEF2F2",
+      redRule: "#FECACA",
+      amber: "#AF6005",
+      amberSurface: "#FFFBEB",
+      amberRule: "#FDE68A",
+      green: "#12843C",
+      greenSurface: "#F0FDF4",
+      greenRule: "#BBF7D0",
+    },
     heroImage: "/images/hero-portfolio.webp",
     heroImage1440: "/images/hero-portfolio-1440.webp",
     heroImageAlt:
@@ -225,6 +262,34 @@ export const BRANDS: Record<BrandId, Brand> = {
     title: "Vidimus: know what your company has signed, who approved it, and why",
     description:
       "Vidimus records what your company has signed, who approved it and why. Every commitment, every concession, every signature, on one record.",
+    /**
+     * The same roles in Vidimus's palette, taken from themes/vidimus.css so an
+     * email and the application it links to are the same product. The severity
+     * values are the contrast-corrected ones: amber on a tint is 4.86:1 here,
+     * where Zane's #D97706 on #FFFBEB would be 2.9:1 and unreadable on paper.
+     */
+    email: {
+      ink: "#6E5338",
+      onInk: "#EFE6D6",
+      paper: "#EFE6D6",
+      surface: "#FBF7F0",
+      text: "#2A231C",
+      muted: "#746554",
+      faint: "#726657",
+      onInkMuted: "#D9CDB9",
+      rule: "#DFD4C4",
+      accent: "#0F2E2A",
+      onAccent: "#FBF7F0",
+      red: "#B63F2D",
+      redSurface: "#F7E7E3",
+      redRule: "#E8CDC6",
+      amber: "#8A5F13",
+      amberSurface: "#F7EDDC",
+      amberRule: "#E6D4B4",
+      green: "#2B7449",
+      greenSurface: "#E4F0E8",
+      greenRule: "#C6DECF",
+    },
     heroImage: "/images/hero-portfolio-business.webp",
     heroImage1440: "/images/hero-portfolio-business-1440.webp",
     heroImageAlt:
@@ -317,6 +382,62 @@ export function resolveBrand(host: string | undefined | null): Brand {
  * shipping them would put a working mailbox in the bundle for a scraper to
  * find. The support address is public anyway, so it stays.
  */
+
+/**
+ * The colours an email or an exported document is painted with.
+ *
+ * Email and print cannot read the theme. An email client strips <style>,
+ * ignores @font-face and does not implement custom properties, and an export
+ * opens in a window with none of the application's CSS, so both renderers
+ * carry literal values. That is why these are here: brand.ts and the theme
+ * files are the two places a brand colour is allowed to live, and a hex code
+ * in a renderer is correct for the brand it was picked for and wrong for the
+ * other one. Six renderers carried 137 of them.
+ *
+ * Roles rather than colours, so a renderer names what a value is for and never
+ * what it looks like.
+ */
+export interface EmailPalette {
+  /** The masthead band. Deep on both brands, though "deep" differs. */
+  ink: string;
+  /** Text on `ink`. */
+  onInk: string;
+  /** Behind the card. */
+  paper: string;
+  /** The card itself. */
+  surface: string;
+  /** Body copy. */
+  text: string;
+  /** Secondary copy: labels, captions, the footer. */
+  muted: string;
+  /** Tertiary copy on `surface`: captions, the small print under a figure. */
+  faint: string;
+  /**
+   * Tertiary copy on `ink`, which is a different problem and needs its own
+   * value. One token served both while there was one brand, because Zane's
+   * #94A3B8 happens to read on white and on near-black alike. The same trick
+   * does not work on a mid-brown masthead: the equivalent sand grey measured
+   * 2.12:1 there.
+   */
+  onInkMuted: string;
+  /** Hairlines. */
+  rule: string;
+  /** The one button. */
+  accent: string;
+  /** Text on `accent`. */
+  onAccent: string;
+  /** RAG, as foreground, tint and hairline. */
+  red: string;
+  redSurface: string;
+  redRule: string;
+  amber: string;
+  amberSurface: string;
+  amberRule: string;
+  green: string;
+  greenSurface: string;
+  greenRule: string;
+}
+
 export type PublicBrand = Omit<
   Brand,
   "fromAddress" | "replyTo" | "cookieDomain" | "hosts"

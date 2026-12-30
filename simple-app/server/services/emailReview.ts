@@ -96,7 +96,8 @@ interface ResultSummary {
   escalations: PBRecord[];
 }
 
-export function buildSummary(results: PBRecord[], founder: boolean): ResultSummary {
+export function buildSummary(results: PBRecord[], founder: boolean, brandId: BrandId = FALLBACK_BRAND): ResultSummary {
+  const C = BRANDS[brandId].email;
   const present = results.filter((r) => !r["isAbsent"]);
   const criticalAbsent = results.filter((r) => r["isAbsent"] && r["missingSeverity"] === "CRITICAL");
   const considered = [...present, ...criticalAbsent];
@@ -111,7 +112,7 @@ export function buildSummary(results: PBRecord[], founder: boolean): ResultSumma
   } else {
     verdictLabel = hasRed ? "High risk, do not sign as-is" : hasAmber ? "Negotiate before signing" : "Clean, safe to sign";
   }
-  verdictColor = hasRed ? "#B91C1C" : hasAmber ? "#B45309" : "#15803D";
+  verdictColor = hasRed ? C.red : hasAmber ? C.amber : C.green;
 
   // Top issues: RED then AMBER, by urgency.
   const issues = considered
@@ -144,20 +145,23 @@ export function buildResultHtml(opts: {
   filename: string; verdict: ResultSummary; founder: boolean; reviewUrl: string; counterpartyNote?: string;
   /** Who is writing. Same resolution as buildResultText beside it. */
   brandName?: string;
+  /** Which brand's palette to paint with. Mail cannot read the theme. */
+  brandId?: BrandId;
 }): string {
   const { filename, verdict, founder, reviewUrl, counterpartyNote } = opts;
   const brandName = esc(opts.brandName ?? BRANDS[FALLBACK_BRAND].name);
+  const C = BRANDS[(opts.brandId ?? FALLBACK_BRAND) as BrandId].email;
   const issueBlocks = verdict.issues.map((r, i) => {
     const { why, action } = issueText(r, founder);
     const tag = r["ragStatus"] === "RED" ? "RED" : "AMBER";
-    const tagColor = r["ragStatus"] === "RED" ? "#B91C1C" : "#B45309";
+    const tagColor = r["ragStatus"] === "RED" ? C.red : C.amber;
     return `
       <tr><td style="padding:0 28px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E8F0;border-radius:10px;margin-bottom:12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.rule};border-radius:10px;margin-bottom:12px;">
           <tr><td style="padding:14px 16px;">
             <div style="font-size:11px;font-weight:700;letter-spacing:0.04em;color:${tagColor};text-transform:uppercase;">${esc(tag)} · ${esc(clauseLabel(r["clauseCategory"]))}</div>
-            <div style="font-size:14px;color:#0B1020;line-height:1.5;margin-top:6px;">${esc(why)}</div>
-            ${action ? `<div style="font-size:13px;color:#475569;line-height:1.5;margin-top:8px;"><strong style="color:#0B1020;">${founder ? "Ask for:" : "Recommended:"}</strong> ${esc(action)}</div>` : ""}
+            <div style="font-size:14px;color:${C.ink};line-height:1.5;margin-top:6px;">${esc(why)}</div>
+            ${action ? `<div style="font-size:13px;color:${C.text};line-height:1.5;margin-top:8px;"><strong style="color:${C.ink};">${founder ? "Ask for:" : "Recommended:"}</strong> ${esc(action)}</div>` : ""}
           </td></tr>
         </table>
       </td></tr>`;
@@ -165,45 +169,45 @@ export function buildResultHtml(opts: {
 
   const escalationBlock = verdict.escalations.length === 0 ? "" : `
       <tr><td style="padding:8px 28px 0;">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#64748B;text-transform:uppercase;margin-bottom:6px;">Needs sign-off</div>
-        ${verdict.escalations.map((r) => `<div style="font-size:13px;color:#0B1020;line-height:1.5;margin-bottom:4px;">• ${esc(clauseLabel(r["clauseCategory"]))}: ${esc(r["escalationTrigger"] || "approval required")}</div>`).join("")}
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:${C.muted};text-transform:uppercase;margin-bottom:6px;">Needs sign-off</div>
+        ${verdict.escalations.map((r) => `<div style="font-size:13px;color:${C.ink};line-height:1.5;margin-bottom:4px;">• ${esc(clauseLabel(r["clauseCategory"]))}: ${esc(r["escalationTrigger"] || "approval required")}</div>`).join("")}
       </td></tr>`;
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#FAFAF8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFAF8;"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;margin:32px auto;background:#ffffff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
+<body style="margin:0;padding:0;background:${C.paper};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.paper};"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;margin:32px auto;background:${C.surface};border:1px solid ${C.rule};border-radius:12px;overflow:hidden;">
 
-  <tr><td style="background:#0B1020;padding:20px 28px;">
-    <span style="color:#ffffff;font-weight:700;font-size:16px;">${brandName}</span>
-    <span style="color:#94A3B8;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:8px;">Contract review</span>
+  <tr><td style="background:${C.ink};padding:20px 28px;">
+    <span style="color:${C.onInk};font-weight:700;font-size:16px;">${brandName}</span>
+    <span style="color:${C.onInkMuted};font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:8px;">Contract review</span>
   </td></tr>
 
   <tr><td style="padding:24px 28px 8px;">
-    <div style="font-size:13px;color:#64748B;">${esc(filename)}</div>
-    <div style="display:inline-block;margin-top:10px;padding:7px 14px;border-radius:8px;background:${verdict.verdictColor};color:#ffffff;font-size:14px;font-weight:700;">${esc(verdict.verdictLabel)}</div>
+    <div style="font-size:13px;color:${C.muted};">${esc(filename)}</div>
+    <div style="display:inline-block;margin-top:10px;padding:7px 14px;border-radius:8px;background:${verdict.verdictColor};color:${C.onAccent};font-size:14px;font-weight:700;">${esc(verdict.verdictLabel)}</div>
   </td></tr>
 
-  ${verdict.issues.length > 0 ? `<tr><td style="padding:16px 28px 4px;"><div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#64748B;text-transform:uppercase;">${founder ? "What to watch" : "Top issues"}</div></td></tr>${issueBlocks}` : `<tr><td style="padding:8px 28px;"><div style="font-size:14px;color:#15803D;">No material issues found against your playbook.</div></td></tr>`}
+  ${verdict.issues.length > 0 ? `<tr><td style="padding:16px 28px 4px;"><div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:${C.muted};text-transform:uppercase;">${founder ? "What to watch" : "Top issues"}</div></td></tr>${issueBlocks}` : `<tr><td style="padding:8px 28px;"><div style="font-size:14px;color:${C.green};">No material issues found against your playbook.</div></td></tr>`}
 
   ${escalationBlock}
 
   ${counterpartyNote ? `<tr><td style="padding:12px 28px 0;">
-        <div style="border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;padding:14px 16px;">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#64748B;text-transform:uppercase;margin-bottom:6px;">Counterparty intelligence</div>
-          <div style="font-size:13px;color:#0B1020;line-height:1.6;">${esc(counterpartyNote).replace(/\n/g, "<br>")}</div>
+        <div style="border:1px solid ${C.rule};border-radius:10px;background:${C.paper};padding:14px 16px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:${C.muted};text-transform:uppercase;margin-bottom:6px;">Counterparty intelligence</div>
+          <div style="font-size:13px;color:${C.ink};line-height:1.6;">${esc(counterpartyNote).replace(/\n/g, "<br>")}</div>
         </div>
       </td></tr>` : ""}
 
   <tr><td style="padding:20px 28px 28px;">
-    <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#2563EB;">
-      <a href="${esc(reviewUrl)}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">View full review in ${brandName} →</a>
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:${C.accent};">
+      <a href="${esc(reviewUrl)}" style="display:inline-block;padding:12px 22px;color:${C.onAccent};font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">View full review in ${brandName} →</a>
     </td></tr></table>
   </td></tr>
 
-  <tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0;">
-    <div style="font-size:11px;color:#94A3B8;line-height:1.5;">Reply to this email to ask a follow-up. ${brandName} reviewed this against your company playbook, sector requirements, and applicable regulations.</div>
+  <tr><td style="padding:16px 28px;border-top:1px solid ${C.rule};">
+    <div style="font-size:11px;color:${C.faint};line-height:1.5;">Reply to this email to ask a follow-up. ${brandName} reviewed this against your company playbook, sector requirements, and applicable regulations.</div>
   </td></tr>
 
 </table></td></tr></table></body></html>`;
@@ -340,7 +344,7 @@ export async function processReviewByEmail(input: {
 
   // 3c / 3d. Build and send the result email, in-thread.
   const results = await pb.collection("review_results").getFullList({ filter: `document = "${doc.id}"` }).catch(() => [] as PBRecord[]);
-  const verdict = buildSummary(results, founder);
+  const verdict = buildSummary(results, founder, replyBrandRecord.id);
 
   // 3d: if this contract is with a known counterparty, note their negotiation
   // patterns (built from prior captured threads/contracts) on the review.
@@ -358,7 +362,7 @@ export async function processReviewByEmail(input: {
     .filter((s) => s.trim())
     .join("\n\n");
 
-  const html = buildResultHtml({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote, brandName: replyBrandRecord.name });
+  const html = buildResultHtml({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote, brandName: replyBrandRecord.name, brandId: replyBrandRecord.id });
   const text = buildResultText({ filename: contract.originalName, verdict, founder, reviewUrl, counterpartyNote, brandName: replyBrandRecord.name });
 
   await threadReplyHtml(docCtx, {

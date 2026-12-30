@@ -35,6 +35,8 @@ export function exportBoardPack(opts: {
   // business host headed with the legal brand is the first thing a reader
   // would notice and the last thing they would trust.
   const brandName = brand().name;
+  // Same as the printable report: no stylesheet travels with the export.
+  const C = brand().email;
   /**
    * Defaulted for a payload cached before these shipped. Zeroes read as
    * "nothing to report", which is right for a stale response.
@@ -48,7 +50,7 @@ export function exportBoardPack(opts: {
   const amberClauseCount = data.byContractType.reduce((a, t) => a + (t.amber || 0), 0);
   const deviating = data.byCounterparty.filter((cp) => cp.red > 0);
 
-  const stat = (label: string, value: string, accent = "#0B1220") =>
+  const stat = (label: string, value: string, accent = C.ink) =>
     `<div class="stat"><div class="stat-v" style="color:${accent}">${esc(value)}</div><div class="stat-l">${esc(label)}</div></div>`;
 
   const exposureRow = (label: string, value: number, accent: string) =>
@@ -109,29 +111,29 @@ export function exportBoardPack(opts: {
 
   @page { margin: 18mm; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0B1220; margin: 0; line-height: 1.5; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: ${C.ink}; margin: 0; line-height: 1.5; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 8px 0 40px; }
-  header { border-bottom: 2px solid #2563EB; padding-bottom: 14px; margin-bottom: 22px; }
-  .brand { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #2563EB; font-weight: 700; }
+  header { border-bottom: 2px solid ${C.accent}; padding-bottom: 14px; margin-bottom: 22px; }
+  .brand { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: ${C.accent}; font-weight: 700; }
   h1 { font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; margin: 6px 0 2px; font-weight: 600; letter-spacing: -0.01em; }
-  .sub { color: #64748B; font-size: 13px; }
-  h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; text-transform: none; letter-spacing: 0; color: #334155; margin: 26px 0 10px; font-weight: 600; }
+  .sub { color: ${C.muted}; font-size: 13px; }
+  h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; text-transform: none; letter-spacing: 0; color: ${C.text}; margin: 26px 0 10px; font-weight: 600; }
   .stats { display: flex; flex-wrap: wrap; gap: 14px; }
-  .stat { flex: 1; min-width: 130px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; }
+  .stat { flex: 1; min-width: 130px; border: 1px solid ${C.rule}; border-radius: 10px; padding: 12px 14px; }
   .stat-v { font-size: 20px; font-weight: 700; }
-  .stat-l { font-size: 11px; color: #64748B; margin-top: 3px; }
+  .stat-l { font-size: 11px; color: ${C.muted}; margin-top: 3px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #94A3B8; border-bottom: 1px solid #E2E8F0; padding: 7px 8px; font-weight: 600; }
-  td { padding: 8px; border-bottom: 1px solid #F1F5F9; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: ${C.faint}; border-bottom: 1px solid ${C.rule}; padding: 7px 8px; font-weight: 600; }
+  td { padding: 8px; border-bottom: 1px solid ${C.rule}; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.muted, .muted { color: #94A3B8; }
+  td.muted, .muted { color: ${C.faint}; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
-  .note { margin-top: 26px; border: 1px solid #DBEAFE; background: #F8FAFF; border-radius: 10px; padding: 14px 16px; }
-  .note-h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #2563EB; font-weight: 700; margin-bottom: 5px; }
-  .note p { margin: 0; font-size: 13px; color: #334155; }
-  .defs { margin: 10px 0 18px; font-size: 10.5px; color: #64748B; line-height: 1.55; }
-  .defs strong { color: #334155; font-weight: 600; }
-  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #94A3B8; }
+  .note { margin-top: 26px; border: 1px solid ${C.greenSurface}; background: ${C.paper}; border-radius: 10px; padding: 14px 16px; }
+  .note-h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: ${C.accent}; font-weight: 700; margin-bottom: 5px; }
+  .note p { margin: 0; font-size: 13px; color: ${C.text}; }
+  .defs { margin: 10px 0 18px; font-size: 10.5px; color: ${C.muted}; line-height: 1.55; }
+  .defs strong { color: ${C.text}; font-weight: 600; }
+  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid ${C.rule}; font-size: 11px; color: ${C.faint}; }
 </style></head>
 <body><div class="wrap">
   <header>
@@ -142,20 +144,20 @@ export function exportBoardPack(opts: {
 
   <h2>Exposure by RAG band</h2>
   <table><tbody>
-    ${exposureRow("Red (do not sign / high risk)", data.valueAtRisk.RED, "#DC2626")}
-    ${exposureRow("Amber (negotiate)", data.valueAtRisk.AMBER, "#D97706")}
-    ${exposureRow("Green (acceptable)", data.valueAtRisk.GREEN, "#16A34A")}
+    ${exposureRow("Red (do not sign / high risk)", data.valueAtRisk.RED, "${C.red}")}
+    ${exposureRow("Amber (negotiate)", data.valueAtRisk.AMBER, "${C.amber}")}
+    ${exposureRow("Green (acceptable)", data.valueAtRisk.GREEN, "${C.green}")}
     <tr><td><strong>Total portfolio value</strong></td><td class="num"><strong>${money(data.valueAtRisk.total || data.totalValue)}</strong></td></tr>
   </tbody></table>
 
   <h2>At a glance</h2>
   <div class="stats">
-    ${stat(FIGURES.valueAtRisk.label, money(figures.valueAtRisk.value), figures.valueAtRisk.value > 0 ? "#DC2626" : "#16A34A")}
-    ${stat(FIGURES.concessions.label, money(figures.concessions.value), figures.concessions.value > 0 ? "#D97706" : "#16A34A")}
+    ${stat(FIGURES.valueAtRisk.label, money(figures.valueAtRisk.value), figures.valueAtRisk.value > 0 ? "${C.red}" : "${C.green}")}
+    ${stat(FIGURES.concessions.label, money(figures.concessions.value), figures.concessions.value > 0 ? "${C.amber}" : "${C.green}")}
     ${stat("Contracts reviewed", String(data.totalDocuments))}
-    ${stat("Red clauses", String(data.totalRedResults), "#DC2626")}
-    ${stat("Amber clauses", String(amberClauseCount), "#D97706")}
-    ${stat("Open escalations", String(data.escalationsOpen), data.escalationsOpen > 0 ? "#D97706" : "#16A34A")}
+    ${stat("Red clauses", String(data.totalRedResults), "${C.red}")}
+    ${stat("Amber clauses", String(amberClauseCount), "${C.amber}")}
+    ${stat("Open escalations", String(data.escalationsOpen), data.escalationsOpen > 0 ? "${C.amber}" : "${C.green}")}
   </div>
   <p class="defs">
     <strong>${esc(FIGURES.valueAtRisk.label)}:</strong> ${esc(FIGURES.valueAtRisk.definition)}<br/>

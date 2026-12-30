@@ -229,6 +229,7 @@ export async function processDraftByEmail(input: {
    * who was writing in.
    */
   const replyBrandRecord = await companyBrandRecord(company.id as string);
+  const C = replyBrandRecord.email;
   const fromAddr = (company["inbound_email"] as string) || undefined;
   const replySubject = subject ? `Re: ${subject}` : "Your first draft";
   const companyName = ((company["name"] as string) ?? "").trim() || "Your company";
@@ -340,28 +341,28 @@ export async function processDraftByEmail(input: {
 
   const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;background:#FAFAF8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFAF8;"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;margin:32px auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
-  <tr><td style="background:#0B1020;padding:20px 28px;"><span style="color:#fff;font-weight:700;font-size:16px;">${esc(replyBrandRecord.name)}</span><span style="color:#94A3B8;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:8px;">First draft</span></td></tr>
+<body style="margin:0;padding:0;background:${C.paper};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.paper};"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;margin:32px auto;background:${C.surface};border:1px solid ${C.rule};border-radius:12px;overflow:hidden;">
+  <tr><td style="background:${C.ink};padding:20px 28px;"><span style="color:${C.onInk};font-weight:700;font-size:16px;">${esc(replyBrandRecord.name)}</span><span style="color:${C.onInkMuted};font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-left:8px;">First draft</span></td></tr>
   <tr><td style="padding:24px 28px 8px;">
-    <div style="font-size:15px;color:#0B1020;font-weight:600;">First draft attached: ${esc(content.title)}</div>
-    <div style="font-size:13px;color:#64748B;margin-top:6px;">Built on your playbook:</div>
-    <ul style="margin:8px 0 0;padding-left:20px;color:#0B1020;font-size:14px;line-height:1.6;">
+    <div style="font-size:15px;color:${C.ink};font-weight:600;">First draft attached: ${esc(content.title)}</div>
+    <div style="font-size:13px;color:${C.muted};margin-top:6px;">Built on your playbook:</div>
+    <ul style="margin:8px 0 0;padding-left:20px;color:${C.ink};font-size:14px;line-height:1.6;">
       ${bullets.map((b) => `<li>${esc(b)}</li>`).join("")}
     </ul>
   </td></tr>
   <tr><td style="padding:8px 28px;">
-    <div style="font-size:13px;color:#475569;line-height:1.6;">${esc(toConfirmNote).replace(/\n/g, "<br>")}</div>
+    <div style="font-size:13px;color:${C.text};line-height:1.6;">${esc(toConfirmNote).replace(/\n/g, "<br>")}</div>
   </td></tr>
   ${counterpartyNote ? `<tr><td style="padding:8px 28px;">
-    <div style="border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;padding:14px 16px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#64748B;text-transform:uppercase;margin-bottom:6px;">Counterparty intelligence</div>
-      <div style="font-size:13px;color:#0B1020;line-height:1.6;">${esc(counterpartyNote).replace(/\n/g, "<br>")}</div>
+    <div style="border:1px solid ${C.rule};border-radius:10px;background:${C.paper};padding:14px 16px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:${C.muted};text-transform:uppercase;margin-bottom:6px;">Counterparty intelligence</div>
+      <div style="font-size:13px;color:${C.ink};line-height:1.6;">${esc(counterpartyNote).replace(/\n/g, "<br>")}</div>
     </div>
   </td></tr>` : ""}
-  ${reviewUrl ? `<tr><td style="padding:16px 28px 8px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#2563EB;"><a href="${esc(reviewUrl)}" style="display:inline-block;padding:11px 20px;color:#fff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open in ${esc(replyBrandRecord.name)} Library →</a></td></tr></table></td></tr>` : ""}
-  <tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0;"><div style="font-size:11px;color:#94A3B8;line-height:1.5;">${esc(FOOTER_TEXT(companyName, replyBrandRecord.name))}</div></td></tr>
+  ${reviewUrl ? `<tr><td style="padding:16px 28px 8px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:${C.accent};"><a href="${esc(reviewUrl)}" style="display:inline-block;padding:11px 20px;color:${C.onAccent};font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open in ${esc(replyBrandRecord.name)} Library →</a></td></tr></table></td></tr>` : ""}
+  <tr><td style="padding:16px 28px;border-top:1px solid ${C.rule};"><div style="font-size:11px;color:${C.faint};line-height:1.5;">${esc(FOOTER_TEXT(companyName, replyBrandRecord.name))}</div></td></tr>
 </table></td></tr></table></body></html>`;
 
   await threadReplyHtml(ctx(docId || undefined), {
