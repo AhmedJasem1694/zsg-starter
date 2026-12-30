@@ -528,10 +528,10 @@
   /* ── Type scale ────────────────────────────────────────────────────────
      One scale, applied without exception. */
   .t-page-title    { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; color: #0B1020; }
-  .t-section-label { font-size: 12px; line-height: 1.4;  font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: #64748B; }
-  .t-card-title    { font-size: 15px; line-height: 1.4;  font-weight: 600; color: #0B1020; }
+  .t-section-label { font-size: 12px; line-height: 1.4;  font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--label-ink); }
+  .t-card-title    { font-size: 15px; line-height: 1.4;  font-weight: 600; color: var(--title-ink); }
   .t-body          { font-size: 14px; line-height: 1.55; font-weight: 400; }
-  .t-meta          { font-size: 13px; line-height: 1.5;  color: #64748B; }
+  .t-meta          { font-size: 13px; line-height: 1.5;  color: var(--label-ink); }
   /* Metric figures: aligned digits so columns of numbers read cleanly. */
   .t-metric {
     font-size: 28px; line-height: 1.15; font-weight: 600;

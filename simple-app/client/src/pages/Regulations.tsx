@@ -292,7 +292,7 @@ export default function Regulations() {
                 const cfg = TIER_CONFIG[tier];
                 return (
                   <div key={tier} className="card px-4 py-3 flex items-center gap-3">
-                    <div className={`text-xl font-bold tabular-nums ${tier === "core" ? "text-[#1B7A4B]" : tier === "likely" ? "text-[#854F0B]" : "text-[#64748B]"}`}>
+                    <div className={`text-xl font-bold tabular-nums ${tier === "core" ? "text-[#1B7A4B]" : tier === "likely" ? "text-[#854F0B]" : "text-label-ink"}`}>
                       {count}
                     </div>
                     <div>

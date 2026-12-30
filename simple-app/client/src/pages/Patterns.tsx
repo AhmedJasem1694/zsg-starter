@@ -146,7 +146,7 @@ const SEVERITY_CONFIG: Record<ZanePattern["severity"], {
   },
   info: {
     bg: "#E6F1FB", border: "#E6F1FB",
-    badge: "bg-[#E6F1FB] text-foreground", badgeText: "Monitor",
+    badge: "bg-info-tint text-foreground", badgeText: "Monitor",
     icon: <Info size={14} className="text-foreground shrink-0" />,
   },
 };
@@ -221,7 +221,7 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
             ? `/app/legal/playbook?clause=${pattern.clauseCategory}`
             : "/app/legal/playbook"
           }
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB] hover:text-[#2563EB] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-accent-ink transition-colors"
         >
           <BookOpen size={11} />
           Update playbook position
@@ -245,7 +245,7 @@ function DriftBar({ entry }: { entry: NegotiationDrift }) {
       <div className="flex-1">
         <div className="h-2 bg-muted rounded-full overflow-hidden">
           <div
-            className={`h-full rounded-full ${entry.driftPct >= 75 ? "bg-red-400" : entry.driftPct >= 50 ? "bg-amber-400" : "bg-foreground/30"}`}
+            className={`h-full rounded-full ${entry.driftPct >= 75 ? "bg-bar-red" : entry.driftPct >= 50 ? "bg-bar-amber" : "bg-foreground/30"}`}
             style={{ width: `${entry.driftPct}%` }}
           />
         </div>
@@ -273,7 +273,7 @@ function CounterpartyCard({ cp }: { cp: CounterpartyPattern }) {
         </div>
       </div>
       <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className="h-full bg-red-400 rounded-full" style={{ width: `${redPct}%` }} />
+        <div className="h-full bg-bar-red rounded-full" style={{ width: `${redPct}%` }} />
       </div>
       {cp.acceptedRed > 0 && (
         <div className="mt-2 text-[10px] text-[#854F0B] flex items-center gap-1">
@@ -325,7 +325,7 @@ function OverrideTrendSection() {
             return (
               <div key={entry.month} className="flex-1 flex flex-col items-center gap-1 group relative">
                 <div
-                  className="w-full rounded-t-sm transition-all bg-[#2563EB]/60 group-hover:bg-[#2563EB]"
+                  className="w-full rounded-t-sm transition-all bg-accent-ink/60 group-hover:bg-accent-ink"
                   style={{ height: `${Math.max(height, entry.totalResults > 0 ? 4 : 0)}%` }}
                   title={`${entry.month}: ${entry.overrideRate}% override rate (${entry.overrideCount}/${entry.totalResults})`}
                 />
@@ -525,7 +525,7 @@ export default function Patterns() {
                   <span className="text-center">Reviews</span>
                   <span className="text-center text-[#A32D2D]">Red</span>
                   <span className="text-center text-[#1B7A4B]">Accepted</span>
-                  <span className="text-center text-[#2563EB]">Escalated</span>
+                  <span className="text-center text-accent-ink">Escalated</span>
                 </div>
               </div>
               <div className="divide-y divide-card-border">
@@ -543,7 +543,7 @@ export default function Patterns() {
                     <span className={`text-center text-xs w-16 ${o.accepted > 0 ? "font-medium" : "text-muted-foreground"}`}>
                       {o.accepted || "-"}
                     </span>
-                    <span className={`text-center text-xs w-16 ${o.escalated > 0 ? "text-[#2563EB] font-medium" : "text-muted-foreground"}`}>
+                    <span className={`text-center text-xs w-16 ${o.escalated > 0 ? "text-accent-ink font-medium" : "text-muted-foreground"}`}>
                       {o.escalated || "-"}
                     </span>
                   </div>

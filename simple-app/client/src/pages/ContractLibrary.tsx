@@ -164,7 +164,7 @@ function OutcomePill({ outcome }: { outcome?: string }) {
   }
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
-      outcome === "SIGNED" ? "bg-blue-500/15 text-[#185FA5] border-blue-500/25" : "bg-purple-500/15 text-purple-700 border-purple-500/25"
+      outcome === "SIGNED" ? "bg-blue-500/15 text-info-ink border-blue-500/25" : "bg-purple-500/15 text-purple-700 border-purple-500/25"
     }`}>
       {outcome === "SIGNED" ? "Signed" : "Executed"}
     </span>
@@ -256,7 +256,7 @@ function TableRow({ doc, allDocs, onFolderChange, onAudit }: {
             </span>
           )}
           {doc.source === "email" && (
-            <span title="Received by email" className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-blue-500/10 text-[#185FA5]">
+            <span title="Received by email" className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-blue-500/10 text-info-ink">
               <Mail size={8} /> Email
             </span>
           )}
@@ -291,7 +291,7 @@ function TableRow({ doc, allDocs, onFolderChange, onAudit }: {
       <td className="px-4 py-3 whitespace-nowrap">
         <button
           onClick={(e) => { e.stopPropagation(); onAudit(doc); }}
-          className="text-muted-foreground hover:text-[#0B1020] transition-colors"
+          className="text-muted-foreground hover:text-title-ink transition-colors"
           title="Audit history"
           aria-label={`Audit history for ${doc.originalName ?? "contract"}`}
         >

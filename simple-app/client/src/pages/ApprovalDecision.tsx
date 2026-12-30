@@ -19,7 +19,7 @@ const RAG_PILL: Record<string, string> = {
   RED:   "bg-[#FCEBEB] text-[#A32D2D]",
   AMBER: "bg-[#FAEEDA] text-[#854F0B]",
   GREEN: "bg-[#E7F6EE] text-[#1B7A4B]",
-  GREY:  "bg-[#F1F5F9] text-[#64748B]",
+  GREY:  "bg-[#F1F5F9] text-label-ink",
 };
 
 function fmtValue(value: number | null, currency: string): string {
@@ -94,13 +94,13 @@ export default function ApprovalDecision() {
               <div className="card p-6 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="text-[10px] font-semibold uppercase tracking-widest text-[#64748B]">
+                    <div className="text-[10px] font-semibold uppercase tracking-widest text-label-ink">
                       {roleLabel} approval requested
                     </div>
-                    <h1 className="text-lg font-semibold text-[#0B1020] mt-1 leading-snug">
+                    <h1 className="text-lg font-semibold text-title-ink mt-1 leading-snug">
                       {data.document?.name ?? "Contract no longer in the library"}
                     </h1>
-                    <div className="text-sm text-[#64748B] mt-0.5">
+                    <div className="text-sm text-label-ink mt-0.5">
                       {data.document?.counterpartyName || "Counterparty not identified"}
                       {" · "}{fmtValue(data.document?.contractValue ?? null, data.document?.currency ?? "GBP")}
                     </div>
@@ -116,21 +116,21 @@ export default function ApprovalDecision() {
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[#854F0B] mb-1">
                     Why this needs your approval
                   </div>
-                  <p className="text-sm text-[#0B1020] leading-relaxed">{data.reason || "Routed for approval."}</p>
+                  <p className="text-sm text-title-ink leading-relaxed">{data.reason || "Routed for approval."}</p>
                 </div>
 
                 {data.clause?.plainEnglish && (
                   <div>
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-label-ink mb-1">
                       {clauseName ? `The risk: ${clauseName}` : "The risk"}
                     </div>
-                    <p className="text-sm text-[#0B1020] leading-relaxed">{data.clause.plainEnglish}</p>
+                    <p className="text-sm text-title-ink leading-relaxed">{data.clause.plainEnglish}</p>
                   </div>
                 )}
 
                 {data.playbookPosition?.preferred && (
                   <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-label-ink mb-1">
                       <BookOpen size={11} /> Your playbook position
                     </div>
                     <p className="text-xs text-[#475569] leading-relaxed">{data.playbookPosition.preferred}</p>
@@ -142,12 +142,12 @@ export default function ApprovalDecision() {
                   </div>
                 )}
 
-                <div className="text-[11px] text-[#64748B]">
+                <div className="text-[11px] text-label-ink">
                   Requested {formatDateTime(data.createdAt)}{data.requestedBy ? ` by ${data.requestedBy}` : ""}
                   {data.document && (
                     <>
                       {" · "}
-                      <Link to={`/app/legal/review/${data.document.id}`} className="text-[#2563EB] hover:underline">
+                      <Link to={`/app/legal/review/${data.document.id}`} className="text-accent-ink hover:underline">
                         Open the full review
                       </Link>
                     </>
@@ -162,24 +162,24 @@ export default function ApprovalDecision() {
                     {data.status === "APPROVED"
                       ? <CheckCircle size={16} className="text-[#1B7A4B]" />
                       : <XCircle size={16} className="text-[#A32D2D]" />}
-                    <span className="text-sm font-semibold text-[#0B1020]">
+                    <span className="text-sm font-semibold text-title-ink">
                       {data.status === "APPROVED" ? "Approved" : "Rejected"} by {data.decidedByName || "unknown"} ({ROLE_LABELS[data.deciderRole] ?? data.deciderRole})
                     </span>
                   </div>
-                  <p className="text-sm text-[#64748B] leading-relaxed">{data.decisionReason}</p>
-                  <div className="text-[11px] text-[#64748B] font-mono">{data.decidedAt ? formatDateTime(data.decidedAt) : ""}</div>
+                  <p className="text-sm text-label-ink leading-relaxed">{data.decisionReason}</p>
+                  <div className="text-[11px] text-label-ink font-mono">{data.decidedAt ? formatDateTime(data.decidedAt) : ""}</div>
                 </div>
               ) : (
                 <div className="card p-6 space-y-4">
                   <div>
-                    <label className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <label className="text-[10px] font-semibold uppercase tracking-wider text-label-ink">
                       Your reason (recorded in the audit history)
                     </label>
                     <textarea
                       value={reason}
                       onChange={(e) => { setReason(e.target.value); setError(null); }}
                       placeholder="Why you are approving or rejecting this…"
-                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0B1020] placeholder:text-[#64748B] focus:outline-none focus:border-[#2563EB] min-h-[72px] resize-y"
+                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-title-ink placeholder:text-label-ink focus:outline-none focus:border-accent-ink min-h-[72px] resize-y"
                     />
                   </div>
                   {error && (
@@ -204,7 +204,7 @@ export default function ApprovalDecision() {
                       <XCircle size={13} /> Reject
                     </button>
                     {!reason.trim() && (
-                      <span className="text-[11px] text-[#64748B]">Type a reason to enable the decision.</span>
+                      <span className="text-[11px] text-label-ink">Type a reason to enable the decision.</span>
                     )}
                   </div>
                 </div>

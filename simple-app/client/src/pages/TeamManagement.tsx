@@ -127,7 +127,7 @@ export default function TeamManagement() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <Users size={22} className="text-[#185FA5]" />
+              <Users size={22} className="text-info-ink" />
               <h1 className="text-2xl font-bold">Team</h1>
             </div>
             <p className="text-sm text-muted-foreground">Invite colleagues and track their access to {BRAND}.</p>
@@ -148,7 +148,7 @@ export default function TeamManagement() {
         {/* Invite form */}
         <div className="card p-5 space-y-4">
           <h2 className="text-sm font-semibold flex items-center gap-2">
-            <Mail size={14} className="text-[#185FA5]" />
+            <Mail size={14} className="text-info-ink" />
             Invite team members
           </h2>
 
@@ -174,10 +174,10 @@ export default function TeamManagement() {
                 {pendingEmails.map((email) => (
                   <span
                     key={email}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 border border-blue-500/30 text-[#185FA5] text-xs rounded-full"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 border border-blue-500/30 text-info-ink text-xs rounded-full"
                   >
                     {email}
-                    <button className="hover:text-[#2563EB]" onClick={() => removePendingEmail(email)}>
+                    <button className="hover:text-accent-ink" onClick={() => removePendingEmail(email)}>
                       <X size={11} />
                     </button>
                   </span>
@@ -195,7 +195,7 @@ export default function TeamManagement() {
                   key={role.value}
                   className={`text-left px-3 py-2.5 rounded-lg border transition-colors ${
                     selectedRole === role.value
-                      ? "border-blue-500 bg-blue-500/10 text-[#185FA5]"
+                      ? "border-blue-500 bg-blue-500/10 text-info-ink"
                       : "border-border hover:border-blue-500/40 text-foreground/70"
                   }`}
                   onClick={() => setSelectedRole(role.value)}
@@ -233,7 +233,7 @@ export default function TeamManagement() {
             <div className="divide-y divide-border/50">
               {invites.map((invite) => (
                 <div key={invite.id} className="px-5 py-3 flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-[#185FA5] text-xs font-bold shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-info-ink text-xs font-bold shrink-0">
                     {invite.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -285,15 +285,15 @@ export default function TeamManagement() {
                   className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#F8FAFC] transition-colors group"
                 >
                   <div className="w-7 h-7 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <step.icon size={13} className="text-[#185FA5]" />
+                    <step.icon size={13} className="text-info-ink" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium group-hover:text-[#185FA5] transition-colors">
+                    <div className="text-sm font-medium group-hover:text-info-ink transition-colors">
                       {i + 1}. {step.title}
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5">{step.desc}</div>
                   </div>
-                  <ChevronRight size={14} className="text-muted-foreground group-hover:text-[#185FA5] transition-colors shrink-0 mt-1" />
+                  <ChevronRight size={14} className="text-muted-foreground group-hover:text-info-ink transition-colors shrink-0 mt-1" />
                 </a>
               ))}
 

@@ -299,9 +299,9 @@ export default function FounderDashboard() {
                   <div key={d.id} className="card p-5 space-y-4 border-[#E2E8F0]" style={{ background: "#FFFFFF" }}>
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5">
-                        <Sparkles size={15} className={isStalled ? "text-[#A32D2D]" : "text-[#2563EB]"} />
+                        <Sparkles size={15} className={isStalled ? "text-[#A32D2D]" : "text-accent-ink"} />
                         <div>
-                          <div className="text-sm font-semibold text-[#2563EB]">Reviewing: {d.originalName}</div>
+                          <div className="text-sm font-semibold text-accent-ink">Reviewing: {d.originalName}</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
                             {isStalled ? "Taking longer than expected" : "Usually takes 1 to 3 minutes"}
                           </div>

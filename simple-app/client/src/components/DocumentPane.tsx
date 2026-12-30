@@ -48,16 +48,16 @@ export default function DocumentPane({
   return (
     <div className="rounded-xl border border-[#E7E2D8] bg-[#FBFAF7] flex flex-col overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
       <div className="px-4 py-2.5 border-b border-[#E7E2D8] flex items-center gap-2 shrink-0 bg-[#F5F2EA]">
-        <FileText size={13} className="text-[#64748B]" />
-        <span className="text-xs font-semibold text-[#0B1020]">Document</span>
+        <FileText size={13} className="text-label-ink" />
+        <span className="text-xs font-semibold text-title-ink">Document</span>
         {data?.source === "clauses" && (
-          <span className="text-[10px] text-[#64748B] ml-auto">Extracted passages</span>
+          <span className="text-[10px] text-label-ink ml-auto">Extracted passages</span>
         )}
       </div>
 
       <div ref={scrollRef} className="relative flex-1 min-h-0 overflow-y-auto px-5 py-4">
         {isLoading && (
-          <div className="py-16 text-center text-sm text-[#64748B] flex items-center justify-center gap-2">
+          <div className="py-16 text-center text-sm text-label-ink flex items-center justify-center gap-2">
             <Loader2 size={14} className="animate-spin" /> Loading document…
           </div>
         )}
@@ -65,7 +65,7 @@ export default function DocumentPane({
           <div className="py-16 text-center text-sm text-[#A32D2D]">The document text could not be loaded.</div>
         )}
         {!isLoading && !isError && blocks.length === 0 && (
-          <div className="py-16 text-center text-sm text-[#64748B]">
+          <div className="py-16 text-center text-sm text-label-ink">
             No document text is available for this contract.
           </div>
         )}
@@ -76,7 +76,7 @@ export default function DocumentPane({
               key={b.id}
               ref={(el) => { if (el) blockRefs.current.set(b.id, el); else blockRefs.current.delete(b.id); }}
               className={`text-[13px] leading-relaxed whitespace-pre-wrap mb-3 rounded-md px-2 py-1.5 transition-colors -mx-2 ${
-                active ? "bg-[#FDF3D6] text-[#0B1020]" : "text-[#1E293B]"
+                active ? "bg-[#FDF3D6] text-title-ink" : "text-[#1E293B]"
               }`}
               style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >

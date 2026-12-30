@@ -390,9 +390,9 @@ export default function ReviewDetail() {
           <BackButton onClick={() => navigate("/app/legal/dashboard")} />
           <div className="card p-8 space-y-6 border-[#E2E8F0]" style={{ background: "#FFFFFF" }}>
             <div className="flex items-center gap-3">
-              <Zap size={18} className="text-[#2563EB]" />
+              <Zap size={18} className="text-accent-ink" />
               <div>
-                <div className="font-semibold text-[#2563EB]">{BRAND} is reviewing this contract</div>
+                <div className="font-semibold text-accent-ink">{BRAND} is reviewing this contract</div>
                 <div className="text-xs text-muted-foreground mt-0.5 truncate">{doc.originalName}</div>
               </div>
             </div>
@@ -547,9 +547,9 @@ export default function ReviewDetail() {
         {/* ── Live analysis progress banner (during COMPARING with partial results) */}
         {isComparing && hasPartial && (
           <div className="flex items-center gap-3 rounded-xl border border-[#E6F1FB] bg-[#FFFFFF] px-4 py-3">
-            <Loader2 size={14} className="text-[#2563EB] shrink-0 animate-spin" />
+            <Loader2 size={14} className="text-accent-ink shrink-0 animate-spin" />
             <div className="flex-1 min-w-0">
-              <span className="text-sm font-medium text-[#2563EB]">
+              <span className="text-sm font-medium text-accent-ink">
                 {doc.clausesTotal != null
                   ? `Analysing clauses: ${partialResults.length} of ${doc.clausesTotal} complete`
                   : "Analysing clauses…"}
@@ -612,15 +612,15 @@ export default function ReviewDetail() {
         {counterpartyJudgment && counterpartyJudgment.considerations.length > 0 && (
           <div className="rounded-xl border border-[#DBEAFE]/50 bg-[#FFFFFF] px-4 py-3 space-y-2">
             <div className="flex items-center gap-2">
-              <Brain size={14} className="text-[#2563EB] shrink-0" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              <Brain size={14} className="text-accent-ink shrink-0" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-accent-ink">
                 Worth considering with {counterpartyJudgment.counterparty}
               </span>
             </div>
             <ul className="space-y-1">
               {counterpartyJudgment.considerations.map((line, i) => (
                 <li key={i} className="text-xs text-foreground/80 leading-snug flex gap-1.5">
-                  <span className="text-[#2563EB]/60 shrink-0">•</span>
+                  <span className="text-accent-ink/60 shrink-0">•</span>
                   <span>{line}</span>
                 </li>
               ))}
@@ -741,14 +741,14 @@ export default function ReviewDetail() {
         {hasUnconfirmedOutcomes && !isMock && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-[#1D4ED8] bg-[#FFFFFF] px-4 py-3">
             <div className="flex items-center gap-2">
-              <Brain size={13} className="text-[#2563EB] shrink-0" />
-              <span className="text-xs font-semibold text-[#2563EB]">
+              <Brain size={13} className="text-accent-ink shrink-0" />
+              <span className="text-xs font-semibold text-accent-ink">
                 Final version uploaded - confirm outcomes to update {BRAND}'s learning
               </span>
             </div>
             <Link
               to={`/app/legal/${id}/outcome`}
-              className="text-xs text-[#2563EB] hover:text-[#2563EB] whitespace-nowrap font-medium"
+              className="text-xs text-accent-ink hover:text-accent-ink whitespace-nowrap font-medium"
             >
               Confirm now →
             </Link>
@@ -776,7 +776,7 @@ export default function ReviewDetail() {
                 }}
               />
               <button
-                className="text-xs text-[#2563EB] hover:text-[#2563EB] font-medium disabled:opacity-60 flex items-center gap-1"
+                className="text-xs text-accent-ink hover:text-accent-ink font-medium disabled:opacity-60 flex items-center gap-1"
                 disabled={uploadingFinal}
                 onClick={() => finalFileInputRef.current?.click()}
               >
@@ -865,7 +865,7 @@ export default function ReviewDetail() {
                 onClick={() => setFilter("ALL")}
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   filter === "ALL"
-                    ? "bg-[#E6F1FB] text-[#2563EB] border-[#2563EB]"
+                    ? "bg-info-tint text-accent-ink border-accent-ink"
                     : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
                 }`}
               >
@@ -879,7 +879,7 @@ export default function ReviewDetail() {
                   onClick={() => setFilter(f)}
                   className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                     filter === f
-                      ? "bg-[#E6F1FB] text-[#2563EB] border-[#2563EB]"
+                      ? "bg-info-tint text-accent-ink border-accent-ink"
                       : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
                   }`}
                 >
@@ -892,7 +892,7 @@ export default function ReviewDetail() {
                 onClick={() => setFilter("GREY_CRITICAL")}
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   filter === "GREY_CRITICAL"
-                    ? "bg-[#E6F1FB] text-[#2563EB] border-[#2563EB]"
+                    ? "bg-info-tint text-accent-ink border-accent-ink"
                     : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
                 }`}
               >
@@ -907,7 +907,7 @@ export default function ReviewDetail() {
                 onClick={() => setFilter("GREY_OPTIONAL")}
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   filter === "GREY_OPTIONAL"
-                    ? "bg-[#E6F1FB] text-[#2563EB] border-[#2563EB]"
+                    ? "bg-info-tint text-accent-ink border-accent-ink"
                     : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
                 }`}
               >
@@ -1282,9 +1282,9 @@ function DocumentAuditPanel({ audit }: { audit: import("../lib/types").DocumentA
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-center gap-2.5">
-          <Scale size={13} className="text-[#2563EB] shrink-0" />
-          <span className="text-sm font-semibold text-[#2563EB]">Document Audit</span>
-          <span className="text-[10px] bg-[#E6F1FB] text-[#185FA5] border border-[#C7D2FE] rounded-full px-2 py-0.5 font-semibold">
+          <Scale size={13} className="text-accent-ink shrink-0" />
+          <span className="text-sm font-semibold text-accent-ink">Document Audit</span>
+          <span className="text-[10px] bg-info-tint text-info-ink border border-[#C7D2FE] rounded-full px-2 py-0.5 font-semibold">
             {allFindings.length} finding{allFindings.length !== 1 ? "s" : ""}
           </span>
           {audit.highSeverityCount > 0 && (
@@ -1442,7 +1442,7 @@ function LearningIndicator({ clauseCategory }: { clauseCategory: string }) {
 
   return (
     <div className="group relative flex items-center gap-1" title={tooltip}>
-      <div className={`w-1.5 h-1.5 rounded-full ${hasSignals ? "bg-[#2563EB]" : "bg-[#CBD5E1]"}`} />
+      <div className={`w-1.5 h-1.5 rounded-full ${hasSignals ? "bg-accent-ink" : "bg-[#CBD5E1]"}`} />
       <span className="text-[10px] text-muted-foreground group-hover:text-foreground/60 transition-colors">
         {hasSignals ? "Personalised" : "Standard"}
       </span>
@@ -1498,10 +1498,10 @@ function OverridePanel({
     <div className="rounded-xl border border-[#1D4ED8] bg-[#FFFFFF] p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Edit2 size={12} className="text-[#2563EB]" />
-          <span className="text-xs font-semibold text-[#2563EB]">Override RAG status</span>
+          <Edit2 size={12} className="text-accent-ink" />
+          <span className="text-xs font-semibold text-accent-ink">Override RAG status</span>
         </div>
-        <button onClick={onClose} className="text-[#2563EB]/40 hover:text-[#2563EB] text-xs">✕</button>
+        <button onClick={onClose} className="text-accent-ink/40 hover:text-accent-ink text-xs">✕</button>
       </div>
 
       {/* Status chips */}
@@ -1542,7 +1542,7 @@ function OverridePanel({
           ))}
         </div>
         <input
-          className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#2563EB]"
+          className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent-ink"
           placeholder="Or type a reason…"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -1552,7 +1552,7 @@ function OverridePanel({
       {error && <div className="text-xs text-destructive">{error}</div>}
 
       <button
-        className="w-full text-xs py-2 rounded-lg bg-[#1D4ED8] text-white font-semibold disabled:opacity-50 transition-colors hover:bg-[#2563EB]"
+        className="w-full text-xs py-2 rounded-lg bg-[#1D4ED8] text-white font-semibold disabled:opacity-50 transition-colors hover:bg-accent-ink"
         disabled={!correctedStatus || !reason.trim() || submitting}
         onClick={() => void handleSubmit()}
       >
@@ -1835,8 +1835,8 @@ function ClauseCard({
           {/* Absent clause notice */}
           {result.isAbsent && (
             <div className="flex items-start gap-2 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-2">
-              <Info size={12} className="text-[#64748B] shrink-0 mt-0.5" />
-              <span className="text-xs text-[#64748B]">
+              <Info size={12} className="text-label-ink shrink-0 mt-0.5" />
+              <span className="text-xs text-label-ink">
                 This clause was not identified in the contract. Review whether your playbook requires it to be present.
               </span>
             </div>
@@ -1847,7 +1847,7 @@ function ClauseCard({
           <div className="grid sm:grid-cols-2 gap-3">
             {/* Issue */}
             <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]/70">Issue</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-accent-ink/70">Issue</div>
               <p className="text-sm leading-snug font-medium">
                 {result.iracIssue || result.recommendedAction || result.clauseSummary || "No analysis available for this clause."}
               </p>
@@ -1918,7 +1918,7 @@ function ClauseCard({
           {/* Playbook comparison */}
           {result.comparisonStatement && (
             <Detail title="Playbook comparison">
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 text-xs leading-relaxed text-[#64748B] font-mono whitespace-pre-line">
+              <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 text-xs leading-relaxed text-label-ink font-mono whitespace-pre-line">
                 {result.comparisonStatement}
               </div>
             </Detail>
@@ -1938,10 +1938,10 @@ function ClauseCard({
                 <div className="space-y-2">
                   {visibleCitations.map((c: RegulatoryCitation, i: number) => (
                     <div key={i} className="flex items-start gap-2.5 rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-2">
-                      <BookOpen size={11} className="text-[#185FA5] shrink-0 mt-0.5" />
+                      <BookOpen size={11} className="text-info-ink shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#185FA5]">{c.regulation} - {c.article}</div>
-                        <div className="text-[11px] text-[#185FA5]/70 mt-0.5">{c.relevance}</div>
+                        <div className="text-xs font-semibold text-info-ink">{c.regulation} - {c.article}</div>
+                        <div className="text-[11px] text-info-ink/70 mt-0.5">{c.relevance}</div>
                       </div>
                     </div>
                   ))}
@@ -1958,7 +1958,7 @@ function ClauseCard({
               {/* ── Output 1: Message to counterparty ──────────────────────── */}
               <div className="space-y-2">
                 {(generatedReply || replyMutation.isPending) && (
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]/70">Message to counterparty</div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-accent-ink/70">Message to counterparty</div>
                 )}
                 {!generatedReply ? (
                   replyMutation.isPending ? (
@@ -2078,7 +2078,7 @@ function ClauseCard({
               {/* Completed secondary actions read as state, not buttons. */}
               <div className="flex flex-wrap items-center gap-3 mt-2">
                 {overrideDone && (
-                  <span className="text-xs text-[#2563EB] flex items-center gap-1"><CheckCircle size={11} /> Status overridden</span>
+                  <span className="text-xs text-accent-ink flex items-center gap-1"><CheckCircle size={11} /> Status overridden</span>
                 )}
                 {fpSignalDone && (
                   <span className="text-xs text-[#854F0B] flex items-center gap-1"><CheckCircle size={11} /> Reported as incorrect</span>
@@ -2121,7 +2121,7 @@ function ClauseCard({
                 </span>
                 {undoUntil && Date.now() < undoUntil && !isMock && (
                   <button
-                    className="text-xs text-[#2563EB] hover:underline disabled:opacity-50"
+                    className="text-xs text-accent-ink hover:underline disabled:opacity-50"
                     disabled={!!submitting}
                     onClick={() => void handleUndo()}
                   >
@@ -2258,7 +2258,7 @@ function ClauseCard({
 
               {showTeachZane && (
                 <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
-                  <div className="text-xs font-semibold text-[#2563EB]">Correct this analysis</div>
+                  <div className="text-xs font-semibold text-accent-ink">Correct this analysis</div>
                   <div className="space-y-2">
                     <label className="text-xs text-muted-foreground">What {BRAND} said (incorrect part)</label>
                     <textarea
@@ -2386,7 +2386,7 @@ function EscalationSummary({ doc, results }: { doc: UploadedDocument; results: R
                 <span
                   className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full ${
                     approver === blocking
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-accent-ink text-white"
                       : "bg-[#EEF2F8] text-[#475569] border border-[#E2E8F0]"
                   }`}
                 >

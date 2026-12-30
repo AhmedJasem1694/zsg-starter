@@ -54,7 +54,7 @@ function founderRagColor(s: RagStatus): string {
     RED:   "text-[#A32D2D]",
     AMBER: "text-[#854F0B]",
     GREEN: "text-[#1B7A4B]",
-    GREY:  "text-[#64748B]",
+    GREY:  "text-label-ink",
   }[s];
 }
 
@@ -143,8 +143,8 @@ function NegotiationEmailModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] shrink-0">
           <div className="flex items-center gap-2.5">
-            <Mail size={16} className="text-[#2563EB]" />
-            <span className="font-semibold text-[#2563EB]">Negotiation email draft</span>
+            <Mail size={16} className="text-accent-ink" />
+            <span className="font-semibold text-accent-ink">Negotiation email draft</span>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
             <X size={18} />
@@ -187,7 +187,7 @@ function NegotiationEmailModal({
         <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-t border-[#E2E8F0] shrink-0">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] text-white text-sm font-medium hover:bg-[#2563EB] transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] text-white text-sm font-medium hover:bg-accent-ink transition-colors"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
             {copied ? "Copied!" : "Copy email"}
@@ -306,8 +306,8 @@ function SuggestClausePanel({
   return (
     <div className="rounded-xl border border-[#E6F1FB] bg-[#FFFFFF] overflow-hidden">
       <div className="px-4 pt-4 pb-3 space-y-2">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-[#2563EB]/70">Suggested clause to add</div>
-        <div className="rounded-lg border border-[#E6F1FB] bg-[#FFFFFF] px-3 py-2.5 text-xs leading-relaxed text-[#2563EB]/90 font-mono whitespace-pre-wrap">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-accent-ink/70">Suggested clause to add</div>
+        <div className="rounded-lg border border-[#E6F1FB] bg-[#FFFFFF] px-3 py-2.5 text-xs leading-relaxed text-accent-ink/90 font-mono whitespace-pre-wrap">
           {clauseText}
         </div>
       </div>
@@ -318,7 +318,7 @@ function SuggestClausePanel({
         <div className="flex items-center gap-2">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D4ED8]/30 text-[#2563EB] text-xs font-medium hover:bg-[#1D4ED8]/50 transition-colors border border-[#1D4ED8]/40"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D4ED8]/30 text-accent-ink text-xs font-medium hover:bg-accent-ink-hover/50 transition-colors border border-[#1D4ED8]/40"
           >
             {copied ? <Check size={11} /> : <Copy size={11} />}
             {copied ? "Copied!" : "Copy clause"}
@@ -488,10 +488,10 @@ function FounderClauseCard({
           {/* Absent clause notice */}
           {result.isAbsent && (
             <div className="flex items-start gap-2 rounded-lg bg-[#FFFFFF] border border-[#CBD5E1] px-3 py-2.5">
-              <AlertCircle size={13} className="text-[#64748B] mt-0.5 shrink-0" />
+              <AlertCircle size={13} className="text-label-ink mt-0.5 shrink-0" />
               <div className="space-y-0.5">
-                <div className="text-xs font-semibold text-[#64748B]">Clause not found in this contract</div>
-                <p className="text-xs text-[#64748B]/80">
+                <div className="text-xs font-semibold text-label-ink">Clause not found in this contract</div>
+                <p className="text-xs text-label-ink/80">
                   Check whether your deal requires this clause to be present. If so, ask the other side to include it before you sign.
                 </p>
               </div>
@@ -610,8 +610,8 @@ function FounderClauseCard({
           {/* Fundraising relevance */}
           {result.founderFundraisingRelevance && result.founderFundraisingRelevance !== "Not relevant to fundraising" && (
             <div className="rounded-lg bg-[#FFFFFF] border border-[#CBD5E1] px-3 py-2.5">
-              <div className="text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">Fundraising note</div>
-              <p className="text-xs text-[#64748B]">{result.founderFundraisingRelevance}</p>
+              <div className="text-[10px] font-semibold text-label-ink uppercase tracking-wide mb-0.5">Fundraising note</div>
+              <p className="text-xs text-label-ink">{result.founderFundraisingRelevance}</p>
             </div>
           )}
 
@@ -641,8 +641,8 @@ function FounderClauseCard({
                 <div className="copy-block rounded-lg p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Mail size={12} className="text-[#2563EB]" />
-                      <span className="text-xs font-semibold text-[#2563EB]">Email reply: copy and send</span>
+                      <Mail size={12} className="text-accent-ink" />
+                      <span className="text-xs font-semibold text-accent-ink">Email reply: copy and send</span>
                     </div>
                     <div className="flex gap-1.5">
                       <button
@@ -777,7 +777,7 @@ function FounderFallbackCard({ result }: { result: ReviewResult }) {
           <a
             href="https://calendly.com/ahmedljasem/30min"
             target="_blank" rel="noopener noreferrer"
-            className="flex-1 text-center px-3 py-2 rounded-lg border border-[#E6F1FB] text-[#2563EB] text-xs font-semibold hover:bg-[#FFFFFF] transition-colors"
+            className="flex-1 text-center px-3 py-2 rounded-lg border border-[#E6F1FB] text-accent-ink text-xs font-semibold hover:bg-[#FFFFFF] transition-colors"
           >
             Book a 30 min legal review
           </a>
@@ -867,7 +867,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
   const [copied, setCopied] = useState(false);
   return (
     <button
-      className="flex items-center gap-1.5 text-xs font-medium text-[#2563EB] hover:text-foreground transition-colors px-2 py-1 rounded border border-[#E6F1FB] hover:border-[#3B82F6]"
+      className="flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-foreground transition-colors px-2 py-1 rounded border border-[#E6F1FB] hover:border-[#3B82F6]"
       onClick={() => {
         void navigator.clipboard.writeText(text).then(() => {
           setCopied(true);
@@ -1198,9 +1198,9 @@ export default function FounderReview() {
           </button>
           <div className="card p-8 space-y-6 border-[#E2E8F0]" style={{ background: "#FFFFFF" }}>
             <div className="flex items-center gap-3">
-              <Sparkles size={18} className="text-[#2563EB]" />
+              <Sparkles size={18} className="text-accent-ink" />
               <div>
-                <div className="font-semibold text-[#2563EB]">{BRAND} is reviewing your contract</div>
+                <div className="font-semibold text-accent-ink">{BRAND} is reviewing your contract</div>
                 <div className="text-xs text-muted-foreground mt-0.5 truncate">{doc.originalName}</div>
               </div>
             </div>
@@ -1434,8 +1434,8 @@ export default function FounderReview() {
           <div className="rounded-2xl border border-[#E6F1FB] bg-[#FFFFFF] px-6 py-5 space-y-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Mail size={16} className="text-[#2563EB]" />
-                <span className="font-semibold text-[#2563EB]">Draft full negotiation response</span>
+                <Mail size={16} className="text-accent-ink" />
+                <span className="font-semibold text-accent-ink">Draft full negotiation response</span>
               </div>
               <p className="text-sm text-muted-foreground">
                 {BRAND} writes one professional email covering all the issues you want to raise, ready to edit and send.
@@ -1443,7 +1443,7 @@ export default function FounderReview() {
             </div>
 
             {issueCount > 0 && (
-              <p className="text-xs text-[#2563EB]/80">
+              <p className="text-xs text-accent-ink/80">
                 Will cover {issueCount} selected issue{issueCount !== 1 ? "s" : ""}.
                 Use the <strong>+</strong> button on each clause card to add or remove issues.
               </p>
@@ -1452,7 +1452,7 @@ export default function FounderReview() {
             <button
               onClick={handleDraftEmail}
               disabled={generatingEmail || issueCount === 0}
-              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#1D4ED8] text-white font-semibold text-sm hover:bg-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#1D4ED8] text-white font-semibold text-sm hover:bg-accent-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {generatingEmail ? (
                 <><Loader2 size={15} className="animate-spin" /> Writing your email…</>
@@ -1498,7 +1498,7 @@ export default function FounderReview() {
                 a.href = url; a.download = "negotiation-emails.txt"; a.click();
                 URL.revokeObjectURL(url);
               }}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[#E6F1FB] text-[#2563EB] text-sm font-semibold hover:bg-[#FFFFFF] transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[#E6F1FB] text-accent-ink text-sm font-semibold hover:bg-[#FFFFFF] transition-colors"
             >
               <Download size={15} /> Download all emails as a pack
             </button>

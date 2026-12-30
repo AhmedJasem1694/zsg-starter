@@ -62,8 +62,8 @@ function actionColor(action: string): string {
   if (action.includes("fail") || action.includes("error")) return "text-[#A32D2D]";
   if (action.includes("rag_status") || action.includes("review_completed")) return "text-[#1B7A4B]";
   if (action.includes("escalat") || action.includes("feedback")) return "text-[#854F0B]";
-  if (action.includes("pii")) return "text-[#185FA5]";
-  if (action.includes("export") || action.includes("login") || action.includes("logout")) return "text-[#64748B]";
+  if (action.includes("pii")) return "text-info-ink";
+  if (action.includes("export") || action.includes("login") || action.includes("logout")) return "text-label-ink";
   return "text-foreground/70";
 }
 
@@ -98,7 +98,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
       </div>
       {expanded && hasDetail && (
         <div className="mt-2 ml-32 pl-3 border-l border-[#E2E8F0]">
-          <pre className="text-[11px] text-[#64748B] font-mono whitespace-pre-wrap leading-relaxed">
+          <pre className="text-[11px] text-label-ink font-mono whitespace-pre-wrap leading-relaxed">
             {JSON.stringify(detail, null, 2)}
           </pre>
         </div>

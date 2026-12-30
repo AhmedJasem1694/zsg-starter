@@ -55,9 +55,9 @@ function StackedBar({ red, amber, green, height = "h-2" }: { red: number; amber:
   if (total === 0) return <div className={`${height} bg-muted rounded-full`} />;
   return (
     <div className={`flex ${height} rounded-full overflow-hidden gap-px`}>
-      {red   > 0 && <div className="bg-red-400"   style={{ flex: red }} />}
-      {amber > 0 && <div className="bg-amber-400" style={{ flex: amber }} />}
-      {green > 0 && <div className="bg-green-400" style={{ flex: green }} />}
+      {red   > 0 && <div className="bg-bar-red"   style={{ flex: red }} />}
+      {amber > 0 && <div className="bg-bar-amber" style={{ flex: amber }} />}
+      {green > 0 && <div className="bg-bar-green" style={{ flex: green }} />}
     </div>
   );
 }
@@ -233,7 +233,7 @@ function PortfolioContent({ data }: { data: PortfolioData }) {
               : "No counterparties are pushing RED-flagged positions in your current portfolio."
           }
           icon={Users}
-          color={deviatingCounterparties > 0 ? "text-[#185FA5]" : "text-[#1B7A4B]"}
+          color={deviatingCounterparties > 0 ? "text-info-ink" : "text-[#1B7A4B]"}
         />
       </div>
 
@@ -260,7 +260,7 @@ function PortfolioContent({ data }: { data: PortfolioData }) {
             ))}
           </div>
           <div className="px-5 py-3 border-t border-border/40 bg-card/50">
-            <Link to="/app/legal/playbook" className="inline-flex items-center gap-1.5 text-xs text-[#185FA5] hover:text-[#2563EB] transition-colors">
+            <Link to="/app/legal/playbook" className="inline-flex items-center gap-1.5 text-xs text-info-ink hover:text-accent-ink transition-colors">
               Review playbook positions
               <ArrowRight size={11} />
             </Link>

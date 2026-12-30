@@ -358,16 +358,16 @@ function NextBestAction({ documents, isMock }: { documents: DocWithRag[]; isMock
         className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-[#E6F1FB] hover:border-[#CBD5E1] transition-colors group"
         style={{ background: "#FFFFFF" }}
       >
-        <div className="w-8 h-8 rounded-lg bg-[#E6F1FB] flex items-center justify-center shrink-0">
-          <ArrowRight size={14} className="text-[#2563EB]" />
+        <div className="w-8 h-8 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
+          <ArrowRight size={14} className="text-accent-ink" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] uppercase tracking-widest text-[#2563EB]/60 font-semibold mb-0.5">Next action</div>
+          <div className="text-[10px] uppercase tracking-widest text-accent-ink/60 font-semibold mb-0.5">Next action</div>
           <div className="text-sm font-semibold text-foreground truncate">
             Acme Corp MSA - 3 unresolved red clauses, GC sign-off required
           </div>
         </div>
-        <div className="text-xs font-semibold text-[#2563EB] shrink-0 group-hover:translate-x-0.5 transition-transform">
+        <div className="text-xs font-semibold text-accent-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
           Review now →
         </div>
       </a>
@@ -402,14 +402,14 @@ function NextBestAction({ documents, isMock }: { documents: DocWithRag[]; isMock
       className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-[#E6F1FB] hover:border-[#CBD5E1] transition-colors group"
       style={{ background: "#FFFFFF" }}
     >
-      <div className="w-8 h-8 rounded-lg bg-[#E6F1FB] flex items-center justify-center shrink-0">
-        <ArrowRight size={14} className="text-[#2563EB]" />
+      <div className="w-8 h-8 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
+        <ArrowRight size={14} className="text-accent-ink" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[10px] uppercase tracking-widest text-[#2563EB]/60 font-semibold mb-0.5">Next action</div>
+        <div className="text-[10px] uppercase tracking-widest text-accent-ink/60 font-semibold mb-0.5">Next action</div>
         <div className="text-sm font-semibold text-foreground truncate">{name}</div>
       </div>
-      <div className="text-xs font-semibold text-[#2563EB] shrink-0 group-hover:translate-x-0.5 transition-transform">
+      <div className="text-xs font-semibold text-accent-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
         Review now →
       </div>
     </a>
@@ -449,7 +449,7 @@ function ReviewProcessingCard({ doc }: { doc: UploadedDocument }) {
     <div className="card border-[#E2E8F0] shimmer relative overflow-hidden" style={{ background: "#FFFFFF" }}>
       <div className="card-body space-y-3 relative z-10">
         <div className="flex items-center justify-between gap-2">
-          <div className="text-xs font-semibold text-[#2563EB] truncate">{doc.originalName}</div>
+          <div className="text-xs font-semibold text-accent-ink truncate">{doc.originalName}</div>
           <span className="flex items-center gap-1 text-[10px] text-[#854F0B] shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B] animate-pulse" /> Reviewing
           </span>
@@ -513,8 +513,8 @@ function RiskInbox({ documents }: RiskInboxProps) {
     <div className="card border-[#EEF2FF]" style={{ background: "#FFFFFF" }}>
       <div className="card-body space-y-3">
         <div className="flex items-center gap-2">
-          <Bell size={14} className="text-[#185FA5]" />
-          <span className="text-sm font-semibold text-[#185FA5]">Risk inbox</span>
+          <Bell size={14} className="text-info-ink" />
+          <span className="text-sm font-semibold text-info-ink">Risk inbox</span>
         </div>
 
         {redDocs.length > 0 && (
@@ -670,8 +670,8 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
       {/* Email Zane: the prominent, central new capability */}
       <div className="card shadow-sm p-5 sm:p-6 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 w-9 h-9 rounded-lg bg-[#E6F1FB] flex items-center justify-center shrink-0">
-            <Mail size={18} className="text-[#185FA5]" />
+          <div className="mt-0.5 w-9 h-9 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
+            <Mail size={18} className="text-info-ink" />
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold text-foreground">Email {BRAND}</div>
@@ -1006,7 +1006,7 @@ Please upload one of these formats.`);
           </div>
           <div className="flex items-center gap-3 shrink-0">
             {processing && (
-              <span className="text-xs text-[#185FA5] flex items-center gap-1.5 bg-[#E6F1FB] border border-[#CBE2F7] rounded-full px-3 py-1.5">
+              <span className="text-xs text-info-ink flex items-center gap-1.5 bg-info-tint border border-[#CBE2F7] rounded-full px-3 py-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#185FA5] animate-pulse" />
                 Review in progress
               </span>
@@ -1034,7 +1034,7 @@ Please upload one of these formats.`);
           /* ── Empty account: one calm state that guides the first action ─── */
           <div className="card px-6 py-14 text-center space-y-6 max-w-xl mx-auto shadow-sm">
             <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center mx-auto">
-              <FileText size={22} className="text-[#2563EB]" />
+              <FileText size={22} className="text-accent-ink" />
             </div>
             <div className="space-y-1.5">
               <h2 className="text-lg font-semibold">Review your first contract</h2>
@@ -1049,8 +1049,8 @@ Please upload one of these formats.`);
             </div>
             {company?.inbound_email && (
               <div className="mx-auto max-w-md rounded-lg border border-card-border bg-card/60 px-4 py-3 flex items-start gap-3 text-left">
-                <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#E6F1FB] flex items-center justify-center shrink-0">
-                  <Mail size={16} className="text-[#185FA5]" />
+                <div className="mt-0.5 w-8 h-8 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
+                  <Mail size={16} className="text-info-ink" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-medium text-foreground">Prefer email?</div>
@@ -1065,7 +1065,7 @@ Please upload one of these formats.`);
               <div className="grid sm:grid-cols-2 gap-3">
                 <a href="/settings?tab=integrations&connect=google-drive"
                   className="flex items-center gap-3 rounded-lg border border-border bg-card/50 px-4 py-3 hover:border-primary/40 transition-colors">
-                  <div className="w-8 h-8 rounded-md bg-[#E6F1FB] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-info-tint flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                       <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="#2563EB" strokeWidth="1.5" strokeLinejoin="round"/>
                       <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="#2563EB" strokeWidth="1.5"/>
@@ -1117,8 +1117,8 @@ Please upload one of these formats.`);
                 <AlertTriangle size={13} className="text-[#A32D2D]" />
               </div>
               <div className="flex-1 min-w-0 flex items-baseline gap-2">
-                <span className="text-sm font-bold text-[#0B1020] truncate">Acme Corp MSA</span>
-                <span className="text-xs text-[#64748B] truncate">Do not sign yet · 2 red clauses · GC sign-off required</span>
+                <span className="text-sm font-bold text-title-ink truncate">Acme Corp MSA</span>
+                <span className="text-xs text-label-ink truncate">Do not sign yet · 2 red clauses · GC sign-off required</span>
               </div>
               <span className="text-xs font-semibold text-[#A32D2D] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
             </a>
@@ -1138,8 +1138,8 @@ Please upload one of these formats.`);
                   <AlertTriangle size={13} className="text-[#A32D2D]" />
                 </div>
                 <div className="flex-1 min-w-0 flex items-baseline gap-2">
-                  <span className="text-sm font-bold text-[#0B1020] truncate">{cp || d.originalName}</span>
-                  <span className="text-xs text-[#64748B] truncate">{rowReadiness} · {redCount} red clause{redCount !== 1 ? "s" : ""}</span>
+                  <span className="text-sm font-bold text-title-ink truncate">{cp || d.originalName}</span>
+                  <span className="text-xs text-label-ink truncate">{rowReadiness} · {redCount} red clause{redCount !== 1 ? "s" : ""}</span>
                 </div>
                 <span className="text-xs font-semibold text-[#A32D2D] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
               </a>
@@ -1157,8 +1157,8 @@ Please upload one of these formats.`);
                   <Bell size={13} className="text-[#854F0B]" />
                 </div>
                 <div className="flex-1 min-w-0 flex items-baseline gap-2">
-                  <span className="text-sm font-bold text-[#0B1020] truncate">{cp || d.originalName}</span>
-                  <span className="text-xs text-[#64748B] truncate">Pending escalation · {trigger}</span>
+                  <span className="text-sm font-bold text-title-ink truncate">{cp || d.originalName}</span>
+                  <span className="text-xs text-label-ink truncate">Pending escalation · {trigger}</span>
                 </div>
                 <span className="text-xs font-semibold text-[#854F0B] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
               </a>
@@ -1171,13 +1171,13 @@ Please upload one of these formats.`);
               <a key={`ren-${d.id}`} href={`/app/legal/review/${d.id}`}
                 className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] hover:bg-[#F8FAFC] transition-colors group shadow-sm">
                 <div className="w-7 h-7 rounded-md bg-[#F1F5F9] flex items-center justify-center shrink-0">
-                  <CalendarClock size={13} className="text-[#64748B]" />
+                  <CalendarClock size={13} className="text-label-ink" />
                 </div>
                 <div className="flex-1 min-w-0 flex items-baseline gap-2">
-                  <span className="text-sm font-bold text-[#0B1020] truncate">{(d.counterpartyName ?? "").trim() || d.originalName}</span>
-                  <span className="text-xs text-[#64748B] truncate">Renewal window closing · {daysLeft} days remaining</span>
+                  <span className="text-sm font-bold text-title-ink truncate">{(d.counterpartyName ?? "").trim() || d.originalName}</span>
+                  <span className="text-xs text-label-ink truncate">Renewal window closing · {daysLeft} days remaining</span>
                 </div>
-                <span className="text-xs font-semibold text-[#0B1020] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
+                <span className="text-xs font-semibold text-title-ink shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
               </a>
             );
           })}
@@ -1265,8 +1265,8 @@ Please upload one of these formats.`);
                 {/* Prefer email? CC the company's Zane address (Section 7a) */}
                 {company?.inbound_email && (
                   <div className="mt-6 mx-auto max-w-md rounded-lg border border-card-border bg-card px-4 py-3 flex items-start gap-3 text-left">
-                    <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#E6F1FB] flex items-center justify-center shrink-0">
-                      <Mail size={16} className="text-[#185FA5]" />
+                    <div className="mt-0.5 w-8 h-8 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
+                      <Mail size={16} className="text-info-ink" />
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-medium text-foreground">Prefer email?</div>
@@ -1376,7 +1376,7 @@ Please upload one of these formats.`);
               <div className="grid sm:grid-cols-2 gap-3">
                 <a href="/settings?tab=integrations&connect=google-drive"
                   className="flex items-center gap-3 rounded-lg border border-border bg-card/50 px-4 py-3 hover:border-primary/40 transition-colors">
-                  <div className="w-8 h-8 rounded-md bg-[#E6F1FB] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-info-tint flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                       <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="#2563EB" strokeWidth="1.5" strokeLinejoin="round"/>
                       <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="#2563EB" strokeWidth="1.5"/>

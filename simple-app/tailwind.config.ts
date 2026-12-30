@@ -98,6 +98,20 @@ export default {
           "deep-ink": "var(--cta-deep-ink)",
           "deep-hover": "var(--cta-deep-hover)",
         },
+        /** RAG as a band of colour rather than as text. See the theme files. */
+        bar: {
+          red: "var(--bar-red)",
+          amber: "var(--bar-amber)",
+          green: "var(--bar-green)",
+        },
+        "accent-tint": "var(--accent-tint)",
+        "info-ink": "var(--info-ink)",
+        "info-tint": "var(--info-tint)",
+        "accent-ink-hover": "var(--accent-ink-hover)",
+        "title-ink": "var(--title-ink)",
+        "label-ink": "var(--label-ink)",
+        "muted-ink": "var(--muted-ink)",
+        "accent-contrast": "var(--accent-contrast)",
         severity: {
           red: {
             DEFAULT: "var(--sev-red-fg)",

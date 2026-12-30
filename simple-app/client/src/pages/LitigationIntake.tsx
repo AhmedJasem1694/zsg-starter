@@ -365,7 +365,7 @@ export default function LitigationIntake() {
                     <div className={`flex gap-2 p-3 rounded-lg text-xs ${
                       status.type === "block" ? "bg-[#FCEBEB] border border-[#FCEBEB] text-foreground" :
                       status.type === "warn" ? "bg-[#FAEEDA] border border-[#FAEEDA] text-foreground" :
-                      "bg-[#E6F1FB] border border-[#E6F1FB] text-foreground"
+                      "bg-info-tint border border-[#E6F1FB] text-foreground"
                     }`}>
                       <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                       {status.message}
@@ -578,8 +578,8 @@ export default function LitigationIntake() {
         {currentStage === 3 && (
           <div className="space-y-4">
             <div className="card border-[#C7D2FE] bg-[#EEF2FF] p-4 flex gap-3">
-              <Lock size={16} className="text-[#185FA5] shrink-0 mt-0.5" />
-              <p className="text-sm text-[#185FA5]">
+              <Lock size={16} className="text-info-ink shrink-0 mt-0.5" />
+              <p className="text-sm text-info-ink">
                 You will be asked whether each document is legally privileged before uploading. Privileged documents are stored separately and excluded from all external exports.
               </p>
             </div>
@@ -695,8 +695,8 @@ export default function LitigationIntake() {
             {/* Privileged vault summary */}
             {(ancillaryDocs as AncillaryDocumentData[]).some((d) => d.privilegeFlag) && (
               <div className="card border-[#C7D2FE] bg-[#EEF2FF] p-4 flex gap-3">
-                <Shield size={16} className="text-[#185FA5] shrink-0 mt-0.5" />
-                <p className="text-sm text-[#185FA5]">
+                <Shield size={16} className="text-info-ink shrink-0 mt-0.5" />
+                <p className="text-sm text-info-ink">
                   {(ancillaryDocs as AncillaryDocumentData[]).filter((d) => d.privilegeFlag).length} privileged document(s) stored securely. These will not appear in any export sent outside your legal team.
                 </p>
               </div>

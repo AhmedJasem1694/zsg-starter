@@ -20,7 +20,7 @@ export default function AccumulationCard() {
     return (
       <div className="card p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Brain size={14} className="text-[#2563EB]" />
+          <Brain size={14} className="text-accent-ink" />
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{BRAND} learning</span>
         </div>
         <div className="h-20 flex items-center justify-center text-xs text-muted-foreground">Loading…</div>
@@ -48,7 +48,7 @@ export default function AccumulationCard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Brain size={14} className="text-[#2563EB]" />
+          <Brain size={14} className="text-accent-ink" />
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{BRAND} learning</span>
         </div>
         {overrideRate !== undefined && (

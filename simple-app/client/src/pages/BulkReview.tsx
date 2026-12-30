@@ -186,7 +186,7 @@ function FileQueue({
                     </span>
                   )}
                   {qf.status === "reviewing" && (
-                    <span className="flex items-center gap-1 justify-center text-[#185FA5] text-[10px]">
+                    <span className="flex items-center gap-1 justify-center text-info-ink text-[10px]">
                       <Loader2 size={10} className="animate-spin" />Reviewing
                     </span>
                   )}
@@ -410,7 +410,7 @@ export default function BulkReview() {
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
         >
-          <Upload size={28} className={`mx-auto mb-3 ${dragOver ? "text-[#185FA5]" : "text-muted-foreground"}`} />
+          <Upload size={28} className={`mx-auto mb-3 ${dragOver ? "text-info-ink" : "text-muted-foreground"}`} />
           <div className="text-sm font-medium text-foreground/70">
             {dragOver ? "Drop files to add to queue" : "Drag & drop contracts here, or click to select"}
           </div>

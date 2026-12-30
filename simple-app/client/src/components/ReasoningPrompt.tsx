@@ -41,17 +41,17 @@ export default function ReasoningPrompt({
   return (
     <div className="mt-3 rounded-xl border border-[#CBE2F7] bg-[#F5F9FE] p-4 space-y-3">
       <div className="flex items-start gap-2">
-        <Brain size={15} className="text-[#2563EB] mt-0.5 shrink-0" />
+        <Brain size={15} className="text-accent-ink mt-0.5 shrink-0" />
         <div className="space-y-1 flex-1 min-w-0">
-          <div className="text-sm font-semibold text-[#0B1020] leading-snug">{significance.headline}</div>
+          <div className="text-sm font-semibold text-title-ink leading-snug">{significance.headline}</div>
           {significance.description && (
-            <div className="text-xs text-[#64748B] leading-relaxed">{significance.description}</div>
+            <div className="text-xs text-label-ink leading-relaxed">{significance.description}</div>
           )}
           <div className="text-xs text-[#475569] pt-0.5">
             What is the reason? This helps {BRAND} apply the right judgment next time.
           </div>
         </div>
-        <button onClick={onClose} aria-label="Dismiss" className="text-[#94A3B8] hover:text-[#64748B] transition-colors text-xs shrink-0">
+        <button onClick={onClose} aria-label="Dismiss" className="text-muted-ink hover:text-label-ink transition-colors text-xs shrink-0">
           Skip
         </button>
       </div>
@@ -69,7 +69,7 @@ export default function ReasoningPrompt({
                 onClick={() => setCategory(category === r ? "" : r)}
                 className={`text-xs px-2.5 py-1 rounded-md border transition-colors ${
                   category === r
-                    ? "bg-[#2563EB] text-white border-[#2563EB]"
+                    ? "bg-accent-ink text-white border-accent-ink"
                     : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]"
                 }`}
               >
@@ -78,7 +78,7 @@ export default function ReasoningPrompt({
             ))}
           </div>
           <textarea
-            className="w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0B1020] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] min-h-[60px] resize-y"
+            className="w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-title-ink placeholder:text-muted-ink focus:outline-none focus:border-accent-ink min-h-[60px] resize-y"
             placeholder="Add any detail (optional)…"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -87,11 +87,11 @@ export default function ReasoningPrompt({
             <button
               onClick={() => void save()}
               disabled={saving || (!category && !text.trim())}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium transition-colors disabled:opacity-40"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-accent-ink hover:bg-accent-ink-hover text-white font-medium transition-colors disabled:opacity-40"
             >
               {saving ? "Saving…" : <><CheckCircle size={12} /> Save reason</>}
             </button>
-            <button onClick={onClose} className="text-xs text-[#94A3B8] hover:text-[#64748B] transition-colors">
+            <button onClick={onClose} className="text-xs text-muted-ink hover:text-label-ink transition-colors">
               Not now
             </button>
           </div>

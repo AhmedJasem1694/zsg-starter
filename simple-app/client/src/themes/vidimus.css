@@ -215,6 +215,26 @@ html.theme-vidimus {
      it sits in. Zane never hit this because ZaneLogo carries its own colours. */
   --mark-accent-deep: #8FD3BA;
 
+
+  /* The same roles in Vidimus's register. The bars are lighter than the
+     severity foregrounds for the same reason Zane's are, and read as bands of
+     colour on the sand card rather than as text. */
+  --bar-red:   #C4553E;
+  --bar-amber: #C08A2A;
+  --bar-green: #4E8F6A;
+  --accent-tint: #E2EDE7;
+
+
+  /* The same roles in Vidimus's register. */
+  --title-ink: #2A231C;
+  --label-ink: #746554;
+  --accent-ink-hover: #0A211E;
+
+  /* Vidimus has one accent family, so information sits beside it rather
+     than in a second hue. */
+  --info-ink: #2F6B62;
+  --info-tint: #E2EDE7;
+
 }
 
 html.theme-vidimus.dark {

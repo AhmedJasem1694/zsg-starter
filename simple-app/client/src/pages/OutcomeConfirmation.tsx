@@ -223,7 +223,7 @@ export default function OutcomeConfirmation() {
             <div className="text-sm text-muted-foreground">
               {BRAND} has recorded how this contract was negotiated. These signals will inform future analysis.
             </div>
-            <Link to={`/app/legal/review/${id}`} className="inline-block text-xs text-[#2563EB] hover:underline">
+            <Link to={`/app/legal/review/${id}`} className="inline-block text-xs text-accent-ink hover:underline">
               Return to review →
             </Link>
           </div>
@@ -289,7 +289,7 @@ export default function OutcomeConfirmation() {
         {deltas.length > 0 && (
           <div className="sticky bottom-4 pt-2">
             <button
-              className="w-full flex items-center justify-center gap-2 bg-[#1D4ED8] hover:bg-[#2563EB] text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 bg-[#1D4ED8] hover:bg-accent-ink text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors disabled:opacity-60"
               disabled={confirmMutation.isPending || confirmedCount === 0}
               onClick={() => confirmMutation.mutate()}
             >

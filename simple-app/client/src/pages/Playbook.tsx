@@ -125,7 +125,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
                   { label: "AMBER",      val: outcome.amberCount, color: "text-[#854F0B]" },
                   { label: "GREEN",      val: outcome.greenCount, color: "text-[#1B7A4B]" },
                   { label: "Accepted",   val: outcome.accepted,   color: "text-foreground" },
-                  { label: "Escalated",  val: outcome.escalated,  color: "text-[#2563EB]" },
+                  { label: "Escalated",  val: outcome.escalated,  color: "text-accent-ink" },
                 ].map(({ label, val, color }) => val > 0 ? (
                   <div key={label} className="text-xs">
                     <span className={`font-semibold ${color}`}>{val}</span>
@@ -194,7 +194,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
             <div className="rounded-xl border border-[#C7D2FE] bg-[#FFFFFF] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Sparkles size={12} className="text-[#185FA5]" />
+                  <Sparkles size={12} className="text-info-ink" />
                   <span className="text-xs font-semibold text-foreground">Suggested starting position</span>
                 </div>
                 <span className="text-[10px] text-muted-foreground bg-[#EEF2FF] border border-[#C7D2FE] rounded px-2 py-0.5">
@@ -213,7 +213,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
               ))}
               <div className="flex gap-2 pt-1">
                 <button
-                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors"
+                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-accent-ink text-white hover:bg-accent-ink-hover transition-colors"
                   onClick={applySuggestion}
                 >
                   <Sparkles size={11} /> Use this suggestion
@@ -275,7 +275,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
                   <p className="text-xs text-muted-foreground">No counterparty data yet. This builds automatically as contracts are reviewed and outcomes logged.</p>
                 ) : counterpartyEntries.map((entry) => (
                   <div key={entry.counterpartyName} className="space-y-0.5">
-                    <Link to={`/app/legal/vendor/${encodeURIComponent(entry.counterpartyName)}`} className="text-xs font-semibold text-foreground hover:text-[#2563EB] hover:underline transition-colors">{entry.counterpartyName}</Link>
+                    <Link to={`/app/legal/vendor/${encodeURIComponent(entry.counterpartyName)}`} className="text-xs font-semibold text-foreground hover:text-accent-ink hover:underline transition-colors">{entry.counterpartyName}</Link>
                     <div className="text-xs text-muted-foreground leading-relaxed">
                       Accepted our preferred position in {entry.accepted} of {entry.total} contracts.{" "}
                       Pushed back in {entry.pushedBack} of {entry.total}.{" "}
@@ -374,7 +374,7 @@ function AddClausePanel({ workflowType, onSaved, startOpen }: { workflowType?: s
     <div className="card border-[#C7D2FE] overflow-hidden" style={{ background: "#FFFFFF" }}>
       <div className="px-5 py-4 border-b border-[#C7D2FE] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Plus size={14} className="text-[#185FA5]" />
+          <Plus size={14} className="text-info-ink" />
           <span className="text-sm font-semibold text-[#6D28D9]">Add clause position</span>
         </div>
         <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
@@ -500,7 +500,7 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
             <span className="text-center">Reviews</span>
             <span className="text-center text-[#A32D2D]">Red</span>
             <span className="text-center text-[#1B7A4B]">Accepted</span>
-            <span className="text-center text-[#2563EB]">Escalated</span>
+            <span className="text-center text-accent-ink">Escalated</span>
           </div>
         </div>
         <div className="divide-y divide-card-border">
@@ -520,7 +520,7 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
               <span className={`text-center text-xs w-16 ${o.accepted > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
                 {o.accepted || "-"}
               </span>
-              <span className={`text-center text-xs w-16 ${o.escalated > 0 ? "text-[#2563EB] font-medium" : "text-muted-foreground"}`}>
+              <span className={`text-center text-xs w-16 ${o.escalated > 0 ? "text-accent-ink font-medium" : "text-muted-foreground"}`}>
                 {o.escalated || "-"}
               </span>
             </div>
@@ -624,7 +624,7 @@ function DriftSuggestionsView({
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-widest text-[#185FA5]">Suggested preferred position</div>
+                  <div className="text-[10px] font-semibold uppercase tracking-widest text-info-ink">Suggested preferred position</div>
                   <div className="text-xs bg-card border border-border rounded-lg px-3 py-2 font-mono leading-relaxed text-foreground/80">
                     {sug.updatedPreferredPosition}
                   </div>
@@ -767,13 +767,13 @@ function PendingRulesView() {
                     {/* Rule text (editable) */}
                     {editingId === rule.id ? (
                       <textarea
-                        className="w-full rounded-lg border border-[#2563EB] bg-[#FFFFFF] px-3 py-2.5 text-sm text-foreground focus:outline-none min-h-[80px] resize-y"
+                        className="w-full rounded-lg border border-accent-ink bg-[#FFFFFF] px-3 py-2.5 text-sm text-foreground focus:outline-none min-h-[80px] resize-y"
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                       />
                     ) : (
                       <div
-                        className="text-sm text-foreground leading-relaxed px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] cursor-pointer hover:border-[#2563EB] transition-colors"
+                        className="text-sm text-foreground leading-relaxed px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] cursor-pointer hover:border-accent-ink transition-colors"
                         onClick={() => startEdit(rule)}
                         title="Click to edit"
                       >
@@ -822,7 +822,7 @@ function PendingRulesView() {
                             <CheckCircle size={11} /> Approve
                           </button>
                           <button
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#E2E8F0] text-muted-foreground hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#E2E8F0] text-muted-foreground hover:border-accent-ink hover:text-accent-ink transition-colors"
                             onClick={() => startEdit(rule)}
                           >
                             Edit & approve
@@ -1115,7 +1115,7 @@ export default function Playbook() {
         <div className="card border-[#DBEAFE]/40 bg-[#FFFFFF] p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Brain size={15} className="text-[#2563EB]" />
+              <Brain size={15} className="text-accent-ink" />
               <span className="text-sm font-semibold text-foreground">What your data actually says</span>
             </div>
             <button
@@ -1265,8 +1265,8 @@ export default function Playbook() {
               {rules.some((r) => KEY_CLAUSE_CATEGORIES.includes(r.clauseCategory as typeof KEY_CLAUSE_CATEGORIES[number])) && (
                 <div className="rounded-xl border border-[#E6F1FB] p-4 space-y-3" style={{ background: "#FFFFFF" }}>
                   <div className="flex items-center gap-2">
-                    <Star size={13} className="text-[#2563EB]" />
-                    <span className="text-xs font-semibold text-[#2563EB]">Key positions</span>
+                    <Star size={13} className="text-accent-ink" />
+                    <span className="text-xs font-semibold text-accent-ink">Key positions</span>
                     <span className="text-xs text-muted-foreground ml-1">- the 3 clauses that matter most in commercial contracts</span>
                   </div>
                   <div className="grid sm:grid-cols-3 gap-3">
@@ -1317,7 +1317,7 @@ export default function Playbook() {
                       .map((p) => (
                         <div key={p.counterparty} className="rounded-md border border-card-border/60 bg-background/40 p-3 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
-                            <Link to={`/app/legal/vendor/${encodeURIComponent(p.counterparty)}`} className="text-xs font-semibold text-foreground truncate hover:text-[#2563EB] hover:underline transition-colors">{p.counterparty}</Link>
+                            <Link to={`/app/legal/vendor/${encodeURIComponent(p.counterparty)}`} className="text-xs font-semibold text-foreground truncate hover:text-accent-ink hover:underline transition-colors">{p.counterparty}</Link>
                             <div className="text-[10px] text-muted-foreground shrink-0">{p.contracts} contract(s) · {p.totalMoves} move(s)</div>
                           </div>
                           <ul className="space-y-0.5">

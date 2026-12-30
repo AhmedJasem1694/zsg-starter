@@ -60,7 +60,7 @@ export default function ResourcePageLayout({
             <ArrowLeft size={13} />
             Resources
           </Link>
-          <span className="text-[#94A3B8]">/</span>
+          <span className="text-muted-ink">/</span>
           <span className="text-[#0F172A] truncate">{title}</span>
         </div>
 

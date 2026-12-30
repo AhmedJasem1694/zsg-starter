@@ -44,18 +44,18 @@ function PendingRow({ a }: { a: ApprovalListItem }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-sm font-bold text-[#0B1020] truncate">{a.counterpartyName || a.documentName}</span>
-          <span className="text-xs text-[#64748B]">{fmtValue(a.contractValue, a.currency)}</span>
+          <span className="text-sm font-bold text-title-ink truncate">{a.counterpartyName || a.documentName}</span>
+          <span className="text-xs text-label-ink">{fmtValue(a.contractValue, a.currency)}</span>
           {a.clauseCategory && (
-            <span className="text-xs text-[#64748B]">· {clauseLabel(a.clauseCategory)}</span>
+            <span className="text-xs text-label-ink">· {clauseLabel(a.clauseCategory)}</span>
           )}
         </div>
-        <div className="text-xs text-[#64748B] mt-0.5 truncate">{a.reason || "Routed for approval"}</div>
+        <div className="text-xs text-label-ink mt-0.5 truncate">{a.reason || "Routed for approval"}</div>
       </div>
       <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[#EEF2FF] text-[#3730A3] shrink-0">
         {roleLabel(a.routedToRole)}
       </span>
-      <span className="text-xs font-semibold text-[#0B1020] shrink-0 group-hover:translate-x-0.5 transition-transform">
+      <span className="text-xs font-semibold text-title-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
         Decide →
       </span>
     </Link>
@@ -73,13 +73,13 @@ function ResolvedRow({ a }: { a: ApprovalListItem }) {
         ? <CheckCircle size={14} className="text-[#1B7A4B] shrink-0" />
         : <XCircle size={14} className="text-[#A32D2D] shrink-0" />}
       <div className="flex-1 min-w-0 flex items-baseline gap-2">
-        <span className="text-sm font-medium text-[#0B1020] truncate">{a.counterpartyName || a.documentName}</span>
-        <span className="text-xs text-[#64748B] truncate">
+        <span className="text-sm font-medium text-title-ink truncate">{a.counterpartyName || a.documentName}</span>
+        <span className="text-xs text-label-ink truncate">
           {approved ? "Approved" : "Rejected"} by {a.decidedByName || "unknown"} ({roleLabel(a.deciderRole || a.routedToRole)})
         </span>
       </div>
-      <span className="text-[11px] text-[#64748B] font-mono shrink-0">{a.decidedAt ? formatDateTime(a.decidedAt) : ""}</span>
-      <ChevronRight size={13} className="text-[#64748B] shrink-0" />
+      <span className="text-[11px] text-label-ink font-mono shrink-0">{a.decidedAt ? formatDateTime(a.decidedAt) : ""}</span>
+      <ChevronRight size={13} className="text-label-ink shrink-0" />
     </Link>
   );
 }
@@ -105,7 +105,7 @@ export default function Approvals() {
         <div className="px-6 py-10 max-w-4xl mx-auto space-y-8">
           {/* Header */}
           <div className="flex items-center gap-3">
-            <CheckSquare size={22} className="text-[#2563EB]" />
+            <CheckSquare size={22} className="text-accent-ink" />
             <div>
               <h1 className="t-page-title">Approvals</h1>
               <p className="text-sm text-muted-foreground mt-0.5">
@@ -139,8 +139,8 @@ export default function Approvals() {
                 onClick={() => setRoleFilter(r)}
                 className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                   roleFilter === r
-                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0B1020]"
+                    ? "border-accent-ink bg-accent-ink text-white"
+                    : "border-[#E2E8F0] bg-white text-label-ink hover:text-title-ink"
                 }`}
               >
                 {r === "ALL" ? "All roles" : roleLabel(r)}

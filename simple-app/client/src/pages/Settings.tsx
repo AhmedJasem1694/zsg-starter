@@ -78,8 +78,8 @@ function syncStatusIcon(status: string) {
   if (status === "error")
     return <AlertCircle size={12} className="text-[#A32D2D] shrink-0" />;
   if (status === "review_started" || status === "downloaded")
-    return <RefreshCw size={12} className="text-[#185FA5] shrink-0 animate-spin" />;
-  return <Clock size={12} className="text-[#64748B] shrink-0" />;
+    return <RefreshCw size={12} className="text-info-ink shrink-0 animate-spin" />;
+  return <Clock size={12} className="text-label-ink shrink-0" />;
 }
 
 function syncStatusLabel(status: string): string {
@@ -204,10 +204,10 @@ function IntegrationCard({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-[#F1F5F9] flex items-center justify-center">
-            <Icon size={18} className="text-[#64748B]" />
+            <Icon size={18} className="text-label-ink" />
           </div>
           <div>
-            <div className="text-sm font-semibold text-[#0B1020]">{title}</div>
+            <div className="text-sm font-semibold text-title-ink">{title}</div>
             {isLoading ? (
               <div className="text-xs text-muted-foreground">Loading…</div>
             ) : (
@@ -237,7 +237,7 @@ function IntegrationCard({
             {connected && !config?.folderName && (
               <button
                 onClick={handleOpenFolderPicker}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#0B1020] transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-title-ink transition-colors flex items-center gap-1.5"
               >
                 <FolderOpen size={13} />
                 Pick folder
@@ -246,7 +246,7 @@ function IntegrationCard({
             {connected && config?.folderName && (
               <button
                 onClick={handleOpenFolderPicker}
-                className="px-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#64748B] transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-label-ink transition-colors flex items-center gap-1.5"
               >
                 <FolderOpen size={12} />
                 Change
@@ -322,7 +322,7 @@ function IntegrationCard({
                 onClick={() => handleSelectFolder(f)}
                 className="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-white text-foreground/80 hover:text-foreground transition-colors flex items-center gap-2"
               >
-                <FolderOpen size={12} className="text-[#64748B] shrink-0" />
+                <FolderOpen size={12} className="text-label-ink shrink-0" />
                 {f.name}
               </button>
             ))}
@@ -432,7 +432,7 @@ export default function Settings() {
             onClick={() => setActiveTab("integrations")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "integrations"
-                ? "border-blue-500 text-[#185FA5]"
+                ? "border-blue-500 text-info-ink"
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
@@ -442,7 +442,7 @@ export default function Settings() {
             onClick={() => setActiveTab("email")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "email"
-                ? "border-blue-500 text-[#185FA5]"
+                ? "border-blue-500 text-info-ink"
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
@@ -452,7 +452,7 @@ export default function Settings() {
             onClick={() => setActiveTab("regulatory")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "regulatory"
-                ? "border-blue-500 text-[#185FA5]"
+                ? "border-blue-500 text-info-ink"
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
@@ -463,7 +463,7 @@ export default function Settings() {
               onClick={() => setActiveTab("costs")}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
                 activeTab === "costs"
-                  ? "border-blue-500 text-[#185FA5]"
+                  ? "border-blue-500 text-info-ink"
                   : "border-transparent text-muted-foreground hover:text-muted-foreground"
               }`}
             >
@@ -670,7 +670,7 @@ function EmailZaneSettings() {
     <div className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
         <div className="mt-0.5 w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0">
-          <Mail size={18} className="text-[#185FA5]" />
+          <Mail size={18} className="text-info-ink" />
         </div>
         <div>
           <div className="text-sm font-semibold text-foreground">Your company's {BRAND} address</div>
@@ -749,8 +749,8 @@ function RegulatoryAnalysisSettings() {
                 <div key={f.id} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0B1020]">{f.officialName || f.frameworkName}</div>
-                      <div className="text-xs text-[#64748B] mt-0.5">
+                      <div className="text-sm font-semibold text-title-ink">{f.officialName || f.frameworkName}</div>
+                      <div className="text-xs text-label-ink mt-0.5">
                         {f.referenceNumber}
                         {f.referenceNumber && (f.issuingBody || f.regulator) ? " · " : ""}
                         {f.issuingBody || f.regulator}
@@ -759,7 +759,7 @@ function RegulatoryAnalysisSettings() {
                     </div>
                     <span
                       className={`shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded ${
-                        verified ? "bg-[#E7F6EE] text-[#1B7A4B]" : "bg-[#F1F5F9] text-[#64748B]"
+                        verified ? "bg-[#E7F6EE] text-[#1B7A4B]" : "bg-[#F1F5F9] text-label-ink"
                       }`}
                       title={verified && f.verifiedAt ? `Verified ${new Date(f.verifiedAt).toLocaleDateString("en-GB")}` : undefined}
                     >
@@ -778,7 +778,7 @@ function RegulatoryAnalysisSettings() {
                       href={f.citationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#2563EB] hover:underline mt-2"
+                      className="inline-flex items-center gap-1 text-xs text-accent-ink hover:underline mt-2"
                     >
                       <ExternalLink size={11} /> Official source
                     </a>

@@ -23,7 +23,7 @@ const RAG_PILL: Record<string, string> = {
   RED:   "bg-[#FCEBEB] text-[#A32D2D]",
   AMBER: "bg-[#FAEEDA] text-[#854F0B]",
   GREEN: "bg-[#E7F6EE] text-[#1B7A4B]",
-  GREY:  "bg-[#F1F5F9] text-[#64748B]",
+  GREY:  "bg-[#F1F5F9] text-label-ink",
 };
 
 interface EventPresentation {
@@ -41,14 +41,14 @@ function present(e: ContractAuditEvent): EventPresentation {
   switch (e.action) {
     case "contract_uploaded":
       return {
-        icon: <Upload size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]",
+        icon: <Upload size={13} className="text-info-ink" />, iconBg: "bg-info-tint",
         title: "Contract uploaded",
         lines: [str(d.originalName) ?? ""].filter(Boolean) as string[],
       };
     case "review_started":
-      return { icon: <Play size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: `${BRAND} review started`, lines: [] };
+      return { icon: <Play size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]", title: `${BRAND} review started`, lines: [] };
     case "pii_anonymisation_started":
-      return { icon: <ShieldCheck size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: "PII anonymisation started", lines: [] };
+      return { icon: <ShieldCheck size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]", title: "PII anonymisation started", lines: [] };
     case "pii_anonymisation_completed":
       return {
         icon: <ShieldCheck size={13} className="text-[#1B7A4B]" />, iconBg: "bg-[#E7F6EE]",
@@ -67,7 +67,7 @@ function present(e: ContractAuditEvent): EventPresentation {
       }
       const rag = e.ragStatus ?? "GREY";
       return {
-        icon: <Tag size={13} className={rag === "RED" ? "text-[#A32D2D]" : rag === "AMBER" ? "text-[#854F0B]" : rag === "GREEN" ? "text-[#1B7A4B]" : "text-[#64748B]"} />,
+        icon: <Tag size={13} className={rag === "RED" ? "text-[#A32D2D]" : rag === "AMBER" ? "text-[#854F0B]" : rag === "GREEN" ? "text-[#1B7A4B]" : "text-label-ink"} />,
         iconBg: rag === "RED" ? "bg-[#FCEBEB]" : rag === "AMBER" ? "bg-[#FAEEDA]" : rag === "GREEN" ? "bg-[#E7F6EE]" : "bg-[#F1F5F9]",
         title: `${BRAND} assessed ${clause ?? "a clause"}`,
         lines: [
@@ -99,15 +99,15 @@ function present(e: ContractAuditEvent): EventPresentation {
     case "feedback_accepted":
       return { icon: <CheckCircle size={13} className="text-[#1B7A4B]" />, iconBg: "bg-[#E7F6EE]", title: `Accepted ${BRAND}'s recommendation${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "feedback_edited":
-      return { icon: <MessageSquare size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `Edited the suggested language${clause ? ` on ${clause}` : ""}`, lines: [] };
+      return { icon: <MessageSquare size={13} className="text-info-ink" />, iconBg: "bg-info-tint", title: `Edited the suggested language${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "feedback_escalated":
       return { icon: <AlertTriangle size={13} className="text-[#854F0B]" />, iconBg: "bg-[#FAEEDA]", title: `Escalated for approval${clause ? `: ${clause}` : ""}`, lines: [e.escalationTrigger ? `Trigger: ${e.escalationTrigger}` : ""].filter(Boolean) as string[] };
     case "feedback_dismissed":
-      return { icon: <XCircle size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: `Dismissed the flag${clause ? ` on ${clause}` : ""}`, lines: [] };
+      return { icon: <XCircle size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]", title: `Dismissed the flag${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "teach_zane_correction":
-      return { icon: <GraduationCap size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `Analysis corrected via Teach ${BRAND}${clause ? ` on ${clause}` : ""}`, lines: [] };
+      return { icon: <GraduationCap size={13} className="text-info-ink" />, iconBg: "bg-info-tint", title: `Analysis corrected via Teach ${BRAND}${clause ? ` on ${clause}` : ""}`, lines: [] };
     case "false_positive_marked":
-      return { icon: <Flag size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: `Marked as false positive${clause ? `: ${clause}` : ""}`, lines: [] };
+      return { icon: <Flag size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]", title: `Marked as false positive${clause ? `: ${clause}` : ""}`, lines: [] };
     case "contract_outcome_captured":
       return {
         icon: <FileCheck size={13} className="text-[#1B7A4B]" />, iconBg: "bg-[#E7F6EE]",
@@ -119,7 +119,7 @@ function present(e: ContractAuditEvent): EventPresentation {
       const reason = str(d.reasonText) ?? str(d.overrideReason);
       const reasonCat = str(d.reasonCategory);
       return {
-        icon: <MessageSquare size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]",
+        icon: <MessageSquare size={13} className="text-info-ink" />, iconBg: "bg-info-tint",
         title: `Decision${clause ? ` on ${clause}` : ""}: ${action ?? "recorded"}${str(d.zaneRecommendation) ? ` (${BRAND} recommended ${str(d.zaneRecommendation)})` : ""}`,
         lines: [
           str(d.finalPosition) ? `Position: ${str(d.finalPosition)}` : "",
@@ -135,7 +135,7 @@ function present(e: ContractAuditEvent): EventPresentation {
       };
     case "escalation_email_sent":
       return {
-        icon: <MessageSquare size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]",
+        icon: <MessageSquare size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]",
         title: `Approval request sent to ${str(d.recipient) ?? "the approver"}`,
         lines: [],
       };
@@ -152,14 +152,14 @@ function present(e: ContractAuditEvent): EventPresentation {
         lines: [str(d.reason) ? `Reason: ${str(d.reason)}` : ""].filter(Boolean) as string[],
       };
     case "uploaded_as_new_version":
-      return { icon: <GitBranch size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `Uploaded as a new version of ${str(d.parentName) ?? "an earlier version"}`, lines: [] };
+      return { icon: <GitBranch size={13} className="text-info-ink" />, iconBg: "bg-info-tint", title: `Uploaded as a new version of ${str(d.parentName) ?? "an earlier version"}`, lines: [] };
     case "new_version_uploaded":
-      return { icon: <GitBranch size={13} className="text-[#185FA5]" />, iconBg: "bg-[#E6F1FB]", title: `New version uploaded: ${str(d.childName) ?? "a later version"}`, lines: [] };
+      return { icon: <GitBranch size={13} className="text-info-ink" />, iconBg: "bg-info-tint", title: `New version uploaded: ${str(d.childName) ?? "a later version"}`, lines: [] };
     case "contract_deleted":
-      return { icon: <XCircle size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]", title: "Contract deleted", lines: [] };
+      return { icon: <XCircle size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]", title: "Contract deleted", lines: [] };
     default:
       return {
-        icon: <ClipboardList size={13} className="text-[#64748B]" />, iconBg: "bg-[#F1F5F9]",
+        icon: <ClipboardList size={13} className="text-label-ink" />, iconBg: "bg-[#F1F5F9]",
         title: e.action.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
         lines: [],
       };
@@ -195,10 +195,10 @@ export default function ContractAuditModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-[#0B1020]">Audit history</div>
-            <div className="text-xs text-[#64748B] mt-0.5 truncate">{data?.documentName ?? documentName ?? ""}</div>
+            <div className="text-sm font-semibold text-title-ink">Audit history</div>
+            <div className="text-xs text-label-ink mt-0.5 truncate">{data?.documentName ?? documentName ?? ""}</div>
           </div>
-          <button onClick={onClose} className="text-[#64748B] hover:text-[#64748B] transition-colors shrink-0" aria-label="Close">
+          <button onClick={onClose} className="text-label-ink hover:text-label-ink transition-colors shrink-0" aria-label="Close">
             <X size={16} />
           </button>
         </div>
@@ -206,7 +206,7 @@ export default function ContractAuditModal({
         {/* Timeline */}
         <div className="px-6 py-5 overflow-y-auto">
           {isLoading && (
-            <div className="py-10 text-center text-sm text-[#64748B] flex items-center justify-center gap-2">
+            <div className="py-10 text-center text-sm text-label-ink flex items-center justify-center gap-2">
               <Loader2 size={14} className="animate-spin" /> Loading history…
             </div>
           )}
@@ -214,7 +214,7 @@ export default function ContractAuditModal({
             <div className="py-10 text-center text-sm text-[#A32D2D]">Could not load the audit history. Try again.</div>
           )}
           {!isLoading && !isError && events.length === 0 && (
-            <div className="py-10 text-center text-sm text-[#64748B]">No recorded history for this contract yet.</div>
+            <div className="py-10 text-center text-sm text-label-ink">No recorded history for this contract yet.</div>
           )}
 
           {events.length > 0 && (
@@ -227,7 +227,7 @@ export default function ContractAuditModal({
                       {p.icon}
                     </span>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="text-sm font-medium text-[#0B1020]">{p.title}</span>
+                      <span className="text-sm font-medium text-title-ink">{p.title}</span>
                       {e.ragStatus && !String(e.action).startsWith("feedback") && (
                         <span className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${RAG_PILL[e.ragStatus] ?? RAG_PILL.GREY}`}>
                           {e.ragStatus}
@@ -235,9 +235,9 @@ export default function ContractAuditModal({
                       )}
                     </div>
                     {p.lines.map((line, i) => (
-                      <div key={i} className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{line}</div>
+                      <div key={i} className="text-xs text-label-ink mt-0.5 leading-relaxed">{line}</div>
                     ))}
-                    <div className="text-[11px] text-[#64748B] font-mono mt-1">{formatDateTime(e.at)}</div>
+                    <div className="text-[11px] text-label-ink font-mono mt-1">{formatDateTime(e.at)}</div>
                   </li>
                 );
               })}

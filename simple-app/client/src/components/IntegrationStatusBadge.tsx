@@ -15,7 +15,7 @@ export default function IntegrationStatusBadge({
     },
     disconnected: {
       dot: "bg-[#94A3B8]",
-      text: "text-[#64748B]",
+      text: "text-label-ink",
       defaultLabel: "Not connected",
     },
     error: {

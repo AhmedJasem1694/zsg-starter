@@ -177,6 +177,37 @@ html.theme-zane {
      it sits in. Zane never hit this because ZaneLogo carries its own colours. */
   --mark-accent-deep: #4A6CF7;
 
+
+  /* ── Bars and chips ──────────────────────────────────────────────────────
+     Roles the page bodies had been reaching for Tailwind's palette to fill.
+     A RAG bar is not the RAG foreground: it is a wide block of colour, so it
+     is lighter than the text of the same band. Zane's values are exactly the
+     Tailwind 400s the components used, so the legal brand does not move. */
+  --bar-red:   #F87171;
+  --bar-amber: #FBBF24;
+  --bar-green: #4ADE80;
+  /* The pale chip an icon sits on. Zane's existing #E6F1FB. */
+  --accent-tint: #E6F1FB;
+
+
+  /* ── Application typography and controls ────────────────────────────────
+     Roles the page bodies spelled as literals. Zane's values are exactly the
+     literals they replace, so the legal brand renders identically; Vidimus
+     gets its own. --ink is not reusable for this: it is the masthead colour
+     and means near-black on one brand and mid-brown on the other. */
+  --title-ink: #0B1020;
+  --label-ink: #64748B;
+  --accent-ink-hover: #1D4ED8;
+
+
+  /* Informational, which is a different role from the primary accent and on
+     this brand a different blue: #185FA5 against the cobalt #2563EB. They were
+     collapsed onto one token once, which moved 838 pixels on the legal
+     portfolio page and nothing else, which is exactly how a wrong role shows
+     up: not as a bug, as a page that is a slightly different colour. */
+  --info-ink: #185FA5;
+  --info-tint: #E6F1FB;
+
 }
 
 /*
