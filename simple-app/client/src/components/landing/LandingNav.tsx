@@ -132,7 +132,7 @@ export function LandingNav({
         <div className="hidden md:flex items-center gap-2">
           <Link
             to={NAV.signInHref}
-            className="px-3 py-1.5 text-sm text-band-deep-muted hover:text-band-deep-muted transition-colors duration-300"
+            className="px-3 py-1.5 text-sm text-band-deep-muted hover:text-band-deep-ink transition-colors duration-300"
           >
             {NAV.signInLabel}
           </Link>
@@ -187,7 +187,7 @@ export function LandingNav({
           </a>
           <Link
             to={NAV.signInHref}
-            className="mt-3 text-center py-2 text-sm text-band-deep-muted hover:text-band-deep-muted transition-colors"
+            className="mt-3 text-center py-2 text-sm text-band-deep-muted hover:text-band-deep-ink transition-colors"
           >
             {NAV.signInLabel}
           </Link>

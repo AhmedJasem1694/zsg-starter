@@ -407,15 +407,17 @@ describe("interactive states", () => {
   const DEAD = /\b(text|bg|border)-([a-z0-9-]+) hover:\1-\2(?![\w-])/g;
 
   /**
-   * Still outstanding, on marketing surfaces rather than in the application.
-   * Listed rather than fixed because two of them render on both brands, so
-   * changing them is a change to the legal brand's pages.
+   * Empty, and kept so the next one has somewhere to go.
+   *
+   * The last four were not all the same fault. Two were sign-in links in the
+   * marketing nav whose six siblings all deepen to the band's ink, so they
+   * were simply the odd two out. The other two were the current-page link in
+   * a nav where the inactive links are text-white/50 hover:text-white: that
+   * one is already at the hover colour because it is the page you are on, and
+   * it should not move. The class was redundant rather than wrong, so it was
+   * removed instead of given a hover the design does not want.
    */
-  const ALLOWED = new Map([
-    ["components/ResourcePageLayout.tsx", "white on a coloured header; both brands render it"],
-    ["components/landing/LandingNav.tsx", "two nav links on the business homepage"],
-    ["pages/Resources.tsx", "white on a coloured header; both brands render it"],
-  ]);
+  const ALLOWED = new Map<string, string>();
 
   function walk(dir: string, out: string[] = []): string[] {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
