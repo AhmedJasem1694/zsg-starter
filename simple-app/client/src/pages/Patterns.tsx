@@ -238,10 +238,18 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
             ? `/app/legal/playbook?clause=${pattern.clauseCategory}`
             : "/app/legal/playbook"
           }
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-accent-ink transition-colors"
+          /**
+           * The hover matched the base colour exactly, so the state existed in
+           * the markup and did nothing on the screen. It predates the move to
+           * theme roles: it was text-[#2563EB] hover:text-[#2563EB].
+           */
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-accent-deep transition-colors"
         >
           <BookOpen size={11} />
-          Update playbook position
+          {/* Where the link goes, not an instruction to go there. The rest of
+              this card states what the record shows and leaves the decision to
+              the reader; a verb here put the product back in the advice seat. */}
+          Playbook position
           <ArrowRight size={10} />
         </Link>
       </div>
