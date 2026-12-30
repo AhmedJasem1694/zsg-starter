@@ -453,3 +453,97 @@ describe("interactive states", () => {
     }
   });
 });
+
+describe("dark mode", () => {
+  /**
+   * Dark mode is half here, and the half that is here is unreachable.
+   *
+   * tailwind.config.ts sets darkMode: ["class"], next-themes is installed, and
+   * themes/vidimus.css carries an html.theme-vidimus.dark block redefining 43
+   * variables. From the outside that reads as implemented. It is not: no
+   * ThemeProvider is mounted, nothing writes the class onto <html>, and there
+   * is no prefers-color-scheme rule, so the block cannot be reached.
+   *
+   * That is dormant, not broken, which is why this does not simply fail. What
+   * would be broken is switching it on while only one brand has a dark scope:
+   * the business brand would go dark and the legal brand would stay exactly as
+   * it was, having apparently done something. So this fails on the
+   * combination, and otherwise lets the asymmetry stand and be seen.
+   */
+  const declaresDark = (theme: string) => read(`../${theme}.css`).includes(`html.theme-${theme}.dark`);
+
+  /** Anything that could put the class on the page. */
+  function wiredUp(): string[] {
+    const src = here("../../");
+    const signals: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) {
+          if (e.name !== "__tests__") walk(full);
+          continue;
+        }
+        if (!/\.(tsx?|css)$/.test(e.name)) continue;
+        const body = fs.readFileSync(full, "utf8");
+        const rel = path.relative(src, full);
+        // Importing next-themes is not wiring: sonner.tsx calls useTheme()
+        // with no provider above it, which is why this looks for a mounted
+        // provider rather than the import.
+        if (/<ThemeProvider\b/.test(body)) signals.push(`${rel}: mounts ThemeProvider`);
+        if (/documentElement\.classList\.(add|toggle)\(\s*["'`]dark/.test(body)) signals.push(`${rel}: sets the dark class`);
+        if (/@media[^{]*prefers-color-scheme\s*:\s*dark/.test(body)) signals.push(`${rel}: honours prefers-color-scheme`);
+      }
+    };
+    walk(src);
+    return signals;
+  }
+
+  it("is not switched on while only one brand has a dark scope", () => {
+    const withDark = THEMES.filter(declaresDark);
+    const lopsided = withDark.length > 0 && withDark.length < THEMES.length;
+    const signals = wiredUp();
+    if (!lopsided) return;
+    expect(
+      signals,
+      `only ${withDark.join(", ")} defines a dark scope. Give every brand one before wiring this up, ` +
+        "or the other brand stays light while appearing to switch.",
+    ).toEqual([]);
+  });
+
+  it("records which brands define a dark scope", () => {
+    // Fails when a brand gains or loses one, so the state above stays true.
+    expect(Object.fromEntries(THEMES.map((t) => [t, declaresDark(t)]))).toEqual({
+      zane: false,
+      vidimus: true,
+    });
+  });
+});
+
+describe("the dark scope cannot reach the application body", () => {
+  /**
+   * Even if the class were set, the application would stay light.
+   *
+   * AppLayout puts .theme-light on <main>. In vidimus.css,
+   * "html.theme-vidimus.dark" and "html.theme-vidimus .theme-light" have the
+   * same specificity, one element and two classes each, and the light scope
+   * appears later in the file, so it wins everywhere inside <main>. Forcing
+   * the class in a browser confirms it: the root's variables change and the
+   * page renders light.
+   *
+   * So the dark block reaches the nav rail and nothing else. That is worth
+   * knowing before anyone wires a toggle to it and concludes dark mode is
+   * broken, when what is actually wrong is the order of two rules.
+   */
+  it("puts .theme-light after .dark, which is why the body stays light", () => {
+    for (const theme of THEMES) {
+      const css = read(`../${theme}.css`);
+      const dark = css.indexOf(`html.theme-${theme}.dark {`);
+      const light = css.indexOf(`html.theme-${theme} .theme-light {`);
+      if (dark === -1) continue;
+      expect(light, `${theme} declares .dark but no .theme-light`).toBeGreaterThan(-1);
+      // Recorded, not asserted as desirable: this is the current behaviour and
+      // the test exists so changing it is deliberate.
+      expect(light, `${theme}: .theme-light no longer follows .dark, so the body now darkens`).toBeGreaterThan(dark);
+    }
+  });
+});

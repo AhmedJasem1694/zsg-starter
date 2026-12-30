@@ -133,6 +133,76 @@ async function probe(host: string, expectTheme: string) {
   }
 }
 
+/**
+ * Dark mode, measured rather than assumed.
+ *
+ * tailwind.config.ts sets darkMode: ["class"], next-themes is a dependency,
+ * and themes/vidimus.css carries an html.theme-vidimus.dark block of 43
+ * variables. From that it looks implemented. It is not: no ThemeProvider is
+ * mounted, nothing writes the class onto <html>, and there is no
+ * prefers-color-scheme rule anywhere, so that block cannot be reached.
+ *
+ * Worse than unreachable is lopsided. zane.css has no .dark scope at all, so
+ * the day somebody wires the class up, the business brand goes dark and the
+ * legal brand stays exactly as it is while believing it did something. That
+ * is the failure this reports: not "dark mode is off" but "dark mode is off
+ * and turning it on would half-work".
+ *
+ * So this asks two questions of a real page: does anything set the class on
+ * its own, and if the class is forced, how many of the contract's variables
+ * actually change per brand.
+ */
+async function darkProbe(host: string, label: string) {
+  const session = await launchChrome(9700 + Math.floor(Math.random() * 90), 1440, 900);
+  try {
+    await session.cdp.send("Page.navigate", { url: `http://${host}:${PORT}/` });
+    await sleep(2200);
+
+    const expression = `(() => {
+      const root = document.documentElement;
+      const read = () => Object.fromEntries(
+        ${JSON.stringify(CONTRACT)}.map((n) => [n, getComputedStyle(root).getPropertyValue(n).trim()]));
+      /**
+       * Measured at <html> AND inside the application body, because those are
+       * different answers. AppLayout puts .theme-light on <main>, and
+       * "html.theme-vidimus .theme-light" has the same specificity as
+       * "html.theme-vidimus.dark" while appearing later in the file, so it
+       * wins. The root goes dark and the body it contains does not.
+       */
+      // Only present inside the application, which needs a session. The
+      // consequence of .theme-light outranking .dark is asserted statically
+      // in themes.test.ts instead, where no session is needed.
+      const main = document.querySelector("main.theme-light");
+      const readIn = (el) => Object.fromEntries(
+        ${JSON.stringify(CONTRACT)}.map((n) => [n, getComputedStyle(el).getPropertyValue(n).trim()]));
+      const before = read();
+      const beforeMain = main ? readIn(main) : null;
+      const setOnLoad = root.classList.contains("dark");
+      root.classList.add("dark");
+      const after = read();
+      const afterMain = main ? readIn(main) : null;
+      root.classList.toggle("dark", setOnLoad);
+      const changed = Object.keys(before).filter((n) => before[n] !== after[n]);
+      const changedInBody = beforeMain && afterMain
+        ? Object.keys(beforeMain).filter((n) => beforeMain[n] !== afterMain[n])
+        : [];
+      return JSON.stringify({ setOnLoad, changed, changedInBody, hasMain: !!main });
+    })()`;
+    const r = await session.cdp.send<{ result: { value: string } }>("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+    });
+    const { setOnLoad, changed, changedInBody, hasMain } = JSON.parse(r.result.value) as
+      { setOnLoad: boolean; changed: string[]; changedInBody: string[]; hasMain: boolean };
+    console.log(`  ${label.padEnd(9)} dark class on load: ${setOnLoad ? "yes" : "no"}`);
+    console.log(`  ${"".padEnd(9)} at <html>, variables that move when forced: ${changed.length}`);
+    if (hasMain) console.log(`  ${"".padEnd(9)} inside the application body: ${changedInBody.length}`);
+    return { label, setOnLoad, changed: changed.length, changedInBody: changedInBody.length };
+  } finally {
+    session.stop();
+  }
+}
+
 async function main() {
   const results = [
     await probe("localhost", "zane"),
@@ -160,6 +230,32 @@ async function main() {
 
   const failures = results.flatMap((r) => r.fail.map((f) => `${r.expectTheme}: ${f}`));
   if (same.length) failures.push(`both brands render the same ${same.join(" and ")}`);
+
+  console.log("\n── dark mode ──");
+  const dark = [await darkProbe("localhost", "zane"), await darkProbe(BUSINESS, "vidimus")];
+  /**
+   * Lopsided is reported, not failed. Nothing in the product can reach the
+   * dark scope, so today it is a dormant trap rather than a defect, and a
+   * check that always fails is a check nobody reads.
+   *
+   * Switching it on while it is lopsided IS the defect, so that fails.
+   */
+  const lopsided = dark.some((d) => d.changed > 0) && dark.some((d) => d.changed === 0);
+  const live = dark.some((d) => d.setOnLoad);
+  if (dark.every((d) => d.changed === 0)) {
+    console.log("  neither brand defines a dark scope. Nothing to verify, and nothing broken.");
+  } else if (lopsided) {
+    const has = dark.filter((d) => d.changed > 0).map((d) => d.label).join(", ");
+    const lacks = dark.filter((d) => d.changed === 0).map((d) => d.label).join(", ");
+    const note = `${has} defines a dark scope and ${lacks} does not`;
+    if (live) {
+      failures.push(`dark mode is switched on and ${note}, so one brand goes dark and the other silently does not`);
+    } else {
+      console.log(`  NOTE  ${note}.`);
+      console.log("        Nothing sets the class, so it is unreachable rather than broken.");
+      console.log("        Wiring it up before the scopes match would change one brand only.");
+    }
+  }
 
   console.log("");
   if (failures.length === 0) {
