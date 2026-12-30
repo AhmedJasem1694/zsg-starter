@@ -642,7 +642,14 @@ export async function sendEscalationEmail(p: EscalationEmailParams): Promise<voi
   ].join("\n");
 
   await transporter.sendMail({
-    from:    SMTP_FROM,
+    /**
+     * fromFor(brandId), not the SMTP_FROM constant. The constant resolves to
+     * the legal brand when the operator has set no override, so this email
+     * arrived from "Zane" however thoroughly the body had been branded. The
+     * override still wins for every brand where it is set, which is what an
+     * explicit operator setting is for.
+     */
+    from:    fromFor(brandId),
     to:      `${p.to.name} <${p.to.email}>`,
     subject: `[${brandName}] Approval needed: ${p.clauseLabel} - ${p.contractName}`,
     text,

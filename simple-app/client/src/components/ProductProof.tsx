@@ -162,7 +162,12 @@ export function ApprovalEmailCard() {
         <div className="text-sm font-semibold text-ink leading-snug">
           Approval needed: Nexus Solutions, Statement of Work Q2
         </div>
-        <div className="text-xs text-slate-400 mt-1">approvals@zanelegal.ai to the CFO</div>
+        {/* The display name, not the mailbox. That is what a mail client shows
+            on the line this card is imitating, so it is the more faithful
+            picture as well as the one that does not put an operational
+            address in the bundle for a scraper: the From address is kept out
+            of PublicBrand for exactly that reason. */}
+        <div className="text-xs text-slate-400 mt-1">{BRAND} to the CFO</div>
       </div>
       <div className="px-5 py-4 space-y-2.5">
         <p className="text-xs text-slate-600 leading-relaxed">

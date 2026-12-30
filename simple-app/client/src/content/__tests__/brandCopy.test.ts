@@ -124,6 +124,59 @@ describe("brand copy", () => {
     }
   });
 
+  it("ships no operational mailbox in the bundle", async () => {
+    /**
+     * The From address and Reply-To are deliberately kept out of PublicBrand,
+     * because shipping them puts a working mailbox in a file anyone can read.
+     * The homepage then printed `approvals@zanelegal.ai` into an illustration
+     * of an approval email, which put it there anyway. That card now shows the
+     * display name, which is what a mail client shows on the line it imitates,
+     * so it is the more faithful picture as well as the safer one.
+     *
+     * The support address is exempt: it is published on the contact pages and
+     * is the one address a reader is meant to have.
+     */
+    const { brand } = await import("../../lib/brand");
+    const { BRANDS } = await import("../../../../shared/brand");
+    const support = brand().supportEmail.toLowerCase();
+
+    /**
+     * Only addresses on a domain the product actually operates count. The
+     * placeholders in form hints are `jane@company.com` and `you@company.com`,
+     * which are nobody's mailbox and are the point of a placeholder; flagging
+     * those would mean an exception list that grows every time somebody writes
+     * a form, and a list like that stops being read.
+     */
+    const ours = new Set(
+      Object.values(BRANDS)
+        .flatMap((b) => [b.canonicalDomain, ...b.hosts])
+        .filter((h): h is string => Boolean(h))
+        .map((h) => h.replace(/^www\./, "").toLowerCase()),
+    );
+    const ADDRESS = /\b[a-z0-9._%+-]+@([a-z0-9.-]+\.[a-z]{2,})\b/gi;
+
+    const offenders: string[] = [];
+    for (const file of walk(SRC)) {
+      const src = fs.readFileSync(file, "utf8");
+      for (const m of src.matchAll(ADDRESS)) {
+        const addr = m[0].toLowerCase();
+        const domain = m[1]!.toLowerCase().replace(/^www\./, "");
+        if (addr === support) continue;
+        if (!ours.has(domain)) continue;
+        offenders.push(`${path.relative(SRC, file)}  ${m[0]}`);
+      }
+    }
+    expect([...new Set(offenders)]).toEqual([]);
+  });
+
+  it("keeps the From address off the client", async () => {
+    const { publicBrand, BRANDS } = await import("../../../../shared/brand");
+    const pub = publicBrand(BRANDS.legal) as Record<string, unknown>;
+    for (const secret of ["fromAddress", "replyTo", "cookieDomain", "hosts"]) {
+      expect(Object.keys(pub), `${secret} must not reach the client`).not.toContain(secret);
+    }
+  });
+
   it("resolves the name and the address from the brand", async () => {
     const { BRAND, SUPPORT_EMAIL, BRAND_POSSESSIVE } = await import("../../lib/brandCopy");
     // No window in this environment, so brand() falls back to the legal brand.
