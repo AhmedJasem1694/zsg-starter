@@ -235,6 +235,21 @@ html.theme-vidimus {
   --info-ink: #2F6B62;
   --info-tint: #E2EDE7;
 
+
+  /* The same steps in Vidimus's green. */
+  --accent-soft: #2F6B62;
+  --accent-light: #8FD3BA;
+  --accent-deep: #0A211E;
+
+  --accent-deepest: #06100E;
+
+  /* Channel forms, as above. */
+  --accent-ink-rgb: 15 46 42;
+  --accent-soft-rgb: 47 107 98;
+  --accent-light-rgb: 143 211 186;
+  --accent-deep-rgb: 10 33 30;
+  --accent-deepest-rgb: 6 16 14;
+
 }
 
 html.theme-vidimus.dark {

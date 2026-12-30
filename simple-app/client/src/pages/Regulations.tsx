@@ -84,7 +84,7 @@ function SynthesisPanel({ regId }: { regId: string }) {
   return (
     <div className="border-t border-border/50 mt-3 pt-3">
       <button
-        className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-blue-400 transition-colors"
+        className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-accent-light transition-colors"
         onClick={handleExpand}
       >
         {loading ? (
@@ -309,7 +309,7 @@ export default function Regulations() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <TrendingUp size={15} className="text-blue-400" />
+                    <TrendingUp size={15} className="text-accent-light" />
                     <span className="text-sm font-semibold">Regulatory updates</span>
                     {updatesData?.cached && (
                       <span className="text-[10px] text-muted-foreground">(cached)</span>

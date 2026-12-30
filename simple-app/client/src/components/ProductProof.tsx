@@ -186,7 +186,7 @@ export function ApprovalEmailCard() {
             </div>
           ))}
         </dl>
-        <div className="pt-1 text-xs font-medium text-blue-600">Review and decide &rarr;</div>
+        <div className="pt-1 text-xs font-medium text-accent-ink">Review and decide &rarr;</div>
       </div>
     </ProductFrame>
   );
@@ -223,7 +223,7 @@ export function ReviewEmailCard() {
             Liability cap is below your 24 month floor and the indemnity is one sided. Suggested
             fallback language is in the full review. Filed to your library.
           </p>
-          <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600">
+          <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent-ink">
             View full review &rarr;
           </div>
         </div>

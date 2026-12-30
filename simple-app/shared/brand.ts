@@ -292,12 +292,12 @@ export const BRANDS: Record<BrandId, Brand> = {
     appScreens: {
       finance: {
         /**
-         * The dashboard, not the portfolio. The hero is already the portfolio
-         * screen, and the two captures sat on one page describing themselves
-         * in nearly the same sentence.
+         * The monthly report, which is what the legal brand shows in the same
+         * slot. Not the portfolio: the hero is already that screen, and the
+         * two captures described themselves in nearly the same sentence.
          */
-        src: "/screens/vidimus/dashboard.webp",
-        alt: "The Vidimus dashboard, showing contracts reviewed this month, escalations open, value at risk from red clauses and renewals due in ninety days, above the most recent reviews.",
+        src: "/screens/vidimus/monthly-report.webp",
+        alt: "A Vidimus monthly contract report for Meridian Financial Technologies, showing contracts reviewed, value at risk and conceded value with the rule behind each figure, the renewals falling due next quarter, and the counterparties deviating from standard terms.",
       },
       lawyers: {
         src: "/screens/vidimus/approvals.webp",

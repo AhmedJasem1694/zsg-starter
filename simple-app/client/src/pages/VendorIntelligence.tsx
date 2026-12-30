@@ -76,7 +76,7 @@ export default function VendorIntelligence() {
             {/* Negotiation profile */}
             <section className="card shadow-sm p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Activity size={16} className="text-blue-400" />
+                <Activity size={16} className="text-accent-light" />
                 <h2 className="text-sm font-semibold text-foreground">Negotiation profile</h2>
               </div>
               {profile ? (
@@ -126,7 +126,7 @@ export default function VendorIntelligence() {
             {notes.length > 0 && (
               <section className="card shadow-sm p-5 sm:p-6 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Lightbulb size={16} className="text-blue-400" />
+                  <Lightbulb size={16} className="text-accent-light" />
                   <h2 className="text-sm font-semibold text-foreground">Worth considering for your next contract</h2>
                 </div>
                 <ul className="space-y-1.5">
@@ -141,7 +141,7 @@ export default function VendorIntelligence() {
             {decisions.length > 0 && (
               <section className="card shadow-sm p-5 sm:p-6 space-y-3">
                 <div className="flex items-center gap-2">
-                  <ScrollText size={16} className="text-blue-400" />
+                  <ScrollText size={16} className="text-accent-light" />
                   <h2 className="text-sm font-semibold text-foreground">Decisions and captured reasoning</h2>
                 </div>
                 <div className="divide-y divide-border/50">

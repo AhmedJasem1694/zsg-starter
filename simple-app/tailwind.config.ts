@@ -87,7 +87,7 @@ export default {
         },
         rule: { page: "var(--rule-page)", deep: "var(--rule-deep)" },
         /** The mark colour itself, as opposed to shadcn's --accent surface. */
-        "accent-ink": "var(--accent-ink)",
+        "accent-ink": "rgb(var(--accent-ink-rgb) / <alpha-value>)",
         cta: {
           DEFAULT: "var(--cta)",
           ink: "var(--cta-ink)",
@@ -106,6 +106,10 @@ export default {
         },
         "accent-tint": "var(--accent-tint)",
         "info-ink": "var(--info-ink)",
+        "accent-soft": "rgb(var(--accent-soft-rgb) / <alpha-value>)",
+        "accent-light": "rgb(var(--accent-light-rgb) / <alpha-value>)",
+        "accent-deep": "rgb(var(--accent-deep-rgb) / <alpha-value>)",
+        "accent-deepest": "rgb(var(--accent-deepest-rgb) / <alpha-value>)",
         "info-tint": "var(--info-tint)",
         "accent-ink-hover": "var(--accent-ink-hover)",
         "title-ink": "var(--title-ink)",

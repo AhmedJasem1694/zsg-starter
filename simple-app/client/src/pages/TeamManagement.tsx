@@ -162,7 +162,7 @@ export default function TeamManagement() {
                 onChange={(e) => setEmailInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onBlur={addEmail}
-                className="flex-1 bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+                className="flex-1 bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent-soft transition-colors"
               />
               <button className="btn-secondary gap-2 text-sm" onClick={addEmail}>
                 <Plus size={14} />Add
@@ -174,7 +174,7 @@ export default function TeamManagement() {
                 {pendingEmails.map((email) => (
                   <span
                     key={email}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 border border-blue-500/30 text-info-ink text-xs rounded-full"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-accent-soft/10 border border-accent-soft/30 text-info-ink text-xs rounded-full"
                   >
                     {email}
                     <button className="hover:text-accent-ink" onClick={() => removePendingEmail(email)}>
@@ -195,8 +195,8 @@ export default function TeamManagement() {
                   key={role.value}
                   className={`text-left px-3 py-2.5 rounded-lg border transition-colors ${
                     selectedRole === role.value
-                      ? "border-blue-500 bg-blue-500/10 text-info-ink"
-                      : "border-border hover:border-blue-500/40 text-foreground/70"
+                      ? "border-accent-soft bg-accent-soft/10 text-info-ink"
+                      : "border-border hover:border-accent-soft/40 text-foreground/70"
                   }`}
                   onClick={() => setSelectedRole(role.value)}
                 >
@@ -233,7 +233,7 @@ export default function TeamManagement() {
             <div className="divide-y divide-border/50">
               {invites.map((invite) => (
                 <div key={invite.id} className="px-5 py-3 flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-info-ink text-xs font-bold shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-accent-soft/20 flex items-center justify-center text-info-ink text-xs font-bold shrink-0">
                     {invite.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -284,7 +284,7 @@ export default function TeamManagement() {
                   href={step.href}
                   className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#F8FAFC] transition-colors group"
                 >
-                  <div className="w-7 h-7 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-full bg-accent-soft/10 border border-accent-soft/20 flex items-center justify-center shrink-0 mt-0.5">
                     <step.icon size={13} className="text-info-ink" />
                   </div>
                   <div className="flex-1 min-w-0">

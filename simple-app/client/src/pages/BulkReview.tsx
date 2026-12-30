@@ -125,7 +125,7 @@ function FileQueue({
                 <td className="px-3 py-2">
                   {qf.status === "queued" ? (
                     <select
-                      className="w-full bg-card border border-border rounded px-1.5 py-1 text-xs text-foreground outline-none focus:border-blue-500"
+                      className="w-full bg-card border border-border rounded px-1.5 py-1 text-xs text-foreground outline-none focus:border-accent-soft"
                       value={qf.contractType}
                       onChange={(e) => onUpdate(qf.id, "contractType", e.target.value)}
                     >
@@ -140,7 +140,7 @@ function FileQueue({
                 <td className="px-3 py-2">
                   {qf.status === "queued" ? (
                     <input
-                      className="w-full bg-card border border-border rounded px-1.5 py-1 text-xs text-foreground outline-none focus:border-blue-500"
+                      className="w-full bg-card border border-border rounded px-1.5 py-1 text-xs text-foreground outline-none focus:border-accent-soft"
                       placeholder="Counterparty name"
                       value={qf.counterpartyName}
                       onChange={(e) => onUpdate(qf.id, "counterpartyName", e.target.value)}
@@ -152,7 +152,7 @@ function FileQueue({
                 <td className="px-3 py-2">
                   {qf.status === "queued" ? (
                     <input
-                      className="w-full bg-card border border-border rounded px-1.5 py-1 text-xs text-foreground outline-none focus:border-blue-500"
+                      className="w-full bg-card border border-border rounded px-1.5 py-1 text-xs text-foreground outline-none focus:border-accent-soft"
                       placeholder="0"
                       type="number"
                       min="0"
@@ -168,7 +168,7 @@ function FileQueue({
                     <div className="relative">
                       <Folder size={11} className="absolute left-1.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
-                        className="w-full bg-card border border-border rounded pl-5 pr-1.5 py-1 text-xs text-foreground outline-none focus:border-blue-500"
+                        className="w-full bg-card border border-border rounded pl-5 pr-1.5 py-1 text-xs text-foreground outline-none focus:border-accent-soft"
                         placeholder="Optional folder"
                         value={qf.folder}
                         onChange={(e) => onUpdate(qf.id, "folder", e.target.value)}
@@ -402,8 +402,8 @@ export default function BulkReview() {
         <div
           className={`max-w-6xl border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
             dragOver
-              ? "border-blue-500 bg-blue-500/10"
-              : "border-border hover:border-blue-500/50 hover:bg-[#F8FAFC]"
+              ? "border-accent-soft bg-accent-soft/10"
+              : "border-border hover:border-accent-soft/50 hover:bg-[#F8FAFC]"
           }`}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOver(false); }}

@@ -164,7 +164,7 @@ function OutcomePill({ outcome }: { outcome?: string }) {
   }
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
-      outcome === "SIGNED" ? "bg-blue-500/15 text-info-ink border-blue-500/25" : "bg-purple-500/15 text-purple-700 border-purple-500/25"
+      outcome === "SIGNED" ? "bg-accent-soft/15 text-info-ink border-accent-soft/25" : "bg-purple-500/15 text-purple-700 border-purple-500/25"
     }`}>
       {outcome === "SIGNED" ? "Signed" : "Executed"}
     </span>
@@ -189,7 +189,7 @@ function InlineFolderEdit({ documentId, currentFolder, onSave }: {
   }
   return (
     <span className="inline-flex items-center gap-1" onClick={(e) => e.preventDefault()}>
-      <input autoFocus className="text-[11px] bg-card border border-border rounded px-1.5 py-0.5 text-foreground w-24 outline-none focus:border-blue-500"
+      <input autoFocus className="text-[11px] bg-card border border-border rounded px-1.5 py-0.5 text-foreground w-24 outline-none focus:border-accent-soft"
         value={value} onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") setEditing(false); }} />
       <button className="text-green-600 hover:text-green-700" onClick={handleSave}><Check size={12} /></button>
@@ -213,7 +213,7 @@ function VersionPickerCell({ doc, allDocs }: { doc: UploadedDocument; allDocs: U
   }
   return (
     <div className="relative">
-      <button className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-blue-600 transition-colors"
+      <button className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-accent-ink transition-colors"
         title="Link as version" onClick={(e) => { e.preventDefault(); setOpen(!open); }}>
         <GitBranch size={10} />
       </button>
@@ -256,7 +256,7 @@ function TableRow({ doc, allDocs, onFolderChange, onAudit }: {
             </span>
           )}
           {doc.source === "email" && (
-            <span title="Received by email" className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-blue-500/10 text-info-ink">
+            <span title="Received by email" className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-accent-soft/10 text-info-ink">
               <Mail size={8} /> Email
             </span>
           )}
@@ -319,7 +319,7 @@ function ColHeader({ label, sortKey, current, onSort, align = "left" }: {
       onClick={() => sortKey && onSort?.(sortKey)}>
       <span className="inline-flex items-center gap-1">
         {label}
-        {sortKey && <ArrowUpDown size={9} className={active ? "text-blue-600" : "opacity-30"} />}
+        {sortKey && <ArrowUpDown size={9} className={active ? "text-accent-ink" : "opacity-30"} />}
       </span>
     </th>
   );
@@ -453,7 +453,7 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
           <select
             value={contractType}
             onChange={(e) => setContractType(e.target.value)}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-accent-soft transition-colors"
           >
             {availableContractTypes.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
@@ -467,7 +467,7 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
             placeholder="e.g. Acme Corp Ltd"
             value={counterpartyName}
             onChange={(e) => setCounterpartyName(e.target.value)}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent-soft transition-colors"
           />
         </div>
         <div className="space-y-1">
@@ -475,7 +475,7 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
           <select
             value={reviewType}
             onChange={(e) => setReviewType(e.target.value)}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-accent-soft transition-colors"
           >
             <option value="INBOUND">Their paper (inbound review)</option>
             <option value="OUTBOUND">Our paper (outbound check)</option>
@@ -492,7 +492,7 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
         onDrop={onDrop}
         onClick={() => !uploading && fileInputRef.current?.click()}
         className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed py-10 px-6 cursor-pointer transition-colors select-none
-          ${dragOver ? "border-blue-500 bg-blue-500/5" : "border-border hover:border-foreground/30 hover:bg-slate-50"}
+          ${dragOver ? "border-accent-soft bg-accent-soft/5" : "border-border hover:border-foreground/30 hover:bg-slate-50"}
           ${uploading ? "cursor-not-allowed opacity-60" : ""}`}
       >
         <input
@@ -506,7 +506,7 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
 
         {uploading ? (
           <>
-            <Loader2 size={28} className="text-blue-600 animate-spin" />
+            <Loader2 size={28} className="text-accent-ink animate-spin" />
             <div className="text-sm font-medium text-foreground max-w-full truncate px-4">
               {activeFileName ? `Uploading "${activeFileName}"…` : "Uploading and starting review…"}
             </div>
@@ -520,8 +520,8 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
           </>
         ) : (
           <>
-            <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-              <Upload size={22} className="text-blue-600" />
+            <div className="w-12 h-12 rounded-xl bg-accent-soft/10 border border-accent-soft/20 flex items-center justify-center">
+              <Upload size={22} className="text-accent-ink" />
             </div>
             <div className="text-center space-y-1">
               <div className="text-sm font-semibold text-foreground">
@@ -614,7 +614,7 @@ export default function ContractLibrary() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <Library size={22} className="text-blue-600" />
+              <Library size={22} className="text-accent-ink" />
               <h1 className="text-2xl font-bold text-foreground">Contract Library</h1>
             </div>
             <p className="text-sm text-muted-foreground">Upload contracts for review or browse your existing library</p>
@@ -632,7 +632,7 @@ export default function ContractLibrary() {
                   <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Reviewed</div>
                 </div>
                 <div>
-                  <div className="text-xl font-bold text-blue-600">{signedCount}</div>
+                  <div className="text-xl font-bold text-accent-ink">{signedCount}</div>
                   <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Signed</div>
                 </div>
               </div>
@@ -654,7 +654,7 @@ export default function ContractLibrary() {
             onClick={() => setUploadOpen((o) => !o)}
           >
             <div className="flex items-center gap-2">
-              <Upload size={15} className="text-blue-600" />
+              <Upload size={15} className="text-accent-ink" />
               Upload a new contract for review
             </div>
             {uploadOpen ? <ChevronUp size={15} className="text-muted-foreground" /> : <ChevronDown size={15} className="text-muted-foreground" />}
@@ -675,7 +675,7 @@ export default function ContractLibrary() {
             placeholder="Search by name, counterparty, tags, or folder…"
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-card border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+            className="w-full pl-9 pr-4 py-2.5 bg-card border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent-soft transition-colors"
           />
         </div>
 
@@ -691,7 +691,7 @@ export default function ContractLibrary() {
                 key={v}
                 onClick={() => setView(v)}
                 className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
-                  view === v ? "bg-blue-500/15 text-blue-700" : "text-muted-foreground hover:text-foreground/80"
+                  view === v ? "bg-accent-soft/15 text-accent-deep" : "text-muted-foreground hover:text-foreground/80"
                 }`}
               >
                 {label}
@@ -715,7 +715,7 @@ export default function ContractLibrary() {
             {!debouncedSearch && (
               <button
                 onClick={openUpload}
-                className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs text-accent-ink hover:text-accent-deep transition-colors"
               >
                 <Upload size={12} />
                 Upload your first contract
@@ -752,7 +752,7 @@ export default function ContractLibrary() {
                           {view === "vendor" && g.key !== "__none" ? (
                             <Link
                               to={`/app/legal/vendor/${encodeURIComponent(g.label)}`}
-                              className="text-blue-700 hover:text-blue-800 hover:underline transition-colors"
+                              className="text-accent-deep hover:text-accent-deepest hover:underline transition-colors"
                             >
                               {g.label}
                             </Link>
@@ -783,7 +783,7 @@ export default function ContractLibrary() {
                 {debouncedSearch && " matching search"}
               </span>
               <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
-                <div className="flex items-center gap-1.5"><CheckCircle size={10} className="text-blue-600" /> Signed/Executed</div>
+                <div className="flex items-center gap-1.5"><CheckCircle size={10} className="text-accent-ink" /> Signed/Executed</div>
                 <div className="flex items-center gap-1.5"><AlertTriangle size={10} className="text-amber-600" /> Processing</div>
                 <div className="flex items-center gap-1.5"><XCircle size={10} className="text-red-600" /> Failed</div>
                 <div className="flex items-center gap-1.5"><GitBranch size={10} /> Version chain</div>

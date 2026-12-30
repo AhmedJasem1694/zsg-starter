@@ -297,7 +297,7 @@ export default function LegacyReview() {
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOver(false); }}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); void handleFiles(e.dataTransfer.files); }}
           className={`card p-6 space-y-4 transition-colors ${
-            dragOver ? "ring-2 ring-blue-500/60 bg-blue-500/5" : ""
+            dragOver ? "ring-2 ring-accent-soft/60 bg-accent-soft/5" : ""
           }`}
         >
           <div className="flex items-start justify-between gap-4 flex-wrap">

@@ -208,6 +208,35 @@ html.theme-zane {
   --info-ink: #185FA5;
   --info-tint: #E6F1FB;
 
+
+  /* Tailwind's blue scale, as roles. The app reached into it for 64 utilities
+     and Tailwind's palette has no idea which brand is rendering. Zane's values
+     are exactly the scale's, so the legal brand does not move: blue-600 is
+     already this brand's accent, blue-500 a step lighter, blue-400 lighter
+     still for text on a dark ground. */
+  --accent-soft: #3B82F6;
+  --accent-light: #60A5FA;
+  --accent-deep: #1D4ED8;
+
+  /* blue-800. A fourth step, because mapping 700 and 800 to one token
+     collapsed a link's hover into its own colour: the state existed in
+     the markup and did nothing on the screen. */
+  --accent-deepest: #1E40AF;
+
+  /* ── The accent family as channels ───────────────────────────────────────
+     The same colours as the hexes above, written as "r g b" so Tailwind can
+     inject an alpha into them.
+     Tailwind's opacity modifier rewrites a colour at build time and cannot do
+     it to a var() holding a hex: bg-accent-soft/15 silently produced no
+     colour at all, which is how 31 tints across the application stopped
+     rendering without a single error. The hex forms stay because SVG and
+     plain CSS need a paintable value. A test asserts the two agree. */
+  --accent-ink-rgb: 37 99 235;
+  --accent-soft-rgb: 59 130 246;
+  --accent-light-rgb: 96 165 250;
+  --accent-deep-rgb: 29 78 216;
+  --accent-deepest-rgb: 30 64 175;
+
 }
 
 /*

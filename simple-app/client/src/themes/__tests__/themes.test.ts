@@ -348,3 +348,44 @@ describe("no third-party fonts", () => {
     expect(files).toMatch(/SourceSerif4/);
   });
 });
+
+describe("the accent family", () => {
+  /**
+   * Each accent step exists twice: as a hex, which SVG and plain CSS can
+   * paint, and as an "r g b" triple, which is the only form Tailwind can
+   * inject an alpha into. Two spellings of one colour drift, so this checks
+   * they do not.
+   *
+   * The triples were added because bg-accent-soft/15 rendered nothing at all:
+   * Tailwind's opacity modifier rewrites a colour at build time and cannot do
+   * it to a var() holding a hex, so 31 tints across the application silently
+   * stopped painting. The only reason it surfaced was a colour census of one
+   * page against the previous build.
+   */
+  const STEPS = ["accent-ink", "accent-soft", "accent-light", "accent-deep", "accent-deepest"];
+
+  function vars(theme: string): Record<string, string> {
+    const css = read(`../${theme}.css`);
+    const start = css.indexOf(`html.theme-${theme} {`);
+    const end = css.indexOf("\n}", start);
+    return Object.fromEntries(
+      [...css.slice(start, end).matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map((m) => [m[1]!, m[2]!.trim()]),
+    );
+  }
+
+  it("spells every step the same colour as a hex and as channels", () => {
+    const mismatches: string[] = [];
+    for (const theme of THEMES) {
+      const v = vars(theme);
+      for (const step of STEPS) {
+        const hex = v[`--${step}`];
+        const rgb = v[`--${step}-rgb`];
+        expect(hex, `${theme} --${step}`).toBeTruthy();
+        expect(rgb, `${theme} --${step}-rgb`).toBeTruthy();
+        const fromHex = [1, 3, 5].map((i) => parseInt(hex!.slice(i, i + 2), 16)).join(" ");
+        if (fromHex !== rgb) mismatches.push(`${theme} ${step}: ${hex} is "${fromHex}", triple says "${rgb}"`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+});

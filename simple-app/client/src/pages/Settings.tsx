@@ -229,7 +229,7 @@ function IntegrationCard({
             {!connected && (
               <button
                 onClick={handleConnect}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-accent-ink hover:bg-accent-soft text-white transition-colors"
               >
                 Connect
               </button>
@@ -432,7 +432,7 @@ export default function Settings() {
             onClick={() => setActiveTab("integrations")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "integrations"
-                ? "border-blue-500 text-info-ink"
+                ? "border-accent-soft text-info-ink"
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
@@ -442,7 +442,7 @@ export default function Settings() {
             onClick={() => setActiveTab("email")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "email"
-                ? "border-blue-500 text-info-ink"
+                ? "border-accent-soft text-info-ink"
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
@@ -452,7 +452,7 @@ export default function Settings() {
             onClick={() => setActiveTab("regulatory")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "regulatory"
-                ? "border-blue-500 text-info-ink"
+                ? "border-accent-soft text-info-ink"
                 : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
@@ -463,7 +463,7 @@ export default function Settings() {
               onClick={() => setActiveTab("costs")}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
                 activeTab === "costs"
-                  ? "border-blue-500 text-info-ink"
+                  ? "border-accent-soft text-info-ink"
                   : "border-transparent text-muted-foreground hover:text-muted-foreground"
               }`}
             >
@@ -669,7 +669,7 @@ function EmailZaneSettings() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0">
+        <div className="mt-0.5 w-9 h-9 rounded-lg bg-accent-soft/10 flex items-center justify-center shrink-0">
           <Mail size={18} className="text-info-ink" />
         </div>
         <div>
@@ -810,15 +810,15 @@ function RegulatoryAnalysisSettings() {
               onClick={() => mutation.mutate(value)}
               className={`w-full text-left rounded-xl border p-4 transition-colors disabled:opacity-60 ${
                 selected
-                  ? "border-blue-500/60 bg-blue-500/10"
+                  ? "border-accent-soft/60 bg-accent-soft/10"
                   : "border-card-border bg-card hover:border-muted-foreground/40"
               }`}
             >
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${
-                  selected ? "border-blue-600" : "border-muted-foreground/40"
+                  selected ? "border-accent-ink" : "border-muted-foreground/40"
                 }`}>
-                  {selected && <div className="w-2 h-2 rounded-full bg-blue-600" />}
+                  {selected && <div className="w-2 h-2 rounded-full bg-accent-ink" />}
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-foreground flex items-center gap-2">

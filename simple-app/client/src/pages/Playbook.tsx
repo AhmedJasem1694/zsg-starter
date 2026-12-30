@@ -652,7 +652,7 @@ function DriftSuggestionsView({
                   <>
                     {sug.ruleId && (
                       <button
-                        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-accent-ink hover:bg-accent-soft text-white transition-colors"
                         onClick={() => {
                           onApply(sug.ruleId!, sug.updatedPreferredPosition, sug.updatedRedLine);
                           setApplied((prev) => { const n = new Set(Array.from(prev)); n.add(sug.clauseCategory); return n; });
