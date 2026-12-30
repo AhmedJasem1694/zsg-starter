@@ -14,16 +14,18 @@ import { motion } from "framer-motion";
 import { FOR_LEGAL } from "../../content/homepage";
 import { Section } from "./Section";
 import { rise, staggerContainer, staggerItem } from "./motion";
+import { brand } from "../../lib/brand";
 
 export function ForLegalSection() {
+  const shot = brand().appScreens.lawyers;
   return (
     <Section copy={FOR_LEGAL} tone="light" divided>
       <motion.div className="mt-14" {...rise(0.08)}>
         <img
-          src="/images/review-clause-analysis.webp"
-                srcSet="/images/review-clause-analysis-1440.webp 1440w, /images/review-clause-analysis.webp 2880w"
+          src={shot.src}
+            {...(shot.srcSet ? { srcSet: shot.srcSet } : {})}
                 sizes="(min-width: 1024px) 1024px, calc(100vw - 32px)"
-          alt={FOR_LEGAL.visualAlt}
+          alt={shot.alt}
           width={1440}
           height={900}
           loading="lazy"

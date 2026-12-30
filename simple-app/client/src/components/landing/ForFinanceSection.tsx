@@ -13,8 +13,10 @@ import { motion } from "framer-motion";
 import { FOR_FINANCE } from "../../content/homepage";
 import { Section } from "./Section";
 import { rise, staggerContainer, staggerItem } from "./motion";
+import { brand } from "../../lib/brand";
 
 export function ForFinanceSection() {
+  const shot = brand().appScreens.finance;
   return (
     <Section copy={FOR_FINANCE} tone="light" divided>
       <div className="mt-14 grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
@@ -35,10 +37,10 @@ export function ForFinanceSection() {
 
         <motion.div className="lg:sticky lg:top-28" {...rise(0.16)}>
           <img
-            src="/images/monthly-report.webp"
-                srcSet="/images/monthly-report-1440.webp 1440w, /images/monthly-report.webp 2880w"
+            src={shot.src}
+            {...(shot.srcSet ? { srcSet: shot.srcSet } : {})}
                 sizes="(min-width: 1024px) 512px, calc(100vw - 32px)"
-            alt={FOR_FINANCE.visualAlt}
+            alt={shot.alt}
             width={1440}
             height={900}
             loading="lazy"

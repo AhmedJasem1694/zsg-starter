@@ -303,3 +303,51 @@ describe("the email palette", () => {
     }
   });
 });
+
+describe("per-brand imagery", () => {
+  /**
+   * A screenshot is the brand. The business homepage was showing the legal
+   * application, navy and ZANE legible inside it, beside the Vidimus headline,
+   * and alt text in a shared content file described "the Zane portfolio view"
+   * to every reader of both brands.
+   *
+   * So the file and the sentence describing it live on the brand together, and
+   * this checks that neither names the other one. Filenames as well as alt
+   * text: a path is read aloud by nothing, but it is read by whoever next
+   * wires an image up, and /images/hero-portfolio.webp on the business brand
+   * is exactly the mistake that started this.
+   */
+  const OTHER: Record<string, RegExp> = {
+    legal: /\bvidimus\b/i,
+    business: /\bzane\b/i,
+  };
+
+  it("names no other brand in a capture's path or its alt text", () => {
+    const offenders: string[] = [];
+    for (const [id, b] of Object.entries(BRANDS)) {
+      const other = OTHER[id]!;
+      const images = [
+        ["heroImage", b.heroImage, b.heroImageAlt],
+        ["heroImage1440", b.heroImage1440, b.heroImageAlt],
+        ["ogImage", b.ogImage, b.ogImageAlt],
+        ["appScreens.finance", b.appScreens.finance.src, b.appScreens.finance.alt],
+        ["appScreens.lawyers", b.appScreens.lawyers.src, b.appScreens.lawyers.alt],
+      ] as const;
+      for (const [name, src, alt] of images) {
+        if (other.test(src)) offenders.push(`${id}.${name} path: ${src}`);
+        if (other.test(alt)) offenders.push(`${id}.${name} alt: ${alt.slice(0, 70)}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("gives every capture alt text that describes it", () => {
+    for (const [id, b] of Object.entries(BRANDS)) {
+      for (const [name, img] of Object.entries(b.appScreens)) {
+        expect(img.src, `${id}.${name}`).toMatch(/^\/[\w/-]+\.(webp|png)$/);
+        // Long enough to be a description rather than a label.
+        expect(img.alt.length, `${id}.${name} alt is too short to describe a screen`).toBeGreaterThan(60);
+      }
+    }
+  });
+});

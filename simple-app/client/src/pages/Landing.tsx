@@ -61,7 +61,7 @@ const GRADUATED: Record<string, ComponentType> = {
   "problem": ProblemSection,
   "how-it-works": HowItWorksSection,
   "for-finance": ForFinanceSection,
-  "for-legal": ForLegalSection,
+  "works-with-lawyers": ForLegalSection,
   "start": StartSection,
   "security": SecuritySection,
   "cta": CtaSection,

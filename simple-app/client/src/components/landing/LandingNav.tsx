@@ -17,6 +17,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 // drawn vidimus wordmark for the business one.
 import { Wordmark } from "../wordmark";
 import { NAV } from "../../content/homepage";
+import { brand } from "../../lib/brand";
 
 export function LandingNav({
   onAnchorClick,
@@ -116,7 +117,7 @@ export function LandingNav({
 
         {/* Desktop */}
         <nav className="hidden md:flex items-center gap-7 text-xs" aria-label="Primary">
-          {NAV.links.map((l) => (
+          {brand().navLinks.map((l) => (
             <a
               key={l.href}
               href={l.href}
@@ -167,7 +168,7 @@ export function LandingNav({
         style={{ background: "var(--nav)" }}
       >
         <nav className="flex flex-col" aria-label="Primary">
-          {NAV.links.map((l) => (
+          {brand().navLinks.map((l) => (
             <a
               key={l.href}
               href={l.href}

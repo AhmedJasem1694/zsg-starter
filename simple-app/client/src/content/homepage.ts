@@ -55,13 +55,10 @@ export interface Section {
 // ── 1. Nav ────────────────────────────────────────────────────────────────────
 
 export const NAV = {
-  /** Anchor links. Order is the order they appear. */
-  links: [
-    { href: "#how-it-works", label: "How it works" },
-    { href: "#for-finance", label: "For finance" },
-    { href: "#for-legal", label: "For legal" },
-    { href: "#security", label: "Security" },
-  ],
+  /**
+   * The links are not here. They are brand.navLinks, because they name the
+   * audiences a brand is sold to and the two brands are sold differently.
+   */
   ctaLabel: "Book a conversation",
   ctaHref: "#cta",
   /** Kept as a quiet text link: /login is a live route rendering the Login page. */
@@ -249,9 +246,16 @@ export const FOR_FINANCE: Section & { items: Card[]; visualAlt: string } = {
 
 // ── 6. For legal ──────────────────────────────────────────────────────────────
 
+/**
+ * Lower on the page and shorter than it was.
+ *
+ * The business brand does not lead with legal, but a CFO asks about the
+ * lawyers second, so the material is answered rather than cut. The id changed
+ * with the heading because the nav and SECTION_ORDER key off it.
+ */
 export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
-  id: "for-legal",
-  eyebrow: "For the legal team",
+  id: "works-with-lawyers",
+  eyebrow: "Works with your lawyers",
   headline: "The legal team sets the line. The business signs inside it.",
   body: [
     `${BRAND} checks each contract against the company's own playbook, not a generic standard, and remembers what was decided last time.`,
@@ -308,6 +312,28 @@ export const WHY_NOW: Section = {
     `${BRAND} sits where the decision is made. It does not compete with whoever read the contract. It records what the company did with it.`,
   ],
   claims: ["audit-trail", "approval-decision"],
+};
+
+// ── 5b. For operations ────────────────────────────────────────────────────────
+
+/**
+ * The audience the business brand gained when it lost "For legal" from the nav.
+ *
+ * Every line here maps to a claim that was already in the register and already
+ * true: contracts arrive by three routes, dated obligations are tracked, and
+ * signed contracts can be imported rather than retyped. Nothing new was built
+ * or promised to fill the slot.
+ */
+export const FOR_OPERATIONS: Section = {
+  id: "for-operations",
+  eyebrow: "For operations",
+  headline: "Every contract through one door, and nothing falls off the end.",
+  body: [
+    `Contracts arrive by email, by upload, or from a folder ${BRAND} watches. However one turns up, it goes through the same review and lands in the same register.`,
+    "Renewal dates, notice windows and dated obligations are tracked from the contracts you already hold, so a notice period passes because you decided to let it, not because nobody was looking.",
+    "Contracts signed before any of this can be imported into the register rather than retyped, with their parties, term, value, renewal date and liability cap read off the document.",
+  ],
+  claims: ["intake", "timings", "legacy-import"],
 };
 
 // ── 8. Start ──────────────────────────────────────────────────────────────────
@@ -577,9 +603,10 @@ export const SECTION_ORDER = [
   "problem",
   "how-it-works",
   "for-finance",
-  "for-legal",
+  "for-operations",
   "why-now",
   "start",
+  "works-with-lawyers",
   "security",
   "about",
   "cta",
@@ -592,6 +619,7 @@ export const SECTIONS: Record<string, Section> = {
   [PROBLEM.id]: PROBLEM,
   [HOW_IT_WORKS.id]: HOW_IT_WORKS,
   [FOR_FINANCE.id]: FOR_FINANCE,
+  [FOR_OPERATIONS.id]: FOR_OPERATIONS,
   [FOR_LEGAL.id]: FOR_LEGAL,
   [WHY_NOW.id]: WHY_NOW,
   [START.id]: START,
