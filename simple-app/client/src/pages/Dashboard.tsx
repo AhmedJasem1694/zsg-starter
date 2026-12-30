@@ -336,7 +336,7 @@ function UrgencyPanel({ signals }: { signals: UrgencySignal[] }) {
             {sig.docId && (
               <a
                 href={`/app/legal/review/${sig.docId}`}
-                className="text-[10px] font-semibold text-muted-foreground hover:text-muted-foreground transition-colors shrink-0"
+                className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors shrink-0"
               >
                 View →
               </a>

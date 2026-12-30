@@ -389,3 +389,65 @@ describe("the accent family", () => {
     expect(mismatches).toEqual([]);
   });
 });
+
+describe("interactive states", () => {
+  /**
+   * A hover that repaints the colour it already had.
+   *
+   * These are invisible in every way that matters: they type-check, they
+   * render, they look right in a screenshot, and the only symptom is that
+   * nothing happens under the pointer. Sixteen had accumulated.
+   *
+   * The pattern needs the trailing boundary. Without it,
+   * "bg-cta-deep hover:bg-cta-deep-hover" matches as a dead hover, because
+   * Tailwind's own naming puts a word boundary at the hyphen. Counting them
+   * that way reported twenty-eight, including four on the legal homepage that
+   * were working perfectly.
+   */
+  const DEAD = /\b(text|bg|border)-([a-z0-9-]+) hover:\1-\2(?![\w-])/g;
+
+  /**
+   * Still outstanding, on marketing surfaces rather than in the application.
+   * Listed rather than fixed because two of them render on both brands, so
+   * changing them is a change to the legal brand's pages.
+   */
+  const ALLOWED = new Map([
+    ["components/ResourcePageLayout.tsx", "white on a coloured header; both brands render it"],
+    ["components/landing/LandingNav.tsx", "two nav links on the business homepage"],
+    ["pages/Resources.tsx", "white on a coloured header; both brands render it"],
+  ]);
+
+  function walk(dir: string, out: string[] = []): string[] {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== "__tests__") walk(full, out);
+      } else if (entry.name.endsWith(".tsx")) out.push(full);
+    }
+    return out;
+  }
+
+  it("leaves no hover that repaints its own colour", () => {
+    const src = here("../../");
+    const offenders: string[] = [];
+    for (const file of walk(src)) {
+      const rel = path.relative(src, file);
+      if (ALLOWED.has(rel)) continue;
+      for (const m of fs.readFileSync(file, "utf8").matchAll(DEAD)) {
+        offenders.push(`${rel}  ${m[0]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("still needs every exception it lists", () => {
+    // An allowance for a file that no longer has one is cover for the next.
+    const src = here("../../");
+    for (const [rel, why] of ALLOWED) {
+      const full = path.join(src, rel);
+      expect(fs.existsSync(full), `${rel} is allowed (${why}) but does not exist`).toBe(true);
+      const found = [...fs.readFileSync(full, "utf8").matchAll(DEAD)];
+      expect(found.length, `${rel} no longer has a dead hover; drop its allowance`).toBeGreaterThan(0);
+    }
+  });
+});

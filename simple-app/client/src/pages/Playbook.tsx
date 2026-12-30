@@ -806,7 +806,7 @@ function PendingRulesView() {
                             Save only
                           </button>
                           <button
-                            className="text-xs px-2 py-1.5 text-muted-foreground hover:text-muted-foreground"
+                            className="text-xs px-2 py-1.5 text-muted-foreground hover:text-foreground"
                             onClick={() => setEditingId(null)}
                           >
                             Cancel

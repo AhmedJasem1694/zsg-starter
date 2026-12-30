@@ -748,7 +748,7 @@ export default function ReviewDetail() {
             </div>
             <Link
               to={`/app/legal/${id}/outcome`}
-              className="text-xs text-accent-ink hover:text-accent-ink whitespace-nowrap font-medium"
+              className="text-xs text-accent-ink hover:text-accent-deep whitespace-nowrap font-medium"
             >
               Confirm now →
             </Link>
@@ -776,7 +776,7 @@ export default function ReviewDetail() {
                 }}
               />
               <button
-                className="text-xs text-accent-ink hover:text-accent-ink font-medium disabled:opacity-60 flex items-center gap-1"
+                className="text-xs text-accent-ink hover:text-accent-deep font-medium disabled:opacity-60 flex items-center gap-1"
                 disabled={uploadingFinal}
                 onClick={() => finalFileInputRef.current?.click()}
               >

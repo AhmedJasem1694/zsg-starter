@@ -42,6 +42,18 @@ const OUT = process.env.OUT ?? path.resolve(import.meta.dirname, "../client/publ
 const WIDTH = Number(process.env.W ?? 1440);
 const HEIGHT = Number(process.env.H ?? 1000);
 
+/**
+ * A fixed instant for every date the capture derives.
+ *
+ * The approvals screen prints a decision time to the minute, so with
+ * Date.now() every capture differed from the last one and two builds could
+ * never be compared: the one check this harness exists to support was the one
+ * it broke. Anchored to 09:00 UTC on the current day, so the dates stay
+ * current and a capture is reproducible for as long as it takes to compare
+ * two builds.
+ */
+const NOW = Date.parse(`${new Date().toISOString().slice(0, 10)}T09:00:00Z`);
+
 /* ── Records, shaped as PocketBase returns them ───────────────────────────── */
 
 const docs = PORTFOLIO_CONTRACTS.map((c, i) => ({
@@ -55,7 +67,7 @@ const docs = PORTFOLIO_CONTRACTS.map((c, i) => ({
   outcome: "SIGNED",
   originalName: c.name,
   folder: c.type,
-  uploadedAt: new Date(Date.now() - c.daysAgo * 864e5).toISOString(),
+  uploadedAt: new Date(NOW - c.daysAgo * 864e5).toISOString(),
 }));
 const results = PORTFOLIO_CONTRACTS.flatMap((c, i) =>
   c.decisions.map((d, j) => ({
@@ -208,8 +220,8 @@ function approvals() {
         reason: d.reason,
         status: decided ? "APPROVED" : "PENDING",
         requestedBy: "Review pipeline",
-        createdAt: new Date(Date.now() - c.daysAgo * 864e5).toISOString(),
-        decidedAt: decided ? new Date(Date.now() - (c.daysAgo - 2) * 864e5).toISOString() : null,
+        createdAt: new Date(NOW - c.daysAgo * 864e5).toISOString(),
+        decidedAt: decided ? new Date(NOW - (c.daysAgo - 2) * 864e5).toISOString() : null,
         decidedByName: decided ? (role === "CFO" ? "Priya Raman" : "James Whitfield") : "",
         deciderRole: decided ? role : "",
         decisionReason: decided ? (d.reasonText ?? d.reason) : "",

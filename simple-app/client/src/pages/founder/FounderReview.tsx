@@ -470,7 +470,7 @@ function FounderClauseCard({
             className={`shrink-0 self-stretch px-3 flex items-center border-l transition-colors ${
               selected
                 ? "border-current/20 bg-current/10 text-current"
-                : "border-current/10 text-muted-foreground hover:text-muted-foreground"
+                : "border-current/10 text-muted-foreground hover:text-foreground"
             }`}
           >
             {selected

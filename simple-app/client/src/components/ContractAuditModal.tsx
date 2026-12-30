@@ -198,7 +198,7 @@ export default function ContractAuditModal({
             <div className="text-sm font-semibold text-title-ink">Audit history</div>
             <div className="text-xs text-label-ink mt-0.5 truncate">{data?.documentName ?? documentName ?? ""}</div>
           </div>
-          <button onClick={onClose} className="text-label-ink hover:text-label-ink transition-colors shrink-0" aria-label="Close">
+          <button onClick={onClose} className="text-label-ink hover:text-title-ink transition-colors shrink-0" aria-label="Close">
             <X size={16} />
           </button>
         </div>

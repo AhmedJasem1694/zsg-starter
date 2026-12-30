@@ -290,7 +290,7 @@ function IntegrationCard({
             </span>
             <button
               onClick={() => setShowFolderPicker(false)}
-              className="text-muted-foreground hover:text-muted-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               <X size={14} />
             </button>
@@ -433,7 +433,7 @@ export default function Settings() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "integrations"
                 ? "border-accent-soft text-info-ink"
-                : "border-transparent text-muted-foreground hover:text-muted-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Integrations
@@ -443,7 +443,7 @@ export default function Settings() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "email"
                 ? "border-accent-soft text-info-ink"
-                : "border-transparent text-muted-foreground hover:text-muted-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Email {BRAND}
@@ -453,7 +453,7 @@ export default function Settings() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "regulatory"
                 ? "border-accent-soft text-info-ink"
-                : "border-transparent text-muted-foreground hover:text-muted-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Regulatory analysis
@@ -464,7 +464,7 @@ export default function Settings() {
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
                 activeTab === "costs"
                   ? "border-accent-soft text-info-ink"
-                  : "border-transparent text-muted-foreground hover:text-muted-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               Costs
@@ -475,7 +475,7 @@ export default function Settings() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "danger"
                 ? "border-[#A32D2D] text-[#A32D2D]"
-                : "border-transparent text-muted-foreground hover:text-muted-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Danger Zone
