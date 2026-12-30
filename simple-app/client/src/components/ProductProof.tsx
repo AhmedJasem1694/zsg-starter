@@ -207,7 +207,7 @@ export function ReviewEmailCard() {
             <span className="text-xs text-slate-400">9:02</span>
           </div>
           <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-            Cc&rsquo;ing zane@. Can you take a look at the attached MSA before I reply?
+            Cc&rsquo;ing {BRAND.toLowerCase()}@. Can you take a look at the attached MSA before I reply?
           </p>
           <div className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-line-light px-2 py-1 text-xs text-slate-500">
             Acme_MSA_v2.pdf

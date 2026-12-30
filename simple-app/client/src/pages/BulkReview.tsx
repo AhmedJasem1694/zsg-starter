@@ -9,6 +9,7 @@ import { uploadDocument, startReview, getDocuments, req } from "../lib/api";
 import AppLayout from "../components/layout/AppLayout";
 import { CLAUSE_LABELS } from "../lib/types";
 import type { UploadedDocument, ClauseCategory } from "../lib/types";
+import { BRAND } from "@/lib/brandCopy";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -372,7 +373,7 @@ export default function BulkReview() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `zane-bulk-review-${new Date().toISOString().split("T")[0]}.csv`;
+    a.download = `${BRAND.toLowerCase()}-bulk-review-${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

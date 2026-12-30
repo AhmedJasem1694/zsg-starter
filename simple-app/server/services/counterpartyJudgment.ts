@@ -50,12 +50,26 @@ export interface CounterpartyJudgmentMemory {
 const label = (c: string) =>
   (c ?? "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (x) => x.toUpperCase());
 
-const GENERIC_POSITIONS = new Set([
-  "accepted zane's recommendation as-is",
-  "dismissed the flag",
-  "escalated for approval per recommendation",
-  "edited the suggested language",
-]);
+/**
+ * The stock wordings the product writes into human_final_position when the
+ * reviewer did not type anything of their own. Matched so that a generic
+ * position is not reported back as if it were a considered one.
+ *
+ * The accept wording is a pattern rather than a literal because the brand name
+ * is now interpolated into it: rows written before that change say "Accepted
+ * Zane's recommendation as-is", rows written since say whichever brand the
+ * reviewer was signed in to, and both are the same generic decision. A literal
+ * set stopped matching the moment the writer learned the brand, and the only
+ * symptom would have been boilerplate quoted back as insight.
+ */
+const GENERIC_POSITIONS = [
+  /^accepted .+?'s recommendation as-is$/,
+  /^accepted zane's recommendation as-is$/,
+  /^dismissed the flag$/,
+  /^escalated for approval per recommendation$/,
+  /^edited the suggested language$/,
+];
+const isGeneric = (pos: string) => GENERIC_POSITIONS.some((re) => re.test(pos));
 
 const clip = (s: unknown, n: number): string => {
   const t = String(s ?? "").trim().replace(/\s+/g, " ");
@@ -83,7 +97,7 @@ function isOneOff(reasonCategory: string): boolean {
 function describeWhat(clauseCategory: string, humanFinalPosition: string): string {
   const lbl = label(clauseCategory) || "this clause";
   const pos = String(humanFinalPosition ?? "").trim();
-  if (!pos || GENERIC_POSITIONS.has(pos.toLowerCase())) {
+  if (!pos || isGeneric(pos.toLowerCase())) {
     return `accepted a weaker ${lbl} position than your playbook`;
   }
   return `accepted on ${lbl}: "${clip(pos, 120)}"`;

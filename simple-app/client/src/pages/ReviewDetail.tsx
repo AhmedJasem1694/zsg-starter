@@ -2480,8 +2480,8 @@ function exportReviewAsText(doc: UploadedDocument) {
   const date = formatContractDate(doc.uploadedAt);
 
   const lines: string[] = [
-    "ZANE REVIEW SUMMARY",
-    "===================",
+    `${BRAND.toUpperCase()} REVIEW SUMMARY`,
+    "=".repeat(BRAND.length + 15),
     "",
     `Contract:    ${doc.originalName}`,
     `Counterparty: ${doc.counterpartyName ?? "-"}`,

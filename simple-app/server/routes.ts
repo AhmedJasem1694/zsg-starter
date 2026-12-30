@@ -2095,7 +2095,7 @@ Write as a professional onboarding document. No legal jargon. Practical and read
           const m = (err as Error).message || "";
           if (/PDF and DOCX/i.test(m)) return sendError(res, 415, "Only PDF and DOCX files are supported.");
           console.error("[upload] storage/other error (not a file-type rejection):", m);
-          return sendError(res, 500, "The file could not be saved on the server. Please try again, and contact ahmed@zanelegal.ai if it keeps happening.");
+          return sendError(res, 500, `The file could not be saved on the server. Please try again, and contact ${resolveBrand(req.get("host")).supportEmail} if it keeps happening.`);
         }
         next();
       });
