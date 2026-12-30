@@ -15,6 +15,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import fs from "fs";
+import path from "path";
 import {
   BRANDS,
   FALLBACK_BRAND,
@@ -349,5 +351,71 @@ describe("per-brand imagery", () => {
         expect(img.alt.length, `${id}.${name} alt is too short to describe a screen`).toBeGreaterThan(60);
       }
     }
+  });
+});
+
+describe("captures against the claims register", () => {
+  /**
+   * A screenshot on the public site is public copy, and the register governs
+   * public copy. So a capture has to clear it before it can be wired to a
+   * brand, and the result of clearing it is written down here rather than
+   * remembered.
+   *
+   * Checked on 30 December 2026 by extracting the text actually inside each
+   * captured viewport and reading it against ALLOWED_CLAIMS and
+   * NOT_YET_CLAIMS. Nothing matched a forbidden claim. One capture failed on a
+   * limit, which a keyword scan would not have caught.
+   */
+  const CLEARED: Record<string, string> = {
+    "monthly-report.webp":
+      "monthly-report, portfolio-exposure, timings, escalation-routing, " +
+      "negotiation-intelligence. Every figure prints the rule that produced it, " +
+      "and it claims no total under management, which portfolio-total-value's limit forbids.",
+    "approvals.webp":
+      "approval-decision and escalation-routing. The reason shown is a recorded " +
+      "one from the seed, and the approver is named against the decision.",
+    "dashboard.webp":
+      "intake, portfolio-exposure, timings. The pilot notice is a caution, not a claim.",
+    "library.webp": "intake and legacy-import.",
+  };
+
+  /**
+   * Not cleared, and the reason is the point.
+   *
+   * negotiation-intelligence carries the limit "Patterns are computed from
+   * stored decision_events, not generated. Do not describe them as predictions
+   * or advice." The screen labels a block "Suggested action" and another
+   * "Action recommended". In the product that is a fixed prompt attached to a
+   * computed pattern, which is defensible; in a screenshot on a marketing page
+   * it reads as the product giving advice, which is the thing the limit exists
+   * to prevent. Publishing it needs the screen reworded first, and rewording
+   * it changes the legal brand's application too, so it is a decision rather
+   * than a tidy-up.
+   */
+  const NOT_CLEARED: Record<string, string> = {
+    "counterparties.webp":
+      "negotiation-intelligence limit: 'Do not describe them as predictions or advice'. " +
+      "The screen shows 'Suggested action' and 'Action recommended'.",
+  };
+
+  it("wires only captures that have cleared the register", () => {
+    const wired = Object.values(BRANDS).flatMap((b) =>
+      Object.values(b.appScreens).map((s) => s.src),
+    );
+    const offenders = wired
+      .filter((src) => src.startsWith("/screens/"))
+      .map((src) => src.split("/").pop()!)
+      .filter((file) => !(file in CLEARED));
+    expect(offenders, `not cleared: ${offenders.map((f) => NOT_CLEARED[f] ?? "unreviewed").join("; ")}`).toEqual([]);
+  });
+
+  it("keeps the review list in step with the captures on disk", () => {
+    // A capture nobody has read against the register is not cleared by
+    // default, and a note for a file that no longer exists is a note nobody
+    // will notice is stale.
+    const dir = path.resolve(import.meta.dirname, "../../client/public/screens/vidimus");
+    const onDisk = fs.readdirSync(dir).filter((f) => f.endsWith(".webp")).sort();
+    const reviewed = [...Object.keys(CLEARED), ...Object.keys(NOT_CLEARED)].sort();
+    expect(onDisk, "every capture must be reviewed, cleared or not").toEqual(reviewed);
   });
 });
