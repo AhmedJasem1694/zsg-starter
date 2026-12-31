@@ -9,9 +9,12 @@
  *
  * A written V and six typeset letters, and the join between them is the whole
  * idea. The V is a hand; "idimus" is Fraunces, upright, tracking -0.02em. The
- * contrast is deliberate, so the two are aligned on the one thing they share
- * and left alone everywhere else: a common baseline. The V's point overshoots
- * it, as a pen point does, and the letters sit on it.
+ * contrast is deliberate, so the two are aligned on the two things they share
+ * and left alone everywhere else: a common baseline, and one rhythm. The V's
+ * point overshoots the baseline, as a pen point does, and the letters sit on
+ * it; the first letter is spaced off the V's own stroke to the same clearance
+ * the letters keep from each other, so the mark is one word. See KERN below
+ * for what that cost to get wrong.
  *
  * ── Why these render through a browser ────────────────────────────────────
  *
@@ -24,12 +27,14 @@
 
 import fs from "fs";
 import path from "path";
-import { markPath, faviconSvg, markSvg, baselineIn, contrast, VARIANTS, type Variant } from "./make-vidimus-mark";
+import { markPath, faviconSvg, markSvg, baselineIn, contrast, rightEdgeAt, VARIANTS, type Variant } from "./make-vidimus-mark";
 import { launchChrome, renderHtmlToPng, type CDP } from "./lib/cdp";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "client/public/brand");
 const SHEETS = path.join(OUT, "review");
+
+const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
 
 /** Vidimus's grounds and inks, from themes/vidimus.css. */
 const G = {
@@ -67,8 +72,9 @@ const FACE = (uri: string) => `@font-face{font-family:'Fraunces';src:url('${uri}
 
 /* ── Wordmark ─────────────────────────────────────────────────────────── */
 
-const GAP = 26;
 const TYPE_SIZE = 94;
+/** The tracking the metrics below were measured at. Changing it restates them. */
+const TRACKING = "-0.02em";
 /**
  * The advance of "idimus" in Fraunces at TYPE_SIZE, measured in a browser with
  * the real face rather than estimated: 240.6 units, with the tracking applied.
@@ -81,17 +87,105 @@ const TYPE_SIZE = 94;
  */
 const WORD_W = 248;
 
+/* ── Kerning the word to the letter ───────────────────────────────────── */
+
+/**
+ * Where "idimus" starts, and why it is not a gap from the bounding box.
+ *
+ * It was `box.x + box.w + 26`, and that reads as two words. The box's right
+ * edge is the tip of the exit flourish, which climbs away above the writing
+ * line: it stands 23 units right of any ink the word is actually beside on the
+ * plain variant, 32 on the short one and 35 on the long. Spacing from it put a
+ * measured 54.6, 63.5 and 66.6 units of white between the V and the i, against
+ * 6.1 inside "idimus" itself. Nine to eleven times the word's own rhythm, and
+ * three different values for what is supposed to be one wordmark.
+ *
+ * So the word is spaced against the letter instead, on the scanlines the
+ * letter and the word share. `rightEdgeAt` answers that, and below the
+ * flourish all three variants are the same stroke, so one rule spaces all
+ * three and the flourish stops moving the word. A flourish is something that
+ * happens above the word, not something the word has to stand clear of.
+ *
+ * ── The numbers ───────────────────────────────────────────────────────────
+ *
+ * Measured in Chrome against the embedded face, not estimated, and
+ * reproducible: `npx tsx scripts/measure-vidimus-kerning.ts` prints all of
+ * them and checks what this file emits against them. Restate them if
+ * TYPE_SIZE, TRACKING or the family changes, because every one is a fact
+ * about Fraunces at this size.
+ */
+const KERN = {
+  /**
+   * The narrowest neck of white between the i and the d: the word's own
+   * rhythm, and what the V-to-i gap is set to match. Measured as the smallest
+   * horizontal clearance on any scanline where both letters have ink, which is
+   * the i's stem against the widest point of the d's bowl, at y 78.8.
+   *
+   * The other pairs run 0.9 (d-i), 1.1 (i-m), 7.0 (m-u) and 4.6 (u-s): the
+   * serifs nearly touch at the baseline and the open counters stand off. i-d
+   * is the pair the brief names and sits mid-range.
+   */
+  iToD: 6.13,
+  /**
+   * The i's left edge, as an offset from the text anchor, on the scanlines
+   * where it could come closest to the V's rising arm.
+   *
+   * The arm leans right as it climbs, roughly 0.53 units of x per unit of y,
+   * so the i's topmost ink is what meets it: the dot, whose upper left corner
+   * cuts in from 10.0 to 5.25 over four units of height, sampled here at every
+   * unit. The rest of the letter is carried too, so "closest approach" is
+   * measured against the whole i rather than assumed to be the dot: the head
+   * serif flares out to 2.13, the stem holds 6.63, the foot serif reaches 2.0.
+   * Those lose to the dot by nine units and more, which is the whole reason
+   * the word tucks under the arm rather than standing off it.
+   *
+   * Every scanline here has to be one the i actually has ink across, and has
+   * to sit inside a stroke rather than along its edge. The x-height row, 58,
+   * was the obvious place to sample the stem and is neither: it lands on the
+   * head serif's top edge, where coverage is partial and only the right end of
+   * it reaches half alpha, so it measured 15.0.
+   */
+  iLeft: [
+    [38.88, 10.0], [40, 7.5], [41, 6.5], [42, 5.88], [43, 5.5], [44, 5.25],
+    [45, 5.25], [46, 5.25], [47, 5.5], [62, 2.13], [80, 6.63], [99.5, 2.0],
+  ] as Array<[number, number]>,
+};
+
+/**
+ * The x "idimus" is set from, so that its closest approach to the V equals the
+ * word's own i-to-d neck.
+ *
+ * Closed form rather than a search: the clearance on a scanline is
+ * `anchor + iLeft(y) - rightEdgeAt(y)`, so the tightest scanline is the one
+ * with the largest `rightEdgeAt(y) - iLeft(y)` and the anchor that puts the
+ * target clearance there clears everywhere else by more.
+ */
+export function textAnchor(variant: Variant): number {
+  const tight = Math.max(
+    ...KERN.iLeft.map(([y, left]) => {
+      const edge = rightEdgeAt(variant, y);
+      return edge === null ? -Infinity : edge - left;
+    }),
+  );
+  return tight + KERN.iToD;
+}
+
 export function wordmarkSvg(variant: Variant, ground: "light" | "dark", px?: number): string {
   const { d, box } = markPath(variant);
   const base = box.y + baselineIn(variant);
-  const w = box.w + GAP + WORD_W;
+  const anchor = textAnchor(variant);
+  // The flourish is shorter than the word on every variant, but take the wider
+  // of the two rather than assume it: an SVG clips to its viewport.
+  const w = Math.max(box.x + box.w, anchor + WORD_W) - box.x;
   const dim = px ? ` width="${Math.round((px * w) / box.h)}" height="${px}"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg"${dim} viewBox="${box.x} ${box.y} ${w} ${box.h}" role="img" aria-label="Vidimus">
+  return `<svg xmlns="http://www.w3.org/2000/svg"${dim} viewBox="${fmt(box.x)} ${fmt(box.y)} ${fmt(w)} ${fmt(box.h)}" role="img" aria-label="Vidimus">
   <path d="${d}" fill="${G[ground].ink}" fill-rule="nonzero"/>
-  <text x="${box.x + box.w + GAP}" y="${base}" fill="${G[ground].text}"
-    style="font-family:'Fraunces',Georgia,serif;font-size:${TYPE_SIZE}px;font-weight:500;letter-spacing:-0.02em">idimus</text>
+  <text x="${fmt(anchor)}" y="${base}" fill="${G[ground].text}"
+    style="font-family:'Fraunces',Georgia,serif;font-size:${TYPE_SIZE}px;font-weight:500;letter-spacing:${TRACKING}">idimus</text>
 </svg>`;
 }
+
+export const KERNING = { ...KERN, TYPE_SIZE, TRACKING, WORD_W };
 
 /* ── Review sheets ────────────────────────────────────────────────────── */
 
@@ -204,7 +298,16 @@ async function main() {
   for (const f of fs.readdirSync(SHEETS).sort()) console.log(`   ${f}`);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+/**
+ * Only when run, not when imported.
+ *
+ * The kerning lives in this file and the measurement script and the test both
+ * read it from here, and without the guard importing it launched Chrome and
+ * rewrote every asset as a side effect of asking what the anchor was.
+ */
+if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+}
