@@ -189,6 +189,7 @@ export default {
           sunken: "var(--surface-sunken)",
           "sunken-cool": "var(--surface-sunken-cool)",
           deep: "var(--surface-deep)",
+          "deep-raised": "var(--surface-deep-raised)",
         },
         "heading-ink": "var(--heading-ink)",
         "body-ink": {
@@ -210,6 +211,7 @@ export default {
           "wash-deep": "var(--info-wash-deep)",
           edge: "var(--info-edge)",
           "edge-soft": "rgb(var(--info-edge-soft-rgb) / <alpha-value>)",
+          "edge-wash": "var(--info-edge-wash)",
           surface: "var(--info-surface)",
           border: "var(--info-border)",
         },
@@ -253,6 +255,7 @@ export default {
         line: {
           DEFAULT: "rgb(var(--line-rgb) / <alpha-value>)",
           strong: "var(--line-strong)",
+          strongest: "var(--line-strongest)",
           /**
            * Still Zane's hex, and the only entry in this block that is.
            *

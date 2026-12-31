@@ -79,15 +79,15 @@ function TimingsContent({ data }: { data: TimingsData }) {
             </p>
           </div>
           {data.flagged.length > 0 && (
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FCEBEB] text-foreground border border-[#FCEBEB] shrink-0">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-severity-red-surface text-foreground border border-severity-red-surface shrink-0">
               {data.flagged.filter((f) => f.ragStatus === "RED").length} need action
             </span>
           )}
         </div>
 
         {data.flagged.length === 0 ? (
-          <div className="card-body flex items-center gap-3 text-sm text-[#1B7A4B]">
-            <div className="w-2 h-2 rounded-full bg-[#1B7A4B] shrink-0" />
+          <div className="card-body flex items-center gap-3 text-sm text-severity-green">
+            <div className="w-2 h-2 rounded-full bg-severity-green shrink-0" />
             No renewal or timing risks flagged across your reviewed contracts.
           </div>
         ) : (
@@ -97,12 +97,12 @@ function TimingsContent({ data }: { data: TimingsData }) {
                 {/* RAG indicator */}
                 <div className={`mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg shrink-0 ${
                   item.ragStatus === "RED"
-                    ? "bg-[#FCEBEB] border border-[#FCEBEB]"
-                    : "bg-[#FAEEDA] border border-[#FAEEDA]"
+                    ? "bg-severity-red-surface border border-severity-red-surface"
+                    : "bg-severity-amber-surface border border-severity-amber-surface"
                 }`}>
                   {item.ragStatus === "RED"
-                    ? <AlertTriangle size={14} className="text-[#A32D2D]" />
-                    : <Clock size={14} className="text-[#854F0B]" />
+                    ? <AlertTriangle size={14} className="text-severity-red" />
+                    : <Clock size={14} className="text-severity-amber" />
                   }
                 </div>
 

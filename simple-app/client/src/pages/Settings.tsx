@@ -74,9 +74,9 @@ const getSPFolders = () =>
 
 function syncStatusIcon(status: string) {
   if (status === "review_complete")
-    return <CheckCircle size={12} className="text-[#1B7A4B] shrink-0" />;
+    return <CheckCircle size={12} className="text-severity-green shrink-0" />;
   if (status === "error")
-    return <AlertCircle size={12} className="text-[#A32D2D] shrink-0" />;
+    return <AlertCircle size={12} className="text-severity-red shrink-0" />;
   if (status === "review_started" || status === "downloaded")
     return <RefreshCw size={12} className="text-info-ink shrink-0 animate-spin" />;
   return <Clock size={12} className="text-label-ink shrink-0" />;
@@ -199,11 +199,11 @@ function IntegrationCard({
     .slice(0, 5);
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-sm p-5 flex flex-col gap-4">
+    <div className="rounded-xl border border-line bg-surface-card shadow-sm p-5 flex flex-col gap-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#F1F5F9] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-surface-sunken flex items-center justify-center">
             <Icon size={18} className="text-label-ink" />
           </div>
           <div>
@@ -237,7 +237,7 @@ function IntegrationCard({
             {connected && !config?.folderName && (
               <button
                 onClick={handleOpenFolderPicker}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-title-ink transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-line bg-white hover:bg-surface-page text-title-ink transition-colors flex items-center gap-1.5"
               >
                 <FolderOpen size={13} />
                 Pick folder
@@ -246,7 +246,7 @@ function IntegrationCard({
             {connected && config?.folderName && (
               <button
                 onClick={handleOpenFolderPicker}
-                className="px-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-label-ink transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs rounded-lg border border-line bg-white hover:bg-surface-page text-label-ink transition-colors flex items-center gap-1.5"
               >
                 <FolderOpen size={12} />
                 Change
@@ -256,7 +256,7 @@ function IntegrationCard({
               <button
                 onClick={() => disconnectMutation.mutate()}
                 disabled={disconnectMutation.isPending}
-                className="px-3 py-1.5 text-xs rounded-lg hover:bg-red-500/[0.06] text-[#A32D2D]/70 hover:text-[#A32D2D] transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs rounded-lg hover:bg-red-500/[0.06] text-severity-red/70 hover:text-severity-red transition-colors flex items-center gap-1.5"
               >
                 <X size={12} />
                 Disconnect
@@ -268,7 +268,7 @@ function IntegrationCard({
 
       {/* Error state */}
       {config?.errorMessage && (
-        <div className="text-xs text-[#A32D2D] bg-red-500/[0.04] border border-red-200/70 rounded-lg px-3 py-2">
+        <div className="text-xs text-severity-red bg-red-500/[0.04] border border-red-200/70 rounded-lg px-3 py-2">
           {config.errorMessage}
         </div>
       )}
@@ -283,7 +283,7 @@ function IntegrationCard({
 
       {/* Folder picker */}
       {showFolderPicker && (
-        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 flex flex-col gap-2">
+        <div className="rounded-lg border border-line bg-surface-page p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-semibold text-muted-foreground">
               Select a folder to watch
@@ -302,10 +302,10 @@ function IntegrationCard({
             </div>
           )}
           {foldersError && (
-            <div className="text-xs text-[#A32D2D]">{foldersError}</div>
+            <div className="text-xs text-severity-red">{foldersError}</div>
           )}
           {watchError && (
-            <div className="text-xs text-[#A32D2D]">{watchError}</div>
+            <div className="text-xs text-severity-red">{watchError}</div>
           )}
 
           {!foldersLoading && folders.length === 0 && !foldersError && (
@@ -332,7 +332,7 @@ function IntegrationCard({
 
       {/* Watching confirmation */}
       {connected && config?.folderName && !showFolderPicker && (
-        <div className="flex items-center gap-2 text-xs text-[#1B7A4B] bg-emerald-500/[0.05] border border-emerald-200/70 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-severity-green bg-emerald-500/[0.05] border border-emerald-200/70 rounded-lg px-3 py-2">
           <CheckCircle size={12} />
           Now watching: <span className="font-medium">{config.folderName}</span>
         </div>
@@ -358,7 +358,7 @@ function IntegrationCard({
               </span>
               {entry.status === "error" && entry.errorMessage && (
                 <span
-                  className="shrink-0 text-[#A32D2D]/60"
+                  className="shrink-0 text-severity-red/60"
                   title={entry.errorMessage}
                 >
                   <AlertCircle size={11} />
@@ -427,7 +427,7 @@ export default function Settings() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 border-b border-[#E2E8F0] pb-0">
+        <div className="flex gap-1 mb-6 border-b border-line pb-0">
           <button
             onClick={() => setActiveTab("integrations")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
@@ -474,7 +474,7 @@ export default function Settings() {
             onClick={() => setActiveTab("danger")}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               activeTab === "danger"
-                ? "border-[#A32D2D] text-[#A32D2D]"
+                ? "border-severity-red text-severity-red"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -578,12 +578,12 @@ export default function Settings() {
         {/* Danger Zone tab */}
         {activeTab === "danger" && (
           <div className="flex flex-col gap-5">
-            <div className="rounded-xl border border-[#FCEBEB] bg-[#FCEBEB] p-5 space-y-4">
+            <div className="rounded-xl border border-severity-red-surface bg-severity-red-surface p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <Trash2 size={18} className="text-[#A32D2D] mt-0.5 shrink-0" />
+                <Trash2 size={18} className="text-severity-red mt-0.5 shrink-0" />
                 <div>
-                  <div className="text-sm font-semibold text-[#A32D2D]">Clear all contracts</div>
-                  <p className="text-xs text-[#A32D2D]/70 mt-1 leading-relaxed">
+                  <div className="text-sm font-semibold text-severity-red">Clear all contracts</div>
+                  <p className="text-xs text-severity-red/70 mt-1 leading-relaxed">
                     Remove all uploaded contracts and their analysis results. Your playbook and company
                     settings will not be affected. Use this to reset your workspace during testing.
                   </p>
@@ -593,14 +593,14 @@ export default function Settings() {
               {!clearConfirm ? (
                 <button
                   onClick={() => setClearConfirm(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#FCEBEB] bg-transparent text-[#A32D2D] text-sm font-semibold hover:bg-[#FCEBEB]/40 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-severity-red-surface bg-transparent text-severity-red text-sm font-semibold hover:bg-severity-red-surface/40 transition-colors"
                 >
                   <Trash2 size={14} />
                   Clear all contracts
                 </button>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs text-[#A32D2D] font-medium">
+                  <p className="text-xs text-severity-red font-medium">
                     This will permanently remove all contracts and their analysis results. This cannot be undone.
                   </p>
                   <div className="flex items-center gap-3">
@@ -608,20 +608,20 @@ export default function Settings() {
                       autoFocus
                       onClick={() => setClearConfirm(false)}
                       disabled={clearMutation.isPending}
-                      className="px-4 py-2 rounded-lg border border-[#FCEBEB] text-[#A32D2D]/70 text-sm font-semibold hover:text-[#A32D2D] transition-colors"
+                      className="px-4 py-2 rounded-lg border border-severity-red-surface text-severity-red/70 text-sm font-semibold hover:text-severity-red transition-colors"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => clearMutation.mutate()}
                       disabled={clearMutation.isPending}
-                      className="px-4 py-2 rounded-lg bg-[#FCEBEB] hover:bg-[#F8D4D4] text-[#A32D2D] text-sm font-semibold transition-colors disabled:opacity-50"
+                      className="px-4 py-2 rounded-lg bg-severity-red-surface hover:bg-severity-red-edge text-severity-red text-sm font-semibold transition-colors disabled:opacity-50"
                     >
                       {clearMutation.isPending ? "Clearing…" : "Clear all contracts"}
                     </button>
                   </div>
                   {clearMutation.isSuccess && (
-                    <p className="text-xs text-[#1B7A4B]">All contracts cleared successfully.</p>
+                    <p className="text-xs text-severity-green">All contracts cleared successfully.</p>
                   )}
                 </div>
               )}
@@ -686,9 +686,9 @@ function EmailZaneSettings() {
           <code className="flex-1 text-sm text-foreground font-mono truncate">{address}</code>
           <button
             onClick={copy}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-card-border hover:bg-[#F8FAFC] transition-colors"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-card-border hover:bg-surface-page transition-colors"
           >
-            {copied ? <Check size={13} className="text-[#1B7A4B]" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-severity-green" /> : <Copy size={13} />}
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
@@ -738,7 +738,7 @@ function RegulatoryAnalysisSettings() {
           verified the source.
         </p>
         {frameworks.length === 0 ? (
-          <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-line bg-white px-4 py-6 text-center text-sm text-muted-foreground">
             No source-cited frameworks are configured for your profile yet.
           </div>
         ) : (
@@ -746,7 +746,7 @@ function RegulatoryAnalysisSettings() {
             {frameworks.map((f) => {
               const verified = f.verificationStatus === "verified";
               return (
-                <div key={f.id} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm p-4">
+                <div key={f.id} className="rounded-xl border border-line bg-white shadow-sm p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-title-ink">{f.officialName || f.frameworkName}</div>
@@ -759,7 +759,7 @@ function RegulatoryAnalysisSettings() {
                     </div>
                     <span
                       className={`shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded ${
-                        verified ? "bg-[#E7F6EE] text-[#1B7A4B]" : "bg-[#F1F5F9] text-label-ink"
+                        verified ? "bg-severity-green-surface text-severity-green" : "bg-surface-sunken text-label-ink"
                       }`}
                       title={verified && f.verifiedAt ? `Verified ${new Date(f.verifiedAt).toLocaleDateString("en-GB")}` : undefined}
                     >
@@ -768,7 +768,7 @@ function RegulatoryAnalysisSettings() {
                     </span>
                   </div>
                   {verified && f.verifiedBy && (
-                    <div className="text-[11px] text-[#1B7A4B] mt-1.5">
+                    <div className="text-[11px] text-severity-green mt-1.5">
                       Source verified by {f.verifiedBy}
                       {f.verifiedAt ? ` on ${new Date(f.verifiedAt).toLocaleDateString("en-GB")}` : ""}
                     </div>
@@ -790,7 +790,7 @@ function RegulatoryAnalysisSettings() {
         )}
       </div>
 
-      <div className="h-px bg-[#E2E8F0]" />
+      <div className="h-px bg-line" />
 
       <p className="text-sm text-muted-foreground">
         How prominently regulatory citations appear in contract reviews. The default
@@ -848,8 +848,8 @@ function RegulatoryAnalysisSettings() {
           </button>
         )}
         {mutation.isPending && <span className="text-muted-foreground">Saving…</span>}
-        {mutation.isSuccess && !mutation.isPending && <span className="text-[#1B7A4B]">Saved.</span>}
-        {mutation.isError && <span className="text-[#A32D2D]">Could not save - please try again.</span>}
+        {mutation.isSuccess && !mutation.isPending && <span className="text-severity-green">Saved.</span>}
+        {mutation.isError && <span className="text-severity-red">Could not save - please try again.</span>}
       </div>
     </div>
   );
@@ -862,8 +862,8 @@ function SyncLogTable({ entries }: { entries: SyncLogEntry[] }) {
   const shown = expanded ? entries : entries.slice(0, 10);
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-sm overflow-hidden">
-      <div className="px-5 py-3 border-b border-[#E2E8F0] flex items-center justify-between">
+    <div className="rounded-xl border border-line bg-surface-card shadow-sm overflow-hidden">
+      <div className="px-5 py-3 border-b border-line flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">
           Sync log
         </span>
@@ -871,7 +871,7 @@ function SyncLogTable({ entries }: { entries: SyncLogEntry[] }) {
           {entries.length} entries
         </span>
       </div>
-      <div className="divide-y divide-[#E2E8F0]">
+      <div className="divide-y divide-line">
         {shown.map((entry) => (
           <div
             key={entry.id}
@@ -896,7 +896,7 @@ function SyncLogTable({ entries }: { entries: SyncLogEntry[] }) {
       {entries.length > 10 && (
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="w-full px-5 py-3 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1.5 border-t border-[#E2E8F0]"
+          className="w-full px-5 py-3 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1.5 border-t border-line"
         >
           <ChevronDown size={12} className={expanded ? "rotate-180" : ""} />
           {expanded ? "Show less" : `Show all ${entries.length} entries`}

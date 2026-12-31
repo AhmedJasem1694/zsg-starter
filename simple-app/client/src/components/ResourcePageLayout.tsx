@@ -22,7 +22,7 @@ export default function ResourcePageLayout({
   children,
 }: ResourcePageLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen bg-surface-page text-heading-ink">
 
       {/* ── Nav, identical to Resources and Landing ── */}
       <header
@@ -55,13 +55,13 @@ export default function ResourcePageLayout({
       <main className="max-w-3xl mx-auto px-6 py-16">
 
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-[#475569] mb-10">
-          <Link to="/resources" className="hover:text-[#0F172A] transition-colors flex items-center gap-1.5">
+        <div className="flex items-center gap-2 text-sm text-body-ink-soft mb-10">
+          <Link to="/resources" className="hover:text-heading-ink transition-colors flex items-center gap-1.5">
             <ArrowLeft size={13} />
             Resources
           </Link>
           <span className="text-muted-ink">/</span>
-          <span className="text-[#0F172A] truncate">{title}</span>
+          <span className="text-heading-ink truncate">{title}</span>
         </div>
 
         {/* Document header */}
@@ -69,10 +69,10 @@ export default function ResourcePageLayout({
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-primary bg-primary/8 border border-primary/20 rounded-full px-3 py-1 mb-4">
             {category}
           </span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A] leading-tight mb-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-heading-ink leading-tight mb-4">
             {title}
           </h1>
-          <div className="flex items-center gap-1.5 text-sm text-[#475569]">
+          <div className="flex items-center gap-1.5 text-sm text-body-ink-soft">
             <Clock size={13} />
             <span>{readTime}</span>
           </div>
@@ -80,24 +80,24 @@ export default function ResourcePageLayout({
 
         {/* Document body uses @tailwindcss/typography prose */}
         <div className="prose prose-slate max-w-none
-          prose-headings:font-bold prose-headings:text-[#0F172A] prose-headings:tracking-tight
+          prose-headings:font-bold prose-headings:text-heading-ink prose-headings:tracking-tight
           prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
           prose-h3:text-lg prose-h3:mt-8 prose-h3:mb-3
-          prose-p:text-[#334155] prose-p:leading-relaxed prose-p:text-[15px]
-          prose-li:text-[#334155] prose-li:text-[15px]
-          prose-strong:text-[#0F172A] prose-strong:font-semibold
+          prose-p:text-body-ink prose-p:leading-relaxed prose-p:text-[15px]
+          prose-li:text-body-ink prose-li:text-[15px]
+          prose-strong:text-heading-ink prose-strong:font-semibold
           prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-          prose-blockquote:border-l-primary prose-blockquote:text-[#475569] prose-blockquote:not-italic
+          prose-blockquote:border-l-primary prose-blockquote:text-body-ink-soft prose-blockquote:not-italic
           prose-code:text-primary prose-code:bg-primary/8 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
-          prose-hr:border-[#E2E8F0]">
+          prose-hr:border-line">
           {children}
         </div>
 
         {/* Back link */}
-        <div className="mt-16 pt-8 border-t border-[#E2E8F0]">
+        <div className="mt-16 pt-8 border-t border-line">
           <Link
             to="/resources"
-            className="inline-flex items-center gap-2 text-sm text-[#475569] hover:text-[#0F172A] transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-body-ink-soft hover:text-heading-ink transition-colors"
           >
             <ArrowLeft size={14} />
             Back to Resources

@@ -16,7 +16,7 @@ export default function NotFound() {
   const brand = useBrand();
 
   return (
-    <div className="min-h-screen flex flex-col bg-navy-950 text-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-navy-950 text-band-deep-ink">
       <header className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
         <Link to="/" className="inline-block hover:opacity-80 transition-opacity">
           <Wordmark size={24} light={true} />

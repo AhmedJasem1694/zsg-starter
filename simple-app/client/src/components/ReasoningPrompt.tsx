@@ -39,7 +39,7 @@ export default function ReasoningPrompt({
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-[#CBE2F7] bg-[#F5F9FE] p-4 space-y-3">
+    <div className="mt-3 rounded-xl border border-info-edge bg-info-wash p-4 space-y-3">
       <div className="flex items-start gap-2">
         <Brain size={15} className="text-accent-ink mt-0.5 shrink-0" />
         <div className="space-y-1 flex-1 min-w-0">
@@ -47,7 +47,7 @@ export default function ReasoningPrompt({
           {significance.description && (
             <div className="text-xs text-label-ink leading-relaxed">{significance.description}</div>
           )}
-          <div className="text-xs text-[#475569] pt-0.5">
+          <div className="text-xs text-body-ink-soft pt-0.5">
             What is the reason? This helps {BRAND} apply the right judgment next time.
           </div>
         </div>
@@ -57,7 +57,7 @@ export default function ReasoningPrompt({
       </div>
 
       {saved ? (
-        <div className="text-xs text-[#1B7A4B] flex items-center gap-1.5">
+        <div className="text-xs text-severity-green flex items-center gap-1.5">
           <CheckCircle size={13} /> Saved. {BRAND} will remember this.
         </div>
       ) : (
@@ -70,7 +70,7 @@ export default function ReasoningPrompt({
                 className={`text-xs px-2.5 py-1 rounded-md border transition-colors ${
                   category === r
                     ? "bg-accent-ink text-white border-accent-ink"
-                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]"
+                    : "border-line bg-white text-body-ink-soft hover:border-line-strongest"
                 }`}
               >
                 {r}
@@ -78,7 +78,7 @@ export default function ReasoningPrompt({
             ))}
           </div>
           <textarea
-            className="w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-title-ink placeholder:text-muted-ink focus:outline-none focus:border-accent-ink min-h-[60px] resize-y"
+            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-title-ink placeholder:text-muted-ink focus:outline-none focus:border-accent-ink min-h-[60px] resize-y"
             placeholder="Add any detail (optional)…"
             value={text}
             onChange={(e) => setText(e.target.value)}

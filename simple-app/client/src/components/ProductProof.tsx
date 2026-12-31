@@ -54,12 +54,12 @@ export function ClauseFindingCard() {
             <div className="text-sm font-semibold text-ink">Limitation of Liability</div>
             <div className="text-xs text-slate-500 mt-0.5">Clause 11.2</div>
           </div>
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md bg-[#FDECEC] text-[#A32D2D] border border-[#F6D5D5]">
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md bg-severity-red-tint text-severity-red border border-severity-red-tint-edge">
             Red
           </span>
         </div>
 
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3">
+        <div className="rounded-lg bg-surface-page border border-line px-3.5 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1.5">Why it matters</div>
           <p className="text-xs text-slate-600 leading-relaxed">
             Liability is capped at 12 months of fees with data protection breach inside the cap rather
@@ -68,7 +68,7 @@ export function ClauseFindingCard() {
           </p>
         </div>
 
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3">
+        <div className="rounded-lg bg-surface-page border border-line px-3.5 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1.5">Wording to send back</div>
           <p className="text-xs text-slate-600 leading-relaxed font-mono">
             "...provided that nothing in this clause shall limit either party's liability for breach of
@@ -89,7 +89,7 @@ export function DecisionRecordCard() {
     <ProductFrame label="Decision recorded">
       <div className="p-5 space-y-3.5">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#FAEEDA] text-[#854F0B]">
+          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-severity-amber-surface text-severity-amber">
             Accepted below playbook
           </span>
           <span className="text-xs text-slate-400">Limitation of Liability</span>
@@ -125,7 +125,7 @@ export function PatternCard() {
       <div className="p-5 space-y-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="text-sm font-semibold text-ink">Repeated acceptance below playbook</div>
-          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md bg-[#FAEEDA] text-[#854F0B]">
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md bg-severity-amber-surface text-severity-amber">
             Action
           </span>
         </div>
@@ -134,18 +134,18 @@ export function PatternCard() {
           {concessions.contracts} contracts. Each one was flagged before it was signed.
         </p>
         <div className="grid grid-cols-2 gap-2.5 pt-0.5">
-          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
+          <div className="rounded-lg bg-surface-page border border-line px-3 py-2.5">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1">Frequency</div>
             <div className="text-xs text-slate-600 tabular">{concessions.contracts} contracts</div>
           </div>
-          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
+          <div className="rounded-lg bg-surface-page border border-line px-3 py-2.5">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1">Value affected</div>
             <div className="text-xs text-slate-600 tabular">{money(concessions.value)}</div>
           </div>
         </div>
         <div className="pt-0.5">
           <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-1">Counterparty</div>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EEF2F8] text-[#475569] border border-[#E2E8F0]">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-sunken-cool text-body-ink-soft border border-line">
             {DEMO_PATTERN.counterparty}
           </span>
         </div>

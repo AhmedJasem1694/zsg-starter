@@ -271,6 +271,7 @@ html.theme-zane {
   --surface-sunken:      #F1F5F9;     /* a recessed strip, a row under the pointer */
   --surface-sunken-cool: #EEF2F8;     /* the second recessed tone the app uses */
   --surface-deep:        #0F172A;     /* a deliberately dark panel inside a light page */
+  --surface-deep-raised: #111827;   /* a card lifted off that dark panel */
 
   /* ── Hairlines ───────────────────────────────────────────────────────────
      --rule-page is the marketing band's rule and --border-soft flips with the
@@ -359,6 +360,7 @@ html.theme-zane {
   --info-wash-deep: #EFF6FF;     /* a second pale informational ground */
   --info-edge:      #CBE2F7;     /* the border on an informational block */
   --info-edge-soft: #DBEAFE;     /* the same border, softer */
+  --info-edge-wash:      #BFDBFE;   /* the border on the palest informational ground */
   --info-edge-soft-rgb: 219 234 254;
   --info-surface:   #0D1B2A;     /* an informational panel on a dark page */
   --info-border:    #1E3A5F;     /* its border */
@@ -532,6 +534,7 @@ html.theme-zane.dark, html.theme-zane.dark .theme-light {
   --surface-sunken:      #111827;     /* a recessed strip, a row under the pointer */
   --surface-sunken-cool: #0F172A;     /* the second recessed tone the app uses */
   --surface-deep:        #060A14;     /* a deliberately dark panel inside a light page */
+  --surface-deep-raised: #1C1814;   /* a card lifted off that dark panel */
 
   /* ── Hairlines ───────────────────────────────────────────────────────────
      --rule-page is the marketing band's rule and --border-soft flips with the
@@ -620,6 +623,7 @@ html.theme-zane.dark, html.theme-zane.dark .theme-light {
   --info-wash-deep: #0D1B2A;     /* a second pale informational ground */
   --info-edge:      #1E3A5F;     /* the border on an informational block */
   --info-edge-soft: #1E3A5F;     /* the same border, softer */
+  --info-edge-wash:      #2C4A42;   /* the border on the palest informational ground */
   --info-edge-soft-rgb: 30 58 95;
   --info-surface:   #0D1B2A;     /* an informational panel on a dark page */
   --info-border:    #1E3A5F;     /* its border */

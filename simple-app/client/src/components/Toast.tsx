@@ -58,9 +58,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
   const cfg = {
-    error:   { border: "#FECACA", bg: "#FEF2F2", text: "#A32D2D", Icon: AlertTriangle },
-    warning: { border: "#FDE68A", bg: "#FFFBEB", text: "#854F0B", Icon: AlertCircle },
-    info:    { border: "#BFDBFE", bg: "#EFF6FF", text: "#185FA5", Icon: AlertCircle },
+    error:   { border: "var(--sev-red-wash-edge)", bg: "var(--sev-red-wash)", text: "var(--sev-red-fg)", Icon: AlertTriangle },
+    warning: { border: "var(--sev-amber-wash-edge)", bg: "var(--sev-amber-wash)", text: "var(--sev-amber-fg)", Icon: AlertCircle },
+    info:    { border: "var(--info-edge-wash)", bg: "var(--info-wash-deep)", text: "var(--info-ink)", Icon: AlertCircle },
   }[toast.type];
 
   return (

@@ -42,28 +42,28 @@ function founderRagLabel(s: RagStatus): string {
 
 function founderRagBg(s: RagStatus): string {
   return {
-    RED:   "bg-[#FCEBEB] border-[#FCEBEB]",
-    AMBER: "bg-[#FAEEDA] border-[#FAEEDA]",
-    GREEN: "bg-[#E7F6EE] border-[#E7F6EE]",
-    GREY:  "bg-[#FFFFFF] border-[#CBD5E1]",
+    RED:   "bg-severity-red-surface border-severity-red-surface",
+    AMBER: "bg-severity-amber-surface border-severity-amber-surface",
+    GREEN: "bg-severity-green-surface border-severity-green-surface",
+    GREY:  "bg-surface-card border-line-strong",
   }[s];
 }
 
 function founderRagColor(s: RagStatus): string {
   return {
-    RED:   "text-[#A32D2D]",
-    AMBER: "text-[#854F0B]",
-    GREEN: "text-[#1B7A4B]",
+    RED:   "text-severity-red",
+    AMBER: "text-severity-amber",
+    GREEN: "text-severity-green",
     GREY:  "text-label-ink",
   }[s];
 }
 
 function founderRagDot(s: RagStatus): string {
   return {
-    RED:   "bg-[#A32D2D]",
-    AMBER: "bg-[#854F0B]",
-    GREEN: "bg-[#1B7A4B]",
-    GREY:  "bg-[#64748B]",
+    RED:   "bg-severity-red",
+    AMBER: "bg-severity-amber",
+    GREEN: "bg-severity-green",
+    GREY:  "bg-label-ink",
   }[s];
 }
 
@@ -92,9 +92,9 @@ const FUNDRAISING_RELEVANCE: Record<string, FundraisingRelevance> = {
 };
 
 const FUNDRAISING_RELEVANCE_COLOR: Record<FundraisingRelevance, string> = {
-  "High investor concern":   "text-foreground bg-[#FCEBEB] border-[#FCEBEB]",
-  "Standard diligence item": "text-foreground bg-[#FAEEDA] border-[#FAEEDA]",
-  "Worth noting":            "text-foreground bg-[#FFFFFF] border-[#CBD5E1]",
+  "High investor concern":   "text-foreground bg-severity-red-surface border-severity-red-surface",
+  "Standard diligence item": "text-foreground bg-severity-amber-surface border-severity-amber-surface",
+  "Worth noting":            "text-foreground bg-surface-card border-line-strong",
 };
 
 // ── Negotiation Email Modal ───────────────────────────────────────────────────
@@ -138,10 +138,10 @@ function NegotiationEmailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-8 bg-black/70 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] flex flex-col max-h-[90vh] shadow-2xl">
+      <div className="w-full max-w-2xl rounded-2xl border border-line bg-surface-card flex flex-col max-h-[90vh] shadow-2xl">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line shrink-0">
           <div className="flex items-center gap-2.5">
             <Mail size={16} className="text-accent-ink" />
             <span className="font-semibold text-accent-ink">Negotiation email draft</span>
@@ -159,7 +159,7 @@ function NegotiationEmailModal({
               Subject line
             </label>
             <input
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#3B82F6] transition-colors"
+              className="w-full rounded-lg border border-line bg-surface-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent-soft transition-colors"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
             />
@@ -171,7 +171,7 @@ function NegotiationEmailModal({
               Email body
             </label>
             <textarea
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#3B82F6] transition-colors resize-none leading-relaxed"
+              className="w-full rounded-lg border border-line bg-surface-card px-3 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent-soft transition-colors resize-none leading-relaxed"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={18}
@@ -184,24 +184,24 @@ function NegotiationEmailModal({
         </div>
 
         {/* Footer actions */}
-        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-t border-[#E2E8F0] shrink-0">
+        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-t border-line shrink-0">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] text-white text-sm font-medium hover:bg-accent-ink transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent-deep text-white text-sm font-medium hover:bg-accent-ink transition-colors"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
             {copied ? "Copied!" : "Copy email"}
           </button>
           <button
             onClick={handleMailto}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-sm text-foreground hover:border-[#CBD5E1] transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-line bg-surface-card text-sm text-foreground hover:border-line-strong transition-colors"
           >
             <ExternalLink size={13} className="text-muted-foreground" />
             Open in email client
           </button>
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-sm text-foreground hover:border-[#CBD5E1] transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-line bg-surface-card text-sm text-foreground hover:border-line-strong transition-colors"
           >
             <Download size={13} className="text-muted-foreground" />
             Download
@@ -241,11 +241,11 @@ function AmendedClausePanel({
   }
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden space-y-0">
+    <div className="rounded-xl border border-line bg-surface-card overflow-hidden space-y-0">
       {/* Original */}
       <div className="px-4 pt-4 pb-3 space-y-2">
         <div className="text-[10px] font-bold uppercase tracking-widest text-foreground/60">Original clause</div>
-        <div className="rounded-lg border border-[#FCEBEB] bg-[#FCEBEB] px-3 py-2.5 text-xs leading-relaxed text-foreground/80 font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
+        <div className="rounded-lg border border-severity-red-surface bg-severity-red-surface px-3 py-2.5 text-xs leading-relaxed text-foreground/80 font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
           {original || "(Original text not available. Paste the original clause here when sending.)"}
         </div>
       </div>
@@ -253,7 +253,7 @@ function AmendedClausePanel({
       {/* Revised */}
       <div className="px-4 pb-3 space-y-2">
         <div className="text-[10px] font-bold uppercase tracking-widest text-foreground/60">Revised clause</div>
-        <div className="rounded-lg border border-[#E7F6EE] bg-[#E7F6EE] px-3 py-2.5 text-xs leading-relaxed text-foreground/90 font-mono whitespace-pre-wrap">
+        <div className="rounded-lg border border-severity-green-surface bg-severity-green-surface px-3 py-2.5 text-xs leading-relaxed text-foreground/90 font-mono whitespace-pre-wrap">
           {revised}
         </div>
       </div>
@@ -266,7 +266,7 @@ function AmendedClausePanel({
         <div className="flex items-center gap-2">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E7F6EE] text-foreground text-xs font-medium hover:bg-[#BBE6CC] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-severity-green-surface text-foreground text-xs font-medium hover:bg-severity-green-edge transition-colors"
           >
             {copied ? <Check size={11} /> : <Copy size={11} />}
             {copied ? "Copied!" : "Copy revised clause"}
@@ -304,10 +304,10 @@ function SuggestClausePanel({
   }
 
   return (
-    <div className="rounded-xl border border-[#E6F1FB] bg-[#FFFFFF] overflow-hidden">
+    <div className="rounded-xl border border-info-tint bg-surface-card overflow-hidden">
       <div className="px-4 pt-4 pb-3 space-y-2">
         <div className="text-[10px] font-bold uppercase tracking-widest text-accent-ink/70">Suggested clause to add</div>
-        <div className="rounded-lg border border-[#E6F1FB] bg-[#FFFFFF] px-3 py-2.5 text-xs leading-relaxed text-accent-ink/90 font-mono whitespace-pre-wrap">
+        <div className="rounded-lg border border-info-tint bg-surface-card px-3 py-2.5 text-xs leading-relaxed text-accent-ink/90 font-mono whitespace-pre-wrap">
           {clauseText}
         </div>
       </div>
@@ -318,7 +318,7 @@ function SuggestClausePanel({
         <div className="flex items-center gap-2">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D4ED8]/30 text-accent-ink text-xs font-medium hover:bg-accent-ink-hover/50 transition-colors border border-[#1D4ED8]/40"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-deep/30 text-accent-ink text-xs font-medium hover:bg-accent-ink-hover/50 transition-colors border border-accent-deep/40"
           >
             {copied ? <Check size={11} /> : <Copy size={11} />}
             {copied ? "Copied!" : "Copy clause"}
@@ -487,7 +487,7 @@ function FounderClauseCard({
 
           {/* Absent clause notice */}
           {result.isAbsent && (
-            <div className="flex items-start gap-2 rounded-lg bg-[#FFFFFF] border border-[#CBD5E1] px-3 py-2.5">
+            <div className="flex items-start gap-2 rounded-lg bg-surface-card border border-line-strong px-3 py-2.5">
               <AlertCircle size={13} className="text-label-ink mt-0.5 shrink-0" />
               <div className="space-y-0.5">
                 <div className="text-xs font-semibold text-label-ink">Clause not found in this contract</div>
@@ -609,7 +609,7 @@ function FounderClauseCard({
 
           {/* Fundraising relevance */}
           {result.founderFundraisingRelevance && result.founderFundraisingRelevance !== "Not relevant to fundraising" && (
-            <div className="rounded-lg bg-[#FFFFFF] border border-[#CBD5E1] px-3 py-2.5">
+            <div className="rounded-lg bg-surface-card border border-line-strong px-3 py-2.5">
               <div className="text-[10px] font-semibold text-label-ink uppercase tracking-wide mb-0.5">Fundraising note</div>
               <p className="text-xs text-label-ink">{result.founderFundraisingRelevance}</p>
             </div>
@@ -617,9 +617,9 @@ function FounderClauseCard({
 
           {/* If ignored */}
           {result.founderIfIgnored && result.ragStatus !== "GREEN" && (
-            <div className="rounded-lg bg-[#FCEBEB] border border-[#FCEBEB] px-3 py-2.5">
-              <div className="text-[10px] font-semibold text-[#A32D2D] uppercase tracking-wide mb-0.5">If you sign as-is</div>
-              <p className="text-xs text-[#A32D2D]/90">{result.founderIfIgnored}</p>
+            <div className="rounded-lg bg-severity-red-surface border border-severity-red-surface px-3 py-2.5">
+              <div className="text-[10px] font-semibold text-severity-red uppercase tracking-wide mb-0.5">If you sign as-is</div>
+              <p className="text-xs text-severity-red/90">{result.founderIfIgnored}</p>
             </div>
           )}
 
@@ -668,9 +668,9 @@ function FounderClauseCard({
 
           {/* Escalation note */}
           {result.escalationRequired && result.escalationTrigger && (
-            <div className="flex items-start gap-2 rounded-lg bg-[#FCEBEB] border border-[#FCEBEB] px-3 py-2.5">
-              <AlertTriangle size={13} className="text-[#A32D2D] mt-0.5 shrink-0" />
-              <p className="text-xs text-[#A32D2D]">{result.escalationTrigger}</p>
+            <div className="flex items-start gap-2 rounded-lg bg-severity-red-surface border border-severity-red-surface px-3 py-2.5">
+              <AlertTriangle size={13} className="text-severity-red mt-0.5 shrink-0" />
+              <p className="text-xs text-severity-red">{result.escalationTrigger}</p>
             </div>
           )}
 
@@ -707,8 +707,8 @@ function FounderClauseCard({
 
           {/* "What was actually agreed" capture */}
           {showWhatAgreed && (
-            <div className="rounded-lg border border-[#E7F6EE] bg-[#E7F6EE] p-3 space-y-2">
-              <div className="text-xs font-medium text-[#1B7A4B]">
+            <div className="rounded-lg border border-severity-green-surface bg-severity-green-surface p-3 space-y-2">
+              <div className="text-xs font-medium text-severity-green">
                 Optional: what was the final agreed wording?
               </div>
               <textarea
@@ -751,8 +751,8 @@ function FounderFallbackCard({ result }: { result: ReviewResult }) {
   const label = CLAUSE_LABELS[result.clauseCategory] ?? result.clauseCategory.replace(/_/g, " ");
   const isRed = result.ragStatus === "RED";
   return (
-    <div className="rounded-2xl border border-[#CBD5E1] bg-[#FFFFFF] overflow-hidden border-l-4 border-l-[#CBD5E1]">
-      <div className="bg-[#E2E8F0] px-4 py-3 flex items-center gap-2">
+    <div className="rounded-2xl border border-line-strong bg-surface-card overflow-hidden border-l-4 border-l-line-strong">
+      <div className="bg-line px-4 py-3 flex items-center gap-2">
         <AlertTriangle size={14} className="text-foreground shrink-0" />
         <span className="text-xs font-bold uppercase tracking-wider text-foreground">Needs manual review</span>
         <span className="ml-auto text-[10px] text-muted-foreground">{label}</span>
@@ -761,10 +761,10 @@ function FounderFallbackCard({ result }: { result: ReviewResult }) {
         <p className="text-sm text-foreground/70 leading-relaxed">
           {BRAND} identified an issue with this clause but could not generate a reliable recommendation automatically.
         </p>
-        <div className="bg-[#FFFFFF] rounded-lg px-3 py-2.5 space-y-1">
+        <div className="bg-surface-card rounded-lg px-3 py-2.5 space-y-1">
           <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">What was found</div>
           <p className="text-sm text-foreground/80">
-            <span className={`font-semibold ${isRed ? "text-[#A32D2D]" : "text-[#854F0B]"}`}>
+            <span className={`font-semibold ${isRed ? "text-severity-red" : "text-severity-amber"}`}>
               {isRed ? "Problem" : "Worth negotiating"}:
             </span>{" "}
             {result.clauseSummary || result.founderPlainEnglish || "This clause deviates from your preferred position."}
@@ -777,7 +777,7 @@ function FounderFallbackCard({ result }: { result: ReviewResult }) {
           <a
             href="https://calendly.com/ahmedljasem/30min"
             target="_blank" rel="noopener noreferrer"
-            className="flex-1 text-center px-3 py-2 rounded-lg border border-[#E6F1FB] text-accent-ink text-xs font-semibold hover:bg-[#FFFFFF] transition-colors"
+            className="flex-1 text-center px-3 py-2 rounded-lg border border-info-tint text-accent-ink text-xs font-semibold hover:bg-surface-card transition-colors"
           >
             Book a 30 min legal review
           </a>
@@ -813,13 +813,13 @@ function FounderFeedbackButtons({ resultId }: { resultId: string }) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setRating("up"); setSubmitted(true); }}
-            className={`text-sm px-2 py-0.5 rounded transition-colors ${rating === "up" ? "bg-[#E7F6EE] text-foreground" : "text-muted-foreground hover:text-foreground/60"}`}
+            className={`text-sm px-2 py-0.5 rounded transition-colors ${rating === "up" ? "bg-severity-green-surface text-foreground" : "text-muted-foreground hover:text-foreground/60"}`}
           >
             👍 Looks right
           </button>
           <button
             onClick={() => setRating(rating === "down" ? null : "down")}
-            className={`text-sm px-2 py-0.5 rounded transition-colors ${rating === "down" ? "bg-[#FCEBEB] text-foreground" : "text-muted-foreground hover:text-foreground/60"}`}
+            className={`text-sm px-2 py-0.5 rounded transition-colors ${rating === "down" ? "bg-severity-red-surface text-foreground" : "text-muted-foreground hover:text-foreground/60"}`}
           >
             👎 Something's wrong
           </button>
@@ -867,7 +867,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
   const [copied, setCopied] = useState(false);
   return (
     <button
-      className="flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-foreground transition-colors px-2 py-1 rounded border border-[#E6F1FB] hover:border-[#3B82F6]"
+      className="flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-foreground transition-colors px-2 py-1 rounded border border-info-tint hover:border-accent-soft"
       onClick={() => {
         void navigator.clipboard.writeText(text).then(() => {
           setCopied(true);
@@ -942,9 +942,9 @@ function FounderSolutionCard({
   const isRed   = result.ragStatus === "RED";
   const isAmber = result.ragStatus === "AMBER";
 
-  const borderColor  = isRed ? "border-l-[#FCEBEB]" : isAmber ? "border-l-[#FAEEDA]" : "border-l-[#E7F6EE]";
-  const headerBg     = isRed ? "bg-[#FCEBEB]"         : isAmber ? "bg-[#FAEEDA]"         : "bg-[#E7F6EE]";
-  const badgeColor   = isRed ? "bg-[#FCEBEB] text-foreground" : isAmber ? "bg-[#FAEEDA] text-foreground" : "bg-[#E7F6EE] text-foreground";
+  const borderColor  = isRed ? "border-l-severity-red-surface" : isAmber ? "border-l-severity-amber-surface" : "border-l-severity-green-surface";
+  const headerBg     = isRed ? "bg-severity-red-surface"         : isAmber ? "bg-severity-amber-surface"         : "bg-severity-green-surface";
+  const badgeColor   = isRed ? "bg-severity-red-surface text-foreground" : isAmber ? "bg-severity-amber-surface text-foreground" : "bg-severity-green-surface text-foreground";
   const statusLabel  = isRed ? "Problem" : isAmber ? "Worth negotiating" : "Fine";
 
   // Section content, use stored founder fields with fallbacks
@@ -986,8 +986,8 @@ function FounderSolutionCard({
               <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Subject</span>
               <CopyButton text={`Subject: ${emailSubject}\n\n${emailBody}`} label="Copy email" />
             </div>
-            <div className="text-xs text-foreground/60 bg-[#FFFFFF] rounded px-3 py-1.5 font-mono">{emailSubject}</div>
-            <pre className="text-sm text-foreground/80 bg-[#FFFFFF] rounded px-3 py-3 leading-relaxed whitespace-pre-wrap font-sans max-h-64 overflow-y-auto">
+            <div className="text-xs text-foreground/60 bg-surface-card rounded px-3 py-1.5 font-mono">{emailSubject}</div>
+            <pre className="text-sm text-foreground/80 bg-surface-card rounded px-3 py-3 leading-relaxed whitespace-pre-wrap font-sans max-h-64 overflow-y-auto">
               {emailBody}
             </pre>
           </div>
@@ -1005,7 +1005,7 @@ function FounderSolutionCard({
               <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Suggested replacement</span>
               <CopyButton text={replaceClause} label="Copy clause" />
             </div>
-            <pre className="text-xs text-foreground/80 bg-[#FFFFFF] rounded px-3 py-3 leading-relaxed whitespace-pre-wrap font-mono max-h-48 overflow-y-auto">
+            <pre className="text-xs text-foreground/80 bg-surface-card rounded px-3 py-3 leading-relaxed whitespace-pre-wrap font-mono max-h-48 overflow-y-auto">
               {replaceClause}
             </pre>
             {askFor && (
@@ -1196,7 +1196,7 @@ export default function FounderReview() {
           <button onClick={() => navigate(backPath)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft size={15} /> Back
           </button>
-          <div className="card p-8 space-y-6 border-[#E2E8F0]" style={{ background: "#FFFFFF" }}>
+          <div className="card p-8 space-y-6 border-line" style={{ background: "var(--surface-card)" }}>
             <div className="flex items-center gap-3">
               <Sparkles size={18} className="text-accent-ink" />
               <div>
@@ -1212,15 +1212,15 @@ export default function FounderReview() {
                 return (
                   <div key={stage.label} className="flex items-center gap-3">
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all
-                      ${done    ? "bg-[#E7F6EE] border-[#BBE6CC]" : ""}
-                      ${active  ? "bg-[#FAEEDA] border-[#854F0B] animate-pulse" : ""}
-                      ${pending ? "bg-transparent border-[#E2E8F0]" : ""}`}>
-                      {done   && <CheckCircle size={10} className="text-[#1B7A4B]" />}
-                      {active && <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B]" />}
+                      ${done    ? "bg-severity-green-surface border-severity-green-edge" : ""}
+                      ${active  ? "bg-severity-amber-surface border-severity-amber animate-pulse" : ""}
+                      ${pending ? "bg-transparent border-line" : ""}`}>
+                      {done   && <CheckCircle size={10} className="text-severity-green" />}
+                      {active && <span className="w-1.5 h-1.5 rounded-full bg-severity-amber" />}
                     </div>
                     <span className={`text-sm leading-none transition-all
                       ${done    ? "text-muted-foreground line-through" : ""}
-                      ${active  ? "text-[#854F0B] font-medium" : ""}
+                      ${active  ? "text-severity-amber font-medium" : ""}
                       ${pending ? "text-muted-foreground" : ""}`}>
                       {stage.label}
                     </span>
@@ -1275,10 +1275,10 @@ export default function FounderReview() {
   const filtered = filter === "ALL" ? results : results.filter((r) => r.ragStatus === filter);
 
   const VERDICT_BANNER = {
-    safe:    { label: "Looks good. You can proceed",              color: "text-foreground", bg: "bg-[#E7F6EE] border-[#E7F6EE]", icon: CheckCircle   },
-    caution: { label: "Worth a closer look before signing",        color: "text-foreground", bg: "bg-[#FAEEDA] border-[#FAEEDA]", icon: AlertCircle   },
-    danger:  { label: "Don't sign yet. Fix these first.",          color: "text-foreground", bg: "bg-[#FCEBEB] border-[#FCEBEB]", icon: AlertTriangle },
-    pending: { label: "No playbook clauses matched this contract",  color: "text-foreground", bg: "bg-[#FFFFFF] border-[#CBD5E1]", icon: AlertCircle   },
+    safe:    { label: "Looks good. You can proceed",              color: "text-foreground", bg: "bg-severity-green-surface border-severity-green-surface", icon: CheckCircle   },
+    caution: { label: "Worth a closer look before signing",        color: "text-foreground", bg: "bg-severity-amber-surface border-severity-amber-surface", icon: AlertCircle   },
+    danger:  { label: "Don't sign yet. Fix these first.",          color: "text-foreground", bg: "bg-severity-red-surface border-severity-red-surface", icon: AlertTriangle },
+    pending: { label: "No playbook clauses matched this contract",  color: "text-foreground", bg: "bg-surface-card border-line-strong", icon: AlertCircle   },
   } as const;
 
   const banner    = VERDICT_BANNER[verdict];
@@ -1313,10 +1313,10 @@ export default function FounderReview() {
 
         {/* ── Large prominent verdict banner ── */}
         <div className={`rounded-2xl border-2 p-7 text-center space-y-3 ${
-          verdict === "danger"  ? "border-[#FCEBEB] bg-[#FCEBEB]" :
-          verdict === "caution" ? "border-[#FAEEDA] bg-[#FAEEDA]" :
-          verdict === "safe"    ? "border-[#E7F6EE] bg-[#E7F6EE]" :
-          "border-[#CBD5E1] bg-[#FFFFFF]"
+          verdict === "danger"  ? "border-severity-red-surface bg-severity-red-surface" :
+          verdict === "caution" ? "border-severity-amber-surface bg-severity-amber-surface" :
+          verdict === "safe"    ? "border-severity-green-surface bg-severity-green-surface" :
+          "border-line-strong bg-surface-card"
         }`}>
           <div className="flex items-center justify-center gap-2">
             <BannerIcon size={20} className="text-foreground" />
@@ -1344,7 +1344,7 @@ export default function FounderReview() {
         {topRisks.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <AlertTriangle size={14} className="text-[#854F0B]" />
+              <AlertTriangle size={14} className="text-severity-amber" />
               <h2 className="text-sm font-semibold">Top things to focus on</h2>
             </div>
             {topRisks.map((result) => (
@@ -1431,7 +1431,7 @@ export default function FounderReview() {
 
         {/* ── Feature 4: Draft full negotiation response ─────────────── */}
         {(counts.RED + counts.AMBER + counts.GREY) > 0 && (
-          <div className="rounded-2xl border border-[#E6F1FB] bg-[#FFFFFF] px-6 py-5 space-y-4">
+          <div className="rounded-2xl border border-info-tint bg-surface-card px-6 py-5 space-y-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Mail size={16} className="text-accent-ink" />
@@ -1452,7 +1452,7 @@ export default function FounderReview() {
             <button
               onClick={handleDraftEmail}
               disabled={generatingEmail || issueCount === 0}
-              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#1D4ED8] text-white font-semibold text-sm hover:bg-accent-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-accent-deep text-white font-semibold text-sm hover:bg-accent-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {generatingEmail ? (
                 <><Loader2 size={15} className="animate-spin" /> Writing your email…</>
@@ -1470,7 +1470,7 @@ export default function FounderReview() {
         )}
 
         {/* ── Persistent disclaimer ── */}
-        <div className="rounded-xl border border-white/8 bg-[#FFFFFF] px-4 py-3">
+        <div className="rounded-xl border border-white/8 bg-surface-card px-4 py-3">
           <p className="text-[11px] text-foreground/35 leading-relaxed text-center">
             {BRAND}'s output is based on the contract text you uploaded and your configured playbook positions.
             It is decision support, not legal advice. For contracts above £10,000 in value or involving
@@ -1498,7 +1498,7 @@ export default function FounderReview() {
                 a.href = url; a.download = "negotiation-emails.txt"; a.click();
                 URL.revokeObjectURL(url);
               }}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[#E6F1FB] text-accent-ink text-sm font-semibold hover:bg-[#FFFFFF] transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-info-tint text-accent-ink text-sm font-semibold hover:bg-surface-card transition-colors"
             >
               <Download size={15} /> Download all emails as a pack
             </button>

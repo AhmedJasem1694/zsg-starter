@@ -285,6 +285,7 @@ html.theme-vidimus {
   --surface-sunken:      #F0EADF;     /* a recessed strip, a row under the pointer */
   --surface-sunken-cool: #EDE5D7;     /* the second recessed tone the app uses */
   --surface-deep:        #241D17;     /* a deliberately dark panel inside a light page */
+  --surface-deep-raised: #3A3027;   /* a card lifted off that dark panel */
 
   /* ── Hairlines ───────────────────────────────────────────────────────────
      --rule-page is the marketing band's rule and --border-soft flips with the
@@ -373,6 +374,7 @@ html.theme-vidimus {
   --info-wash-deep: #EFF4F0;     /* a second pale informational ground */
   --info-edge:      #CBDED4;     /* the border on an informational block */
   --info-edge-soft: #D8E7DF;     /* the same border, softer */
+  --info-edge-wash:      #CBDED4;   /* the border on the palest informational ground */
   --info-edge-soft-rgb: 216 231 223;
   --info-surface:   #20302C;     /* an informational panel on a dark page */
   --info-border:    #2C4A42;     /* its border */
@@ -562,6 +564,7 @@ html.theme-vidimus.dark, html.theme-vidimus.dark .theme-light {
   --surface-sunken:      #332B23;     /* a recessed strip, a row under the pointer */
   --surface-sunken-cool: #2F2720;     /* the second recessed tone the app uses */
   --surface-deep:        #1F1A14;     /* a deliberately dark panel inside a light page */
+  --surface-deep-raised: #241D17;   /* a card lifted off that dark panel */
 
   /* ── Hairlines ───────────────────────────────────────────────────────────
      --rule-page is the marketing band's rule and --border-soft flips with the
@@ -650,6 +653,7 @@ html.theme-vidimus.dark, html.theme-vidimus.dark .theme-light {
   --info-wash-deep: #20302C;     /* a second pale informational ground */
   --info-edge:      #2C4A42;     /* the border on an informational block */
   --info-edge-soft: #2C4A42;     /* the same border, softer */
+  --info-edge-wash:      #2C4A42;   /* the border on the palest informational ground */
   --info-edge-soft-rgb: 44 74 66;
   --info-surface:   #20302C;     /* an informational panel on a dark page */
   --info-border:    #2C4A42;     /* its border */

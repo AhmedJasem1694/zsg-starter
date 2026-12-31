@@ -68,8 +68,8 @@ const SECTOR_OPTIONS = [
   "Other",
 ];
 
-const BG   = "#0B1020";
-const CARD = "#0F172A";
+const BG   = "var(--title-ink)";
+const CARD = "var(--surface-deep)";
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function DocumentFirstDashboard() {
@@ -409,8 +409,8 @@ export default function DocumentFirstDashboard() {
 
           {/* Detected metadata banner */}
           {hasAnyExtracted && (
-            <div className="rounded-xl border border-[#1E3A5F] bg-[#0D1B2A] px-4 py-3 space-y-2">
-              <p className="text-[11px] font-semibold text-[#60A5FA] uppercase tracking-widest">
+            <div className="rounded-xl border border-info-border bg-info-surface px-4 py-3 space-y-2">
+              <p className="text-[11px] font-semibold text-accent-light uppercase tracking-widest">
                 {BRAND} detected from your document
               </p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
@@ -474,7 +474,7 @@ export default function DocumentFirstDashboard() {
                   className="w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-primary/60 appearance-none transition-colors"
                 >
                   {SECTOR_OPTIONS.map((s) => (
-                    <option key={s} value={s} className="bg-[#0F172A]">{s}</option>
+                    <option key={s} value={s} className="bg-surface-deep">{s}</option>
                   ))}
                 </select>
                 <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />

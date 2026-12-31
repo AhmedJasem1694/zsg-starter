@@ -59,9 +59,9 @@ function actionLabel(action: string) {
 }
 
 function actionColor(action: string): string {
-  if (action.includes("fail") || action.includes("error")) return "text-[#A32D2D]";
-  if (action.includes("rag_status") || action.includes("review_completed")) return "text-[#1B7A4B]";
-  if (action.includes("escalat") || action.includes("feedback")) return "text-[#854F0B]";
+  if (action.includes("fail") || action.includes("error")) return "text-severity-red";
+  if (action.includes("rag_status") || action.includes("review_completed")) return "text-severity-green";
+  if (action.includes("escalat") || action.includes("feedback")) return "text-severity-amber";
   if (action.includes("pii")) return "text-info-ink";
   if (action.includes("export") || action.includes("login") || action.includes("logout")) return "text-label-ink";
   return "text-foreground/70";
@@ -97,7 +97,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         )}
       </div>
       {expanded && hasDetail && (
-        <div className="mt-2 ml-32 pl-3 border-l border-[#E2E8F0]">
+        <div className="mt-2 ml-32 pl-3 border-l border-line">
           <pre className="text-[11px] text-label-ink font-mono whitespace-pre-wrap leading-relaxed">
             {JSON.stringify(detail, null, 2)}
           </pre>
@@ -247,7 +247,7 @@ export default function AuditTrail() {
             {data.totalPages > 1 && (
               <div className="flex items-center justify-center gap-3">
                 <button
-                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border hover:border-[#64748B] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border hover:border-label-ink disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   onClick={() => setPage((p) => p - 1)}
                   disabled={page === 1}
                 >
@@ -257,7 +257,7 @@ export default function AuditTrail() {
                   {page} / {data.totalPages}
                 </span>
                 <button
-                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border hover:border-[#64748B] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border hover:border-label-ink disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={page >= data.totalPages}
                 >
