@@ -137,10 +137,10 @@ function nibRing(centre: Pt[]): Pt[] {
  * way, because both strokes share the same nib edge at the vertex, so the
  * point below the baseline stays a point.
  */
-function nibOutline(strokes: Pt[][]): string {
-  return strokes
-    .map((centre) =>
-      "M" + nibRing(centre).map((p, i) => `${i ? "L" : ""}${fmt(p.x)} ${fmt(p.y)}`).join(" ") + " Z",
+function nibOutline(rings: Pt[][]): string {
+  return rings
+    .map((ring) =>
+      "M" + ring.map((p, i) => `${i ? "L" : ""}${fmt(p.x)} ${fmt(p.y)}`).join(" ") + " Z",
     )
     .join(" ");
 }
@@ -215,17 +215,48 @@ function strokes(variant: Variant): Pt[][] {
   ];
 }
 
+/** The filled outline, as the rings the fill is actually made of. */
+export function markRings(variant: Variant): Pt[][] {
+  return strokes(variant).map(nibRing);
+}
+
 /** The outline, and the box it needs. */
 export function markPath(variant: Variant): { d: string; box: { x: number; y: number; w: number; h: number } } {
-  const parts = strokes(variant);
-  const d = nibOutline(parts);
-  const centre = parts.flat();
-  const pts = [...centre.map((p) => slant({ x: p.x + NIB.x, y: p.y + NIB.y })),
-               ...centre.map((p) => slant({ x: p.x - NIB.x, y: p.y - NIB.y }))];
+  const rings = markRings(variant);
+  const d = nibOutline(rings);
+  const pts = rings.flat();
   const pad = 2;
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
   const x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
   return { d, box: { x, y, w: Math.max(...xs) - x + pad, h: Math.max(...ys) - y + pad } };
+}
+
+/**
+ * The rightmost ink on one horizontal scanline, or null where there is none.
+ *
+ * This is what a letter set beside the V has to be spaced against. The
+ * bounding box cannot answer it: the box's right edge is wherever the exit
+ * flourish happens to end, which is in the air above the writing line and
+ * nowhere near the height a following lowercase letter occupies. Below the
+ * flourish the three variants are the same letter, so this returns the same
+ * number for all three on every scanline the word beside it lives on, which is
+ * why one rule can space all three correctly and one `GAP` could not.
+ *
+ * Computed by intersecting the scanline with the outline rather than by
+ * sampling the path, so it is exact for the polygon the renderer fills.
+ */
+export function rightEdgeAt(variant: Variant, y: number): number | null {
+  let best = -Infinity;
+  for (const ring of markRings(variant)) {
+    for (let i = 0; i < ring.length; i++) {
+      const p = ring[i]!, q = ring[(i + 1) % ring.length]!;
+      // Half-open in y, so a vertex exactly on the scanline counts once.
+      if ((p.y <= y && q.y > y) || (q.y <= y && p.y > y)) {
+        best = Math.max(best, p.x + ((y - p.y) / (q.y - p.y)) * (q.x - p.x));
+      }
+    }
+  }
+  return best === -Infinity ? null : best;
 }
 
 /** Where the baseline sits inside that box, for aligning typeset letters to it. */
