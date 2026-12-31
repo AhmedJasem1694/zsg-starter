@@ -7,19 +7,29 @@
  * deployment and chosen by hostname, so this file must not assume it is the
  * only homepage, and must not name its brand in a string.
  *
- * Restored, then audited. Fourteen sentences stated things the codebase cannot
- * support and were changed; each one, before and after, with the register
- * entry that failed it, is recorded in ../content/homepageLegal. The figures
- * worth naming here because they read so persuasively and are so tempting to
- * reinstate: a sub five minute review, a twenty minute setup, two to four
- * hours of manual review, and £800 to £1,600 of outside counsel. Nothing in
- * this product measures any of them.
+ * Restored, then audited twice. Twenty-one sentences stated things the
+ * codebase cannot support and were changed; each one, before and after, with
+ * the register entry that failed it, is recorded in ../content/homepageLegal.
+ * The figures worth naming here because they read so persuasively and are so
+ * tempting to reinstate: a sub five minute review, a twenty minute setup, two
+ * to four hours of manual review, £800 to £1,600 of outside counsel, and a
+ * twenty-four hour onboarding promise that lived inside the request-access
+ * modal rather than the page body, which is why the first pass walked past it.
+ * Nothing in this product measures any of them, and nothing is holding the
+ * last one: a submission writes to access_requests and notifies nobody.
  *
  * Note also that three separate sentences, in three separate sections, said
  * the system gets better at your company by itself. It does not: the playbook
  * is pre-filled and hand-edited, drift suggestions only propose, and patterns
  * are computed from stored decisions. That was the page's favourite claim and
  * its least supportable one, so expect the fourth attempt.
+ *
+ * And three more, again in three sections, said a reason is recorded with
+ * every decision. It is not. A reason is required and server-enforced on an
+ * approval and optional on a clause outcome, which is what
+ * NOT_YET_CLAIMS.mandatory-review-reasons says and what the copy now says.
+ * One of those three was written by the first audit, as the replacement for a
+ * forbidden time figure. Check the replacement against the register too.
  *
  * The copy still sits inline rather than in a content file, which is not how
  * ./Landing.tsx is arranged and is the one thing about this file that should
@@ -100,11 +110,11 @@ const LANDING_FAQS = [
   { q: "Do I need a technical team to set this up?", a: "No. There is no technical setup and no implementation project. Your positions are configured during a short onboarding conversation, and all you need to use Zane day to day is a browser or your email." },
   { q: "Are my contracts used to train AI models?", a: "Party names and personal data are removed before any text is sent to a model, and restored afterwards. That part is ours and it is real. What happens to the text after it reaches the model provider is governed by that provider\u2019s terms, not by us: we send no zero-retention header and no training opt-out, and the request is brokered to one of several upstream providers. So we will not tell you your contracts are never trained on. We will tell you what we remove before they leave." },
   { q: "How is Zane different from Claude for Legal or Harvey?", a: "Claude for Legal is a generic assistant that starts from zero every session. Harvey is built for large law firms at enterprise pricing. Neither of them knows your company. Zane is built for lean in-house teams, and every review is read against the positions and decisions your team has already recorded." },
-  { q: "Can I use Zane from my email?", a: "Yes. You can CC or forward any contract to your dedicated Zane address and it will review it against your playbook and reply in the thread, with everything filed in your library." },
+  { q: "Can I use Zane from my email?", a: "Yes. You can CC or forward a contract to your dedicated Zane address and it will review it against your playbook and reply in the thread, with everything filed in your library. You can also ask it for a first draft of an NDA, a services agreement or a variation letter, which comes back as a document attached to the reply. The one thing email does not do is record an approval decision: the escalation email carries a link, and the decision is made in the app." },
   { q: "Does Zane cover regulatory requirements?", a: "Zane surfaces relevant regulatory references where they matter for your sector, for example healthcare or financial services, and keeps them out of the way for straightforward commercial work. They are a curated reference shown as review context, carrying an explicit unverified status, and they are not legal advice. Zane does not monitor the law or alert you when it changes." },
   { q: "What happens to my data if I cancel?", a: "Your contracts are yours and we will not hold them hostage. Being straight about what exists today: there is no one-click account export yet. The audit trail downloads as CSV, and the board pack and monthly report are produced as documents, but none of those returns the source files. If you need everything back, we do it by hand, and building a proper export is on the list." },
   { q: "Does Zane replace my lawyer?", a: "No. Zane handles the objective layer so your lawyer can focus on the judgment calls that actually require a lawyer. Every recommendation Zane makes requires a human decision before anything happens." },
-  { q: "What contract types does Zane support?", a: "Commercial contracts, supplier agreements, customer MSAs, NDAs, technology agreements and employment contracts. Zane works for any contract type you configure it for, and remembers your decisions across all of them." },
+  { q: "What contract types does Zane support?", a: "Commercial contracts, supplier agreements, customer MSAs, NDAs, technology agreements and employment contracts. Whatever the document, the review runs against the same clause positions your team has set, and your decisions on them are kept across all of them." },
   { q: "Is there a minimum contract or commitment?", a: "No implementation fee. No setup cost. Pilot terms are agreed up front in conversation before you commit." },
 ];
 
@@ -261,7 +271,7 @@ export default function LegalLanding() {
             className="mt-8 text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto"
             {...(shouldReduce ? {} : fadeUpHero(0.08))}
           >
-            Zane records the reasoning behind every decision you make, at the moment you make it. Your next review starts from everything you have already decided.
+            Zane records every decision your team makes. A reason is required on every approval and can be recorded against any clause. Your next review starts from everything you have already decided.
           </motion.p>
 
           {/* Supporting line */}
@@ -370,7 +380,7 @@ export default function LegalLanding() {
             variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}
           >
             {[
-              { value: "Every decision",    label: "Recorded with the reason given, at the moment it was given" },
+              { value: "Every decision",    label: "Recorded, with the reason required on every approval" },
               { value: "Every clause",      label: "Checked against your positions, not generic market standard" },
               { value: "Every counterparty", label: "What they pushed on, and what you accepted last time" },
             ].map(({ value, label }) => (
@@ -392,9 +402,11 @@ export default function LegalLanding() {
               The answer comes back in the email thread you were already in.
             </h2>
             <p className="text-base text-slate-600 leading-relaxed">
-              You never have to log in. Copy Zane on the email and it reviews the attachment against
-              your positions, replies in the thread, and files the result in your library. First
-              drafts of NDAs and routine agreements on request.
+              Copy Zane on the email and it reviews the attachment against your positions, replies
+              in the thread, and files the result in your library. A first draft of an NDA, a
+              services agreement or a variation letter comes back the same way, with every business
+              decision left marked to confirm. An approval is the exception: the email carries a
+              link, and the decision is recorded in the app.
             </p>
           </motion.div>
 
@@ -450,9 +462,10 @@ export default function LegalLanding() {
                 The day someone new picks up the account, your reasoning is already there.
               </h2>
               <p className="text-base text-slate-600 leading-relaxed">
-                Every decision is recorded with the reasoning behind it, so a position you have given
-                away repeatedly surfaces before it quietly becomes your standard. When a contract
-                crosses the thresholds you set, the approval routes itself with the reason attached.
+                Every decision is recorded, and on an approval a reason is required before it can
+                be. The concessions you have made repeatedly are counted from those records, so a
+                position does not quietly become your standard. When a contract crosses a threshold
+                you set, it routes to the named approver with the clause that triggered it.
               </p>
             </motion.div>
 
@@ -477,7 +490,7 @@ export default function LegalLanding() {
               When someone asks why you agreed to this, the answer is already written down.
             </h2>
             <p className="text-base text-slate-400 leading-relaxed">
-              Any competent legal AI can read a contract and tell you what is in it. The question is what survives the review. Zane captures the decision and your reasoning at the moment you make it, from your own contracts and your own playbook, and holds both against the counterparty who pushed. That record belongs to your company, and it gets denser with every contract you sign.
+              Any competent legal AI can read a contract and tell you what is in it. The question is what survives the review. Zane records the decision, and the reason the approver had to give for it, against your own positions and the counterparty who pushed. That record belongs to your company, and there is more of it after every contract you sign.
             </p>
           </motion.div>
 
@@ -655,7 +668,7 @@ function RequestAccessModal({ onClose }: { onClose: () => void }) {
         {submitted ? (
           <div className="py-10 text-center space-y-4">
             <h3 className="text-lg font-bold text-[#F8FAFC] tracking-tight leading-snug">
-              Thanks. Ahmed will personally onboard you within 24 hours.
+              Thanks. We have your details and will be in touch.
             </h3>
             <button onClick={onClose} className="text-xs text-slate-500 hover:text-slate-300 transition-colors underline underline-offset-2">
               Close
@@ -666,7 +679,7 @@ function RequestAccessModal({ onClose }: { onClose: () => void }) {
             <div className="space-y-1.5 pr-6">
               <h3 className="text-lg font-bold text-[#F8FAFC] tracking-tight">Request access</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Zane onboarding is currently done personally. Tell us a little about you and Ahmed will set you up within 24 hours.
+                Zane onboarding is done personally at this stage. Tell us what you deal with and we will come back to you.
               </p>
             </div>
 

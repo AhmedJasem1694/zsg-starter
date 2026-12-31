@@ -82,6 +82,31 @@ describe("the figures the audit removed", () => {
     ["gets smarter", "the system does not adjust to your behaviour on its own"],
     ["sharpens the next review", "the same claim, reworded"],
     ['"learns."', "the same claim, in one word, in the hero"],
+    // ── Added by the second pass, 31 December 2026 ──────────────────────────
+    [
+      "24 hours",
+      "a time-to-value promise nothing holds; the submission notifies nobody, " +
+        "because RESEND_API_KEY is unset and the sending domain is unverified",
+    ],
+    [
+      "reason given, at the moment it was given",
+      "NOT_YET_CLAIMS.mandatory-review-reasons: a reason is required on an approval " +
+        "and optional on a clause outcome, so it is not captured on every decision",
+    ],
+    [
+      "reasoning behind every decision",
+      "the same entry, in the hero and in the what-accumulates body",
+    ],
+    [
+      "You never have to log in",
+      "contradicted by ALLOWED_CLAIMS.approval-decision's limit: the escalation email " +
+        "carries a link and the decision is recorded in the app",
+    ],
+    [
+      "any contract type you configure it for",
+      "a configurability claim with no register entry; CLAUSE_LABELS is a fixed enum",
+    ],
+    ["Ahmed", "the site says \"the person building Zane\" rather than naming anyone"],
   ];
 
   it.each(FORBIDDEN)("does not say %s", (phrase) => {
@@ -91,7 +116,7 @@ describe("the figures the audit removed", () => {
 
 describe("the audit record", () => {
   it("has a register reason for every change", () => {
-    expect(LEGAL_HOMEPAGE_AUDIT.length).toBeGreaterThanOrEqual(14);
+    expect(LEGAL_HOMEPAGE_AUDIT.length).toBeGreaterThanOrEqual(21);
     for (const change of LEGAL_HOMEPAGE_AUDIT) {
       expect(change.where).toBeTruthy();
       expect(change.before).toBeTruthy();

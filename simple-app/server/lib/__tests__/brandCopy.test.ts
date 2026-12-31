@@ -26,7 +26,17 @@ const ROOTS = [
   path.resolve(import.meta.dirname, "../../../shared"),
 ];
 
-const NAME = /\bZane\b/;
+/**
+ * The word, as a word, in either of the two forms copy actually uses: the
+ * name and the wordmark. `TEACH_ZANE` and `zane_recommendation` are not
+ * matches, because an underscore is a word character and so leaves no
+ * boundary; those are database field names and route segments, not copy.
+ *
+ * The all-caps half was added after a sweep found "ZANE/US" used as a speaker
+ * marker in the negotiation transcript handed to the model. Case-sensitive on
+ * `Zane` alone had walked straight past it.
+ */
+const NAME = /\b(?:Zane|ZANE)\b/;
 
 /** Log prefixes. `[Zane] …` is grep bait for an operator, not copy. */
 const LOG_PREFIX = /^\s*\[Zane\]/;

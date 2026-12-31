@@ -27,8 +27,14 @@ import { describe, expect, it } from "vitest";
 
 const SRC = path.resolve(import.meta.dirname, "../..");
 
-/** The word, as a word. "ZaneLogo" and "zanelegal.ai" are not matches. */
-const NAME = /\bZane\b/;
+/**
+ * The word, as a word, in both of the forms copy uses: the name and the
+ * wordmark. "ZaneLogo" and "zanelegal.ai" are not matches, and neither are
+ * `TEACH_ZANE` or `zane_pilot_notice_dismissed`, because an underscore is a
+ * word character and leaves no boundary beside it. Those are enum values,
+ * storage keys and route segments rather than anything a reader sees.
+ */
+const NAME = /\b(?:Zane|ZANE)\b/;
 
 /**
  * Files allowed to name the legal brand, and why each one is.

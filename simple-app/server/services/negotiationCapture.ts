@@ -125,7 +125,11 @@ export async function gatherThreadTranscript(
         const body = String(r["body"] ?? "").trim();
         if (!body) continue;
         if (currentBody && currentBody.includes(body)) continue; // already quoted below
-        const who = r["direction"] === "outbound" ? "ZANE/US" : "COUNTERPARTY/INBOUND";
+        // Speaker markers for the transcript the model reads. Brand-neutral:
+        // this said "ZANE/US", which named the legal brand inside a prompt
+        // built for whichever brand the company holds. The marker only has to
+        // tell the two sides of the thread apart, so it says which side.
+        const who = r["direction"] === "outbound" ? "US/OUTBOUND" : "COUNTERPARTY/INBOUND";
         parts.push(`--- ${who} ---\n${body}`);
       }
     } catch { /* non-fatal */ }
