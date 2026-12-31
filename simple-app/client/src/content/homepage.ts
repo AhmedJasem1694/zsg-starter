@@ -22,8 +22,18 @@
  */
 
 import type { Claim } from "./claims";
-import { claimById } from "./claims";
+import { claimById, claimAppliesTo } from "./claims";
 import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
+
+/**
+ * The brand this page is served as, used to scope the register check at the
+ * bottom of the file.
+ *
+ * `/` dispatches on brand: the business brand gets this page and the legal
+ * brand gets LegalLanding.tsx. So every claim named in a section here has to
+ * be one the business brand may make.
+ */
+export const HOMEPAGE_BRAND = "business" as const;
 
 export interface Stat {
   value: string;
@@ -189,10 +199,18 @@ export const HOW_IT_WORKS: Section & { steps: Card[]; note: string } = {
 export const FOR_FINANCE: Section & { items: Card[]; visualAlt: string } = {
   id: "for-finance",
   eyebrow: "For the CFO and the board",
-  headline: "See what the business has committed to, in plain English.",
+  /**
+   * Money and authority in one line, which is the test every lead on this page
+   * has to pass. "See what the business has committed to, in plain English"
+   * named neither: a CFO can already see the contracts, and "committed to" is
+   * the word a lawyer reaches for when a finance reader wants a figure and a
+   * name. The pounds half rests on portfolio-total-value and
+   * portfolio-exposure, the approval half on approval-decision and audit-trail.
+   */
+  headline: "What the business committed in pounds, and who approved it.",
   body: [
     `${BRAND} gives the people who own the risk a view of the whole contract estate, without reading a single clause.`,
-    "In plain English and in pounds, not clause names and colour codes.",
+    "In plain English, not clause names and colour codes.",
   ],
   items: [
     {
@@ -263,13 +281,26 @@ export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
   cards: [
     {
       /**
-       * "pre-filled", not "generated". PLAYBOOK_DEFAULTS and
-       * MARKET_STANDARD_PLAYBOOK are hand-written literals copied into the
-       * company's rules; nothing is generated at setup. See
-       * ALLOWED_CLAIMS.playbook-baseline.
+       * This used to read "Preferred position, acceptable fallback and hard
+       * line per clause, pre-filled from a market-standard baseline and
+       * adjusted to how you actually work", and leaned on
+       * ALLOWED_CLAIMS.playbook-baseline. It cannot: that entry is scoped
+       * brand "legal", because it ends "and can be edited" and playbook
+       * editing is the one thing the business package does not grant. A line
+       * promising an editable playbook on the business homepage promises a
+       * screen a business-package buyer cannot reach.
+       *
+       * Two further things the old wording got wrong even on the legal side.
+       * "adjusted to how you actually work" reads as the system adjusting
+       * itself, which playbook-baseline's limit forbids outright. And the
+       * baseline is pre-filled, never generated.
+       *
+       * What survives is the half that rests on rag-verdict, which applies to
+       * both brands: the comparison is against the company's own positions
+       * rather than a generic standard.
        */
       title: "Playbook",
-      body: "Preferred position, acceptable fallback and hard line per clause, pre-filled from a market-standard baseline and adjusted to how you actually work.",
+      body: "Your company's own positions per clause, not a generic market standard. Every review is read against them.",
     },
     {
       title: "Review as intake",
@@ -289,7 +320,6 @@ export const FOR_LEGAL: Section & { cards: Card[]; visualAlt: string } = {
   visualAlt:
     `A ${BRAND} contract review, showing the counterparty's known negotiating patterns, the escalation routed to Legal with its reason, and a clause flagged Red with the wording that triggered it.`,
   claims: [
-    "playbook-baseline",
     "rag-verdict",
     "negotiation-intelligence",
     "audit-trail",
@@ -327,7 +357,19 @@ export const WHY_NOW: Section = {
 export const FOR_OPERATIONS: Section = {
   id: "for-operations",
   eyebrow: "For operations",
-  headline: "Every contract through one door, and nothing falls off the end.",
+  /**
+   * The old lead, "Every contract through one door, and nothing falls off the
+   * end", described the mechanism and named no money, authority or signature.
+   * The intake half has not been lost: body[0] below still carries it, which
+   * is where it belongs. The lead now names the invoice, which is how a
+   * finance reader finds out about a renewal nobody decided on, and it echoes
+   * the problem section deliberately.
+   *
+   * Careful about what it does NOT say. timings tracks dates; nothing in the
+   * product stops a renewal or chases anyone, so "should be" is doing real
+   * work here and must not become "is" or "always".
+   */
+  headline: "A renewal should be a decision someone made, not an invoice that arrived.",
   body: [
     `Contracts arrive by email, by upload, or from a folder ${BRAND} watches. However one turns up, it goes through the same review and lands in the same register.`,
     "Renewal dates, notice windows and dated obligations are tracked from the contracts you already hold, so a notice period passes because you decided to let it, not because nobody was looking.",
@@ -368,10 +410,18 @@ export const START: Section & { steps: Card[] } = {
   ],
   steps: [
     { step: "01", title: "Share your signed contracts", body: "" },
-    { step: "02", title: "Confirm your positions", body: "" },
+    /**
+     * "Confirm your positions" read as a product step and leaned on
+     * playbook-baseline, which is scoped brand "legal" for the editing it
+     * ends on. Onboarding on this brand is a conversation, which
+     * REQUEST_ACCESS below already says and which is not a product claim at
+     * all, so the step now says where the positions get agreed rather than
+     * implying a screen the business package does not include.
+     */
+    { step: "02", title: "Agree your positions in the onboarding conversation", body: "" },
     { step: "03", title: "Read your first report", body: "" },
   ],
-  claims: ["legacy-import", "timings", "playbook-baseline"],
+  claims: ["legacy-import", "timings"],
 };
 
 // ── 9. Security ───────────────────────────────────────────────────────────────
@@ -408,7 +458,13 @@ export const SECURITY: Section & { items: string[]; note: string; contactEmail: 
   headline: "What happens to a contract between you sending it and someone signing it.",
   body: [],
   items: [
-    "Personal data and party names are removed before any text is sent to a model, and restored only inside your account.",
+    /**
+     * The claim's own wording. This said "restored only inside your account",
+     * which is a scoping promise ALLOWED_CLAIMS.anonymisation does not make:
+     * what is true is that the reversal map is stored server-side and is not
+     * returned to the browser, which the security page says in full.
+     */
+    "Our position on inputs: party names and personal data are removed before any text is sent to a model, and restored afterwards.",
     /**
      * Precisely true: the classifier returns chunk indices, never text, and
      * rawText is looked up locally (clauseClassifier.ts:317). extracted_clauses
@@ -416,7 +472,7 @@ export const SECURITY: Section & { items: string[]; note: string; contactEmail: 
      * in openrouter.ts:109 applies to model output alone, and textStyle.ts:10
      * forbids calling it on contract text.
      */
-    "Contract text is never rewritten by a model. The source wording stays as it was.",
+    "Our position on outputs: contract text is never rewritten by a model. Stored clause text is taken from your document, not from what a model returned.",
     "Every upload, review, decision, escalation and approval is written to an audit trail, viewable across the business and per contract.",
     `${BRAND} is not tied to a single model provider.`,
   ],
@@ -537,11 +593,16 @@ export const CTA: Section & {
  */
 export const FOOTER = {
   tagline: "The record of what your company signs, and why.",
-  /** In-page anchors. Same ids as SECTION_ORDER. */
+  /**
+   * In-page anchors. Same ids as SECTION_ORDER, and that is not decoration:
+   * this pointed at "#for-legal" after FOR_LEGAL.id became
+   * "works-with-lawyers" with the heading change, so the footer link scrolled
+   * nowhere. Check against SECTION_ORDER when a section is renamed.
+   */
   sectionLinks: [
     { href: "#how-it-works", label: "How it works" },
     { href: "#for-finance", label: "For finance" },
-    { href: "#for-legal", label: "For legal" },
+    { href: "#works-with-lawyers", label: "For legal" },
     { href: "#security", label: "Security" },
   ],
   /** Routed pages. */
@@ -632,9 +693,26 @@ export const SECTIONS: Record<string, Section> = {
  * Every claim id referenced by the page, resolved. Throws at module load if a
  * section names a claim that is not in the register, so copy that outruns the
  * product fails fast rather than shipping.
+ *
+ * It also throws when a claim has been scoped away from this brand, which
+ * ../homepageLegal has done since the brand field was added and this file had
+ * not. That asymmetry was not harmless: this page named `playbook-baseline` in
+ * two sections, an entry scoped brand "legal" because it ends "and can be
+ * edited" and playbook editing is precisely what the business package does not
+ * grant. The guard was one-sided, so the legal page could not borrow a
+ * business claim while the business page quietly borrowed a legal one.
  */
 export function referencedClaims(): Claim[] {
   const ids = new Set<string>(HERO.claims ?? []);
   for (const s of Object.values(SECTIONS)) for (const id of s.claims ?? []) ids.add(id);
-  return Array.from(ids).map(claimById);
+  return Array.from(ids).map((id) => {
+    const claim = claimById(id);
+    if (!claimAppliesTo(claim, HOMEPAGE_BRAND)) {
+      throw new Error(
+        `Claim "${id}" is scoped to the ${claim.brand} brand and cannot be used on the ` +
+          `${HOMEPAGE_BRAND} homepage. Reword the copy or rescope the claim.`,
+      );
+    }
+    return claim;
+  });
 }

@@ -29,7 +29,13 @@
  * step back to the position these files exist to prevent.
  *
  * Verified against the codebase on 24 October 2026. The brand field and its
- * two scopings were added on 26 December 2026.
+ * two scopings were added on 26 December 2026. `first-draft` and
+ * `no-model-training` were added on 31 December 2026, each because a sentence
+ * already on the site rested on it and on nothing in here: the email draft
+ * path, and "we do not train on your documents" on the security and privacy
+ * pages. Both were checked against the code before being written down, and
+ * `no-model-training` is deliberately narrow, because the interesting half of
+ * that question is the provider's and stays in NOT_YET_CLAIMS.
  */
 
 /**
@@ -238,6 +244,24 @@ export const ALLOWED_CLAIMS: Claim[] = [
       "Model calls are routed per task through a single client, so the product is not tied to one model vendor.",
     provenBy:
       "server/services/modelRouter.ts MODEL_MAP (classification, extraction and comparison, and the harder judgement tasks each routed separately); every call passes through server/services/openrouter.ts chatComplete()",
+  },
+  {
+    id: "first-draft",
+    claim:
+      "A first draft of an NDA, a services agreement or a variation letter can be asked for by email, and comes back as a document taking the company's own preferred positions.",
+    provenBy:
+      "server/services/draftGenerator.ts: DRAFT_TYPE_LABEL :56 names the four shapes, classifyDraftType() :71 resolves one or returns null, processDraftByEmail() :214 builds the document and Packer.toBuffer() :209 renders the DOCX attached at :370; the company's playbook_rules are read at :258 and the system prompt is hard-constrained to its PREFERRED positions at :120. Reached from the inbound pipeline at server/routes.ts:458 on a draft_document intent (server/services/emailIntentParser.ts).",
+    limit:
+      "Four shapes only: mutual NDA, one-way NDA, services agreement, variation letter. Anything else is refused rather than attempted, with a reply pointing at the review flow (draftGenerator.ts:243-252, which also marks the inbound mail OUT_OF_SCOPE), so do not write that it drafts whatever you ask for. It is a first draft and says so: every business decision is left as a [TO CONFIRM: ...] placeholder and the prompt forbids inventing commercial terms (:124-125). Do not describe the output as ready to send, and state no timing: nothing measures how long a draft takes.",
+  },
+  {
+    id: "no-model-training",
+    claim:
+      "No part of the product trains a model on your contracts. The only thing sent to a provider is the text of one request.",
+    provenBy:
+      "server/services/openrouter.ts makes exactly two outbound calls, POST /chat/completions :65 and POST /audio/transcriptions :135, and nothing else in server/ or shared/ reaches a provider; a case-insensitive sweep of server/ and shared/ for train, fine-tune, training data, embeddings.create and dataset returns nothing outside comments, and package.json carries no training or fine-tuning SDK. The same shape of proof as no-telemetry: the claim is the absence, and the absence is checkable.",
+    limit:
+      "This is about what Zane does, and stops at the provider's door. It is NOT a statement that the text is not trained on after it arrives: no retention or training instruction is sent, and OpenRouter brokers to more than one upstream, so NOT_YET_CLAIMS.provider-retention still governs everything downstream. Write it as a position on what we do, never as a promise about what anyone else does, and never pair it with the word never without saying whose behaviour is being described.",
   },
 ];
 

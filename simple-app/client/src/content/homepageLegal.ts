@@ -18,9 +18,15 @@
  *
  * ── The audit ──────────────────────────────────────────────────────────────
  *
- * Fourteen sentences failed and were changed; see LEGAL_HOMEPAGE_AUDIT below for
- * each one, before and after, with the register entry that failed it. Three
- * themes accounted for all of them:
+ * Twenty-one sentences failed and were changed; see LEGAL_HOMEPAGE_AUDIT below
+ * for each one, before and after, with the register entry that failed it. The
+ * first fourteen had three themes between them, listed next. The seven added
+ * on 31 December 2026 had a fourth, and it is the one worth reading first: a
+ * reason is NOT captured on every decision everywhere in the product, only on
+ * an approval, and three separate sentences said otherwise. One of those three
+ * was written by this audit as a replacement for a forbidden time figure,
+ * which is the clearest evidence here that checking a replacement against the
+ * register is a separate act from checking the sentence it replaced.
  *
  *   1. Time and money figures. A sub-five-minute review, a twenty minute
  *      setup, two to four hours of manual review, £800 to £1,600 of outside
@@ -63,6 +69,8 @@ export const LEGAL_HOMEPAGE_CLAIMS = [
   "anonymisation",
   // Escalation: paper reaching the business before it reaches you.
   "escalation-routing",
+  // The mechanism, and the email FAQ: a first draft asked for by email.
+  "first-draft",
   // Portfolio risk card: exposure by counterparty and contract type.
   "portfolio-exposure",
   // Portfolio risk card: upcoming renewals and notice windows.
@@ -302,6 +310,143 @@ export const LEGAL_HOMEPAGE_AUDIT: CopyChange[] = [
     why:
       "Not a claim: a hardcoded support address. Read from the resolved brand now, so it " +
       "cannot name the wrong mailbox if this page is ever served under another one.",
+  },
+
+  // ── Second pass, 31 December 2026 ─────────────────────────────────────────
+  //
+  // Seven more. Three of them are the same claim in three places again, and
+  // this time it is NOT_YET_CLAIMS.mandatory-review-reasons rather than the
+  // self-improvement one: that a reason is captured on every decision
+  // everywhere. One of the three was introduced by the first audit as a
+  // replacement, which is worth sitting with. A stat row reading "Every
+  // decision / Recorded with the reason given, at the moment it was given"
+  // was written to replace a forbidden time figure, read as a statement of
+  // rigour, and is a forbidden claim of its own. Checking the replacement
+  // against the register is apparently a separate act from checking the
+  // original.
+  {
+    where: "Hero, subline",
+    before:
+      "Zane records the reasoning behind every decision you make, at the moment you make it. " +
+      "Your next review starts from everything you have already decided.",
+    after:
+      "Zane records every decision your team makes. A reason is required on every approval and " +
+      "can be recorded against any clause. Your next review starts from everything you have " +
+      "already decided.",
+    why:
+      "NOT_YET_CLAIMS.mandatory-review-reasons forbids claiming a reason is captured on every " +
+      "decision everywhere in the product. Its insteadSay is precise about the split and the " +
+      "replacement follows it: on an approval the reason is required and server-enforced " +
+      "(ALLOWED_CLAIMS.approval-decision, enforced at server/routes.ts:4342), on a clause " +
+      "outcome in a review it is optional, so the most that can be said is that it can be " +
+      "recorded. The audit-trail half, that the decision itself is recorded, is unchanged " +
+      "because it is true.",
+  },
+  {
+    where: "The cost, stat row, first of three",
+    before: '"Every decision" / "Recorded with the reason given, at the moment it was given"',
+    after: '"Every decision" / "Recorded, with the reason required on every approval"',
+    why:
+      "NOT_YET_CLAIMS.mandatory-review-reasons again, and this line was written by the first " +
+      "audit as the replacement for a forbidden review-time figure. Compressing the claim into " +
+      "a stat label is what hid it: the forbidden half is \"with the reason given\" applied to " +
+      "every decision, and nothing about the shorter form made it more true. What is left " +
+      "rests on ALLOWED_CLAIMS.audit-trail and approval-decision.",
+  },
+  {
+    where: "What accumulates, body",
+    before:
+      "Every decision is recorded with the reasoning behind it, so a position you have given " +
+      "away repeatedly surfaces before it quietly becomes your standard. When a contract " +
+      "crosses the thresholds you set, the approval routes itself with the reason attached.",
+    after:
+      "Every decision is recorded, and on an approval a reason is required before it can be. " +
+      "The concessions you have made repeatedly are counted from those records, so a position " +
+      "does not quietly become your standard. When a contract crosses a threshold you set, it " +
+      "routes to the named approver with the clause that triggered it.",
+    why:
+      "Three failures in two sentences. mandatory-review-reasons again, for the first clause. " +
+      "ALLOWED_CLAIMS.negotiation-intelligence next: patterns are computed from stored " +
+      "decision_events and read when someone opens the page, so \"surfaces\" gave the product " +
+      "an initiative it has not got, and that entry's limit forbids describing the output as " +
+      "prediction or advice. And \"the approval routes itself with the reason attached\" put a " +
+      "human reason at routing time, where what actually travels is the clause and the trigger " +
+      "that fired (ALLOWED_CLAIMS.escalation-routing, escalationTrigger).",
+  },
+  {
+    where: "The difference, body",
+    before:
+      "Zane captures the decision and your reasoning at the moment you make it, from your own " +
+      "contracts and your own playbook, and holds both against the counterparty who pushed. " +
+      "That record belongs to your company, and it gets denser with every contract you sign.",
+    after:
+      "Zane records the decision, and the reason the approver had to give for it, against your " +
+      "own positions and the counterparty who pushed. That record belongs to your company, and " +
+      "there is more of it after every contract you sign.",
+    why:
+      "mandatory-review-reasons for the first half, named to the approval where the reason is " +
+      "actually required. \"Gets denser\" went too, not because an append-only log does not " +
+      "grow, but because \"denser\" reads as the record becoming more potent rather than " +
+      "larger, which is one shade off the self-improvement claim " +
+      "ALLOWED_CLAIMS.playbook-baseline forbids and which this page has now made four times.",
+  },
+  {
+    where: "The mechanism, body under the section lead",
+    before:
+      "You never have to log in. Copy Zane on the email and it reviews the attachment against " +
+      "your positions, replies in the thread, and files the result in your library. First " +
+      "drafts of NDAs and routine agreements on request.",
+    after:
+      "Copy Zane on the email and it reviews the attachment against your positions, replies in " +
+      "the thread, and files the result in your library. A first draft of an NDA, a services " +
+      "agreement or a variation letter comes back the same way, with every business decision " +
+      "left marked to confirm. An approval is the exception: the email carries a link, and the " +
+      "decision is recorded in the app.",
+    why:
+      "\"You never have to log in\" is contradicted by ALLOWED_CLAIMS.approval-decision's own " +
+      "limit, which says in terms that approvers cannot decide by replying: the email carries a " +
+      "link and the decision happens in the app. An absolute the register already rules out is " +
+      "worse than an overstatement, so the exception is now stated rather than omitted. " +
+      "\"Routine agreements\" rested on nothing: drafting had no entry in ALLOWED_CLAIMS at " +
+      "all. ALLOWED_CLAIMS.first-draft was added for it after reading " +
+      "server/services/draftGenerator.ts, and its limit is why the four shapes are now named " +
+      "and the TO CONFIRM placeholders mentioned.",
+  },
+  {
+    where: "FAQ, What contract types does Zane support?",
+    before:
+      "Zane works for any contract type you configure it for, and remembers your decisions " +
+      "across all of them.",
+    after:
+      "Whatever the document, the review runs against the same clause positions your team has " +
+      "set, and your decisions on them are kept across all of them.",
+    why:
+      "\"Any contract type you configure it for\" is a configurability claim with no register " +
+      "entry and no code behind it. The clause vocabulary is a fixed enum, CLAUSE_LABELS in " +
+      "client/src/lib/types.ts:320, and a company configures positions within it rather than " +
+      "adding to it. What survives rests on ALLOWED_CLAIMS.rag-verdict and audit-trail. The " +
+      "list of document types in the first sentence is a statement about what people send, " +
+      "not about a feature, and is unchanged.",
+  },
+  {
+    where: "Request access modal, success heading and body",
+    before:
+      "\"Thanks. Ahmed will personally onboard you within 24 hours.\" / \"Zane onboarding is " +
+      "currently done personally. Tell us a little about you and Ahmed will set you up within " +
+      "24 hours.\"",
+    after:
+      "\"Thanks. We have your details and will be in touch.\" / \"Zane onboarding is done " +
+      "personally at this stage. Tell us what you deal with and we will come back to you.\"",
+    why:
+      "The twenty-four hour promise, twice, in the one place on the page the first audit did " +
+      "not read: inside the modal component rather than in the page body. " +
+      "NOT_YET_CLAIMS.implementation-time forbids any time-to-value figure, and this one is " +
+      "worse than the others it names, because nothing is holding it. A submission writes to " +
+      "access_requests and notifies nobody: RESEND_API_KEY is unset and the sending domain is " +
+      "unverified, so there is not even a mail to be late. ../homepage reached the same " +
+      "wording from the other direction and its CTA copy is what these now match. The personal " +
+      "name went with it: the security page says \"the person building Zane\", which is the " +
+      "form this site uses.",
   },
 ];
 

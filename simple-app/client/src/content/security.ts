@@ -18,6 +18,27 @@ import { BRAND, SUPPORT_EMAIL } from "@/lib/brandCopy";
  *
  * Before adding anything to TODAY, open the claim it rests on and check the
  * code still says what the claim says.
+ *
+ * ── Positions, not promises ────────────────────────────────────────────────
+ *
+ * Every claim about what happens to contract text around a model call is
+ * written as a position, in one shape: "Our position on <inputs | outputs |
+ * transport | training>", then "What we do:" and "What we do not control:".
+ *
+ * The shape is doing real work and is not a stylistic preference. Each of
+ * these questions has a half that is ours and implemented, and a half that
+ * belongs to a provider we have no agreement with. Writing them as one
+ * sentence is how a true control turns into a promise about somebody else's
+ * behaviour, which is how twelve of the nineteen original claims on this page
+ * came to be false. Splitting them means the reader can see where our
+ * guarantee stops, which is the only honest thing to show them.
+ *
+ * Both halves map to the register. The "what we do" half names an entry in
+ * ALLOWED_CLAIMS, through `claims`; the "what we do not control" half names
+ * one in NOT_YET_CLAIMS, through `notYet`. An absolute with neither is the
+ * thing to look for when reviewing this file: "we do not train on your
+ * documents" sat here for weeks mapping to nothing, and was only backed once
+ * ALLOWED_CLAIMS.no-model-training was written against the code.
  */
 
 export interface SecurityPoint {
@@ -32,6 +53,17 @@ export interface Absence {
   body: string;
   /** Id from NOT_YET_CLAIMS that records why this must not be claimed. */
   notYet: string;
+  /**
+   * Ids from ALLOWED_CLAIMS, where an absence has a true half stated beside it.
+   *
+   * Only the positions need this. "Our position on training" is two sentences
+   * in one entry: what we do, which is a claim and has to map to the register
+   * like any other, and what we do not control, which is the NOT_YET_CLAIMS
+   * half. Before this field the first sentence mapped to nothing and read as
+   * an unbacked absolute, which is the exact failure the register exists to
+   * catch.
+   */
+  claims?: string[];
 }
 
 export const SECURITY_PAGE = {
@@ -74,8 +106,15 @@ export const SECURITY_PAGE = {
       claims: ["anonymisation"],
     },
     {
+      /**
+       * The one place on this page where "never" is right, and it has to earn
+       * it. ALLOWED_CLAIMS.source-text-integrity carries a limit the body now
+       * states: stored text is not byte-identical to the file. A reader who
+       * takes "never rewritten" as "byte-identical" is owed the two places it
+       * is not, because they would otherwise find out by diffing.
+       */
       title: "Our position on outputs",
-      body: "What we do: clause text is taken from your document, not from model output. The model that sorts clauses returns positions in the text, never the text itself, and stored clauses are not updated afterwards. The word never is used there deliberately and is the one ALLOWED_CLAIMS.source-text-integrity uses, because it is a property of the code rather than an intention. What we do not control: the suggested fallback wording a review offers you is model output, and is meant to be read and edited rather than pasted.",
+      body: "What we do: clause text is taken from your document, not from model output. The model that sorts clauses returns positions in the text, never the text itself, and stored clauses are not updated afterwards. The word never is used there deliberately and is the one ALLOWED_CLAIMS.source-text-integrity uses, because it is a property of the code rather than an intention. Two things it does not mean: the stored text is not byte-identical to your file, because runs of notice addresses are replaced with a placeholder when the document is parsed and a name comes back from anonymisation with the casing it was first seen in. The uploaded file itself is untouched. What we do not control: the suggested fallback wording a review offers you is model output, and is meant to be read and edited rather than pasted.",
       claims: ["source-text-integrity"],
     },
     {
@@ -129,13 +168,35 @@ export const SECURITY_PAGE = {
     },
     {
       title: "Backups are tested for the database, not for your files",
-      body: "The database is backed up automatically every day, the last seven are kept, and they go to storage in Amsterdam rather than to the same disk as the database. Your uploaded files are copied there daily too. A restore has been carried out and checked: a backup was rebuilt into a working system and every record counted back, which is the test most providers describe but have not run. What has not been tested is recovering the uploaded files from their copies, and there is no disaster recovery plan, no recovery time objective and no geographic redundancy beyond the single backup location.",
+      /**
+       * "which is the test most providers describe but have not run" has
+       * gone. It is a claim about other companies' operations, unverifiable
+       * from here, and it was doing the one thing this page exists not to do.
+       * NOT_YET_CLAIMS.backups is also precise that the restore was rehearsed
+       * into a clean instance rather than performed on production under
+       * failure, so the body now says which it was.
+       */
+      body: "The database is backed up automatically every day, the last seven are kept, and they go to storage in Amsterdam rather than to the same disk as the database. Your uploaded files are copied there daily too. A restore has been rehearsed and checked: a backup was rebuilt into a clean instance and every record counted back against production. That is a rehearsal, not a recovery performed on production under failure, and the difference is worth stating. What has not been tested at all is recovering the uploaded files from their copies, and there is no disaster recovery plan, no recovery time objective and no geographic redundancy beyond the single backup location.",
       notYet: "backups",
     },
     {
+      /**
+       * The "what we do" half used to read "we do not train on your documents,
+       * and nothing in the product feeds them to a model for that purpose",
+       * which mapped to no register entry at all: an absolute, on the page
+       * whose whole purpose is not to carry any. It is now
+       * ALLOWED_CLAIMS.no-model-training, added after checking that
+       * openrouter.ts makes two outbound calls and neither is a training one,
+       * and that nothing in server/ or shared/ fine-tunes anything.
+       *
+       * The sentence about what anyone else is describing has gone. It was a
+       * statement about other vendors' products, which nothing here can
+       * verify, and it is the only kind of claim this page had left.
+       */
       title: "Our position on training",
-      body: `What we do: we do not train on your documents, and nothing in the product feeds them to a model for that purpose. What we do not control, and this is the gap: ${BRAND} sends no retention or training instruction to the provider, so what happens to the text after it arrives is governed by that provider\u2019s own terms, and OpenRouter brokers to more than one upstream. NOT_YET_CLAIMS.provider-retention is why this is a position and not a promise. We will not tell you your contracts are never trained on, because we have not agreed anything with anyone that would make that true. Anyone telling you otherwise is describing something that is not built.`,
+      body: `What we do: no part of the product trains a model on your contracts. The only thing sent to a provider is the text of one request, and that request is a review or a draft. What we do not control, and this is the gap: ${BRAND} sends no retention or training instruction with it, so what happens to the text after it arrives is governed by that provider\u2019s own terms, and OpenRouter brokers to more than one upstream. NOT_YET_CLAIMS.provider-retention is why this is a position and not a promise. We will not tell you your contracts are never trained on, because we have not agreed anything with anyone that would make that true.`,
       notYet: "provider-retention",
+      claims: ["no-model-training", "llm-transport"],
     },
     {
       title: "No role-based access control",
