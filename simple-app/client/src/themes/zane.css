@@ -87,13 +87,19 @@ html.theme-zane {
   --border-soft: #1E293B;
   --focus: #2563EB;
   --sev-red-fg: #A32D2D;
+  --sev-red-fg-rgb: 163 45 45;
   --sev-red-surface: #FCEBEB;
+  --sev-red-surface-rgb: 252 235 235;
   --sev-red-border: #F2D2D2;
   --sev-amber-fg: #854F0B;
+  --sev-amber-fg-rgb: 133 79 11;
   --sev-amber-surface: #FAEEDA;
+  --sev-amber-surface-rgb: 250 238 218;
   --sev-amber-border: #EFDCBC;
   --sev-green-fg: #1B7A4B;
+  --sev-green-fg-rgb: 27 122 75;
   --sev-green-surface: #E7F6EE;
+  --sev-green-surface-rgb: 231 246 238;
   --sev-green-border: #C9E9D8;
 
   /* Neutral is part of the scale, not the absence of one: it is what
@@ -105,9 +111,20 @@ html.theme-zane {
      at 4.34:1, which is under AA; see the allowance in themes.test.ts. Raising
      it is a change to the legal brand and belongs in its own commit. */
   --sev-neutral-fg:      #64748B;
+  --sev-neutral-fg-rgb:      100 116 139;
   --sev-neutral-surface: #F1F5F9;
+  --sev-neutral-surface-rgb: 241 245 249;
   --sev-neutral-border:  #E2E8F0;
   --font-ui: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Proportional figures, which is what the legal brand ships. --figure-numeric
+     exists so the display role can ask for the brand's answer rather than
+     hard-coding one; Vidimus answers `tabular-nums`. Zane answers `normal`
+     because turning tabular figures on changes the advance width of every
+     digit in a headline, which is a visible change to the legal brand and
+     belongs in its own commit, not in a theme pass. The metric role is
+     unaffected: .t-metric has always been tabular on both brands. */
+  --figure-numeric: normal;
   /* No --radius here. :root above already sets it to 0.75rem, and redeclaring
      it lower silently rounded every card on the legal brand. The theme
      contract's radius is --radius-base in styles/tokens.css, which is what
@@ -124,6 +141,11 @@ html.theme-zane {
   --band-deep-ink: #F8FAFC;
   --rule-page: #E2E8F0;
   --rule-deep: #1E293B;
+  /* A card sitting on the deep band. --panel is the same colour on this brand
+     but flips to #FFFFFF inside .theme-light, so a utility pointed at it would
+     turn a navy card white inside <main>. Declared here and nowhere else, so
+     the value cannot change with the scope. */
+  --band-deep-panel: #0C1322;
   --cta: #2563EB;
   --cta-ink: #FFFFFF;
   --cta-hover: #1D4ED8;
@@ -237,6 +259,120 @@ html.theme-zane {
   --accent-deep-rgb: 29 78 216;
   --accent-deepest-rgb: 30 64 175;
 
+  /* ── Application surfaces ────────────────────────────────────────────────
+     Declared here and not in .theme-light, so the value is the same whether
+     an element sits inside AppLayout's light canvas or on one of the public
+     dark pages. That is what makes the substitution provably invisible on the
+     legal brand: there is no scope in which the role resolves to anything but
+     the literal it replaced. */
+  --surface-page:        #F8FAFC;     /* the canvas cards sit on */
+  --surface-card:        #FFFFFF;     /* a card's own ground */
+  --surface-card-rgb:        255 255 255;
+  --surface-sunken:      #F1F5F9;     /* a recessed strip, a row under the pointer */
+  --surface-sunken-cool: #EEF2F8;     /* the second recessed tone the app uses */
+  --surface-deep:        #0F172A;     /* a deliberately dark panel inside a light page */
+
+  /* ── Hairlines ───────────────────────────────────────────────────────────
+     --rule-page is the marketing band's rule and --border-soft flips with the
+     light scope. The application's hairline is a third thing: one value, every
+     scope, which is why it is its own role rather than either of those. */
+  --line:        #E2E8F0;     /* the application hairline */
+  --line-rgb:        226 232 240;
+  --line-strong: #CBD5E1;     /* the same hairline, one step up, for hover and emphasis */
+
+  /* ── Long-form text ──────────────────────────────────────────────────────
+     Three steps below the title, because the app already used three and
+     collapsing them onto --label-ink would have darkened prose on the legal
+     brand. Each is the literal it replaces. */
+  --heading-ink:   #0F172A;     /* a heading inside prose */
+  --body-ink:      #334155;     /* a paragraph inside prose */
+  --body-ink-soft: #475569;     /* a quote, a caption, a secondary line */
+
+  /* ── Severity, the steps the contract did not carry ──────────────────────
+     The RAG pill's border is NOT --sev-*-border: the pill uses #F8D4D4 where
+     the token set says #F2D2D2. Close is not identical, so the pill's edge gets
+     its own step rather than being rounded onto the neighbour. */
+  --sev-red-edge:        #F8D4D4;     /* the red pill's border */
+  --sev-red-edge-strong: #F5C2C2;   /* the red pill pressed, one step in */
+  --skeleton-sheen:      #E9EEF5;   /* the band that travels across a loading block */
+  --line-strongest:      #94A3B8;   /* the hairline at its most emphatic */
+  --sev-amber-edge:      #F5D9AE;     /* the amber pill's border */
+  --sev-green-edge:      #BBE6CC;     /* the green pill's border */
+  --sev-green-strong:    #166339;     /* a solid green control, pressed or hovered */
+  --sev-red-wash:        #FEF2F2;     /* the palest red ground, used by a toast */
+  --sev-red-wash-edge:   #FECACA;     /* its border */
+  --sev-red-tint:        #FDECEC;     /* a second pale red, one step warmer */
+  --sev-red-tint-edge:   #F6D5D5;     /* its border */
+  --sev-amber-wash:      #FFFBEB;     /* the palest amber ground */
+  --sev-amber-wash-edge: #FDE68A;     /* its border */
+
+  /* ── Severity on a dark ground ───────────────────────────────────────────
+     The login, register and onboarding pages are dark and are not inside
+     .theme-light, so a severity pill there needs the other end of the scale.
+     These are the values tailwind.config.ts already held as risk-*, which is
+     where the literals in the components came from. */
+  --risk-red-fg:            #FCA5A5;     /* red text on a dark ground */
+  --risk-red-fg-rgb:            252 165 165;
+  --risk-red-surface:       #1F0A0A;     /* its ground */
+  --risk-red-surface-hover: #2A0505;     /* the same ground under the pointer */
+  --risk-red-border:        #450A0A;     /* its border */
+  --risk-red-border-rgb:        69 10 10;
+  --risk-red-border-hover:  #5A0E0E;     /* the same border under the pointer */
+  --risk-amber-fg:          #FCD34D;     /* amber text on a dark ground */
+  --risk-amber-fg-rgb:          252 211 77;
+  --risk-amber-surface:     #1C0F00;     /* its ground */
+  --risk-amber-border:      #431407;     /* its border */
+
+  /* Green and neutral complete the dark-ground scale. A set carrying red and
+     amber only is the gap the severity palette had: the band nobody declares
+     falls through to whatever the other brand left behind. */
+  --risk-green-fg:          #86EFAC;
+  --risk-green-fg-rgb:      134 239 172;
+  --risk-green-surface:     #052E16;
+  --risk-green-border:      #14532D;
+  --risk-neutral-fg:        #94A3B8;
+  --risk-neutral-fg-rgb:    148 163 184;
+  --risk-neutral-surface:   #0F172A;
+  --risk-neutral-border:    #334155;
+  /* The label on a dark-ground pill: near-white on both brands, because the
+     ground is near-black on both. */
+  --risk-pill-ink:          #FFFFFF;
+
+  /* ── The proposal accent ─────────────────────────────────────────────────
+     A rule Zane has proposed but nobody has accepted is neither a severity nor
+     the primary accent, and the app had reached into Tailwind's indigo and
+     violet scales for it. Vidimus has one accent family, so the same role sits
+     in its bottle green rather than inventing a second hue for this brand. */
+  --suggest-ink:         #6D28D9;     /* the label on a proposed rule */
+  --suggest-ink-rgb:         109 40 217;
+  --suggest-deep:        #3730A3;     /* the same label on its own tint */
+  --suggest-light:       #A5B4FC;     /* a step up, for a dark ground */
+  --suggest-tint:        #EEF2FF;     /* the ground a proposal sits on */
+  --suggest-tint-strong: #EDE9FE;     /* the same ground, one step in */
+  --suggest-border:      #C7D2FE;     /* its border */
+  --suggest-deepest:     #1E1B4B;     /* the darkest step, used as a ground */
+
+  /* ── Informational, the paler steps ──────────────────────────────────────
+     --info-ink and --info-tint already exist. These are the two steps below the
+     tint that the copy blocks and the toast use. */
+  --info-wash:      #F5F9FE;     /* the palest informational ground */
+  --info-wash-deep: #EFF6FF;     /* a second pale informational ground */
+  --info-edge:      #CBE2F7;     /* the border on an informational block */
+  --info-edge-soft: #DBEAFE;     /* the same border, softer */
+  --info-edge-soft-rgb: 219 234 254;
+  --info-surface:   #0D1B2A;     /* an informational panel on a dark page */
+  --info-border:    #1E3A5F;     /* its border */
+
+  /* ── The document pane ───────────────────────────────────────────────────
+     The contract itself. Warm rather than cool on both brands, because a
+     document is paper and the rest of the interface is a screen. */
+  --doc-page:      #FBFAF7;     /* the document's ground */
+  --doc-header:    #F5F2EA;     /* the strip above it */
+  --doc-rule:      #E7E2D8;     /* its hairline */
+  --doc-highlight: #FDF3D6;     /* the clause being read */
+  --doc-divider:   #F5E9D6;     /* the rule between two documents in a list */
+
+
 }
 
 /*
@@ -275,4 +411,225 @@ html.theme-zane .theme-light {
   --text: #0B1020;
   --muted-ink: #64748B;
   --border-soft: #E2E8F0;
+}
+
+/*
+ * Zane in the dark.
+ *
+ * ── Why this exists and why it changes nothing ────────────────────────────
+ *
+ * The class is never written. tailwind.config.ts sets darkMode: ["class"], no
+ * ThemeProvider is mounted and nothing puts `dark` on <html>, so every
+ * declaration below is unreachable today and the legal brand renders exactly as
+ * it did before this block was added. What it fixes is the asymmetry: Vidimus
+ * carried a dark scope and Zane carried none, so switching dark mode on would
+ * have darkened one brand and left the other looking as though it had done
+ * something. Both brands now answer the class.
+ *
+ * ── Why the navy values and not a new palette ─────────────────────────────
+ *
+ * Zane is already a dark product. Its light canvas is the one scope inside the
+ * navy frame, put on <main> by AppLayout. So dark mode on this brand is not a
+ * new look: it is the application body declining to flip to the light canvas.
+ * Every value here is one html.theme-zane already holds, except where the light
+ * canvas has no dark counterpart at all and one had to be chosen: the accent
+ * steps, which lighten because #2563EB is 3.73:1 on navy, and the severity
+ * bands, which take the other end of the scale that index.css already ships in
+ * its .rag-* rules.
+ *
+ * ── Why two selectors ─────────────────────────────────────────────────────
+ *
+ * `html.theme-zane .theme-light` is (0,2,1) and would beat a bare
+ * `html.theme-zane.dark`, which is also (0,2,1), on source order alone. That is
+ * exactly the bug this file's sibling had: the dark block reached the nav rail
+ * and nothing else, because .theme-light sat after it and won everywhere inside
+ * <main>. Naming the light canvas explicitly makes this (0,3,1), so the order of
+ * the two blocks stops mattering. It is last in the file as well, which is belt
+ * and braces rather than the mechanism.
+ */
+html.theme-zane.dark, html.theme-zane.dark .theme-light {
+  --background:    222 56% 7%;         /* #080E1C — deep navy                */
+  --paper: #080E1C;
+  --panel: #0C1322;
+  --ink: #0B1020;
+  --text: #F8FAFC;
+  --muted:         222 47% 9%;
+  --muted-ink: #94A3B8;
+  --accent:        221 60% 15%;
+  /* Cobalt is 3.73:1 on navy, so the mark colour lightens one step here and
+     the text that sits on it inverts. Every step keeps its "r g b" twin: a
+     Tailwind colour built from var(--accent-ink-rgb) reads the triple and
+     never the hex, so redeclaring the hex alone would have left every
+     text-accent-ink in dark mode painting the light theme's cobalt. */
+  --accent-ink: #60A5FA;
+  --accent-ink-rgb: 96 165 250;
+  --accent-contrast: #0B1020;
+  --accent-soft: #3B82F6;
+  --accent-soft-rgb: 59 130 246;
+  --accent-light: #93C5FD;
+  --accent-light-rgb: 147 197 253;
+  --accent-deep: #2563EB;
+  --accent-deep-rgb: 37 99 235;
+  --accent-deepest: #1D4ED8;
+  --accent-deepest-rgb: 29 78 216;
+
+  /* The other end of the severity scale. These are the values index.css
+     already paints the unscoped .rag-* badges with, which is what a severity
+     pill on this brand's dark pages has always looked like. */
+  --sev-red-fg: #FCA5A5;
+  --sev-red-fg-rgb: 252 165 165;
+  --sev-red-surface: #1F0A0A;
+  --sev-red-surface-rgb: 31 10 10;
+  --sev-red-border: #450A0A;
+  --sev-amber-fg: #FCD34D;
+  --sev-amber-fg-rgb: 252 211 77;
+  --sev-amber-surface: #1C0F00;
+  --sev-amber-surface-rgb: 28 15 0;
+  --sev-amber-border: #431407;
+  --sev-green-fg: #86EFAC;
+  --sev-green-fg-rgb: 134 239 172;
+  --sev-green-surface: #052E16;
+  --sev-green-surface-rgb: 5 46 22;
+  --sev-green-border: #14532D;
+  --sev-neutral-fg: #94A3B8;
+  --sev-neutral-fg-rgb: 148 163 184;
+  --sev-neutral-surface: #0F172A;
+  --sev-neutral-surface-rgb: 15 23 42;
+  --sev-neutral-border: #334155;
+
+  --border:        217 33% 17%;
+  --border-soft: #1E293B;
+  --focus: #2563EB;
+
+  /* The bridge to shadcn's names, as the base scope declares them. */
+  --foreground:           210 40% 98%;
+  --card:                 221 48% 9%;
+  --card-foreground:      210 40% 98%;
+  --card-border:          217 33% 17%;
+  --muted-foreground:     215 20% 65%;
+  --accent-foreground:    212 96% 78%;
+  --primary:              221 83% 53%;
+  --primary-foreground:   0 0% 100%;
+  --secondary:            217 33% 17%;
+  --secondary-foreground: 215 20% 65%;
+  --popover:              221 48% 9%;
+  --popover-foreground:   210 40% 98%;
+  --popover-border:       217 33% 17%;
+  --input:                217 33% 17%;
+  --ring:                 221 83% 53%;
+  --destructive:          0 72% 41%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* ── Application surfaces ────────────────────────────────────────────────
+     Declared here and not in .theme-light, so the value is the same whether
+     an element sits inside AppLayout's light canvas or on one of the public
+     dark pages. That is what makes the substitution provably invisible on the
+     legal brand: there is no scope in which the role resolves to anything but
+     the literal it replaced. */
+  --surface-page:        #080E1C;     /* the canvas cards sit on */
+  --surface-card:        #0C1322;     /* a card's own ground */
+  --surface-card-rgb:        12 19 34;
+  --surface-sunken:      #111827;     /* a recessed strip, a row under the pointer */
+  --surface-sunken-cool: #0F172A;     /* the second recessed tone the app uses */
+  --surface-deep:        #060A14;     /* a deliberately dark panel inside a light page */
+
+  /* ── Hairlines ───────────────────────────────────────────────────────────
+     --rule-page is the marketing band's rule and --border-soft flips with the
+     light scope. The application's hairline is a third thing: one value, every
+     scope, which is why it is its own role rather than either of those. */
+  --line:        #1E293B;     /* the application hairline */
+  --line-rgb:        30 41 59;
+  --line-strong: #334155;     /* the same hairline, one step up, for hover and emphasis */
+
+  /* ── Long-form text ──────────────────────────────────────────────────────
+     Three steps below the title, because the app already used three and
+     collapsing them onto --label-ink would have darkened prose on the legal
+     brand. Each is the literal it replaces. */
+  --heading-ink:   #F8FAFC;     /* a heading inside prose */
+  --body-ink:      #CBD5E1;     /* a paragraph inside prose */
+  --body-ink-soft: #94A3B8;     /* a quote, a caption, a secondary line */
+
+  /* ── Severity, the steps the contract did not carry ──────────────────────
+     The RAG pill's border is NOT --sev-*-border: the pill uses #F8D4D4 where
+     the token set says #F2D2D2. Close is not identical, so the pill's edge gets
+     its own step rather than being rounded onto the neighbour. */
+  --sev-red-edge:        #5A4038;     /* the red pill's border */
+  --sev-red-edge-strong: #5A4038;   /* the red pill pressed, one step in */
+  --skeleton-sheen:      #2E2822;   /* the band that travels across a loading block */
+  --line-strongest:      #5C4F42;   /* the hairline at its most emphatic */
+  --sev-amber-edge:      #574A33;     /* the amber pill's border */
+  --sev-green-edge:      #3E5544;     /* the green pill's border */
+  --sev-green-strong:    #14532D;     /* a solid green control, pressed or hovered */
+  --sev-red-wash:        #2A0505;     /* the palest red ground, used by a toast */
+  --sev-red-wash-edge:   #5A0E0E;     /* its border */
+  --sev-red-tint:        #2A0505;     /* a second pale red, one step warmer */
+  --sev-red-tint-edge:   #5A0E0E;     /* its border */
+  --sev-amber-wash:      #1C0F00;     /* the palest amber ground */
+  --sev-amber-wash-edge: #431407;     /* its border */
+
+  /* ── Severity on a dark ground ───────────────────────────────────────────
+     The login, register and onboarding pages are dark and are not inside
+     .theme-light, so a severity pill there needs the other end of the scale.
+     These are the values tailwind.config.ts already held as risk-*, which is
+     where the literals in the components came from. */
+  --risk-red-fg:            #FCA5A5;     /* red text on a dark ground */
+  --risk-red-fg-rgb:            252 165 165;
+  --risk-red-surface:       #1F0A0A;     /* its ground */
+  --risk-red-surface-hover: #2A0505;     /* the same ground under the pointer */
+  --risk-red-border:        #450A0A;     /* its border */
+  --risk-red-border-rgb:        69 10 10;
+  --risk-red-border-hover:  #5A0E0E;     /* the same border under the pointer */
+  --risk-amber-fg:          #FCD34D;     /* amber text on a dark ground */
+  --risk-amber-fg-rgb:          252 211 77;
+  --risk-amber-surface:     #1C0F00;     /* its ground */
+  --risk-amber-border:      #431407;     /* its border */
+
+  /* Green and neutral complete the dark-ground scale. A set carrying red and
+     amber only is the gap the severity palette had: the band nobody declares
+     falls through to whatever the other brand left behind. */
+  --risk-green-fg:          #86EFAC;
+  --risk-green-fg-rgb:      134 239 172;
+  --risk-green-surface:     #052E16;
+  --risk-green-border:      #14532D;
+  --risk-neutral-fg:        #94A3B8;
+  --risk-neutral-fg-rgb:    148 163 184;
+  --risk-neutral-surface:   #0F172A;
+  --risk-neutral-border:    #334155;
+  /* The label on a dark-ground pill: near-white on both brands, because the
+     ground is near-black on both. */
+  --risk-pill-ink:          #FFFFFF;
+
+  /* ── The proposal accent ─────────────────────────────────────────────────
+     A rule Zane has proposed but nobody has accepted is neither a severity nor
+     the primary accent, and the app had reached into Tailwind's indigo and
+     violet scales for it. Vidimus has one accent family, so the same role sits
+     in its bottle green rather than inventing a second hue for this brand. */
+  --suggest-ink:         #A5B4FC;     /* the label on a proposed rule */
+  --suggest-ink-rgb:         165 180 252;
+  --suggest-deep:        #C7D2FE;     /* the same label on its own tint */
+  --suggest-light:       #C7D2FE;     /* a step up, for a dark ground */
+  --suggest-tint:        #1E1B4B;     /* the ground a proposal sits on */
+  --suggest-tint-strong: #262152;     /* the same ground, one step in */
+  --suggest-border:      #312C6B;     /* its border */
+  --suggest-deepest:     #1E1B4B;     /* the darkest step, used as a ground */
+
+  /* ── Informational, the paler steps ──────────────────────────────────────
+     --info-ink and --info-tint already exist. These are the two steps below the
+     tint that the copy blocks and the toast use. */
+  --info-wash:      #0D1B2A;     /* the palest informational ground */
+  --info-wash-deep: #0D1B2A;     /* a second pale informational ground */
+  --info-edge:      #1E3A5F;     /* the border on an informational block */
+  --info-edge-soft: #1E3A5F;     /* the same border, softer */
+  --info-edge-soft-rgb: 30 58 95;
+  --info-surface:   #0D1B2A;     /* an informational panel on a dark page */
+  --info-border:    #1E3A5F;     /* its border */
+
+  /* ── The document pane ───────────────────────────────────────────────────
+     The contract itself. Warm rather than cool on both brands, because a
+     document is paper and the rest of the interface is a screen. */
+  --doc-page:      #161310;     /* the document's ground */
+  --doc-header:    #1C1814;     /* the strip above it */
+  --doc-rule:      #2E2822;     /* its hairline */
+  --doc-highlight: #3D3326;     /* the clause being read */
+  --doc-divider:   #2E2822;     /* the rule between two documents in a list */
 }

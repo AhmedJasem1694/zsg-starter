@@ -116,45 +116,160 @@ export default {
         "label-ink": "var(--label-ink)",
         "muted-ink": "var(--muted-ink)",
         "accent-contrast": "var(--accent-contrast)",
+        /**
+         * The foreground and surface of each band are declared as channels so
+         * an opacity modifier works on them. text-severity-amber/80 and
+         * bg-severity-red-surface/40 both appear in the application, and a
+         * var() holding a hex cannot take an alpha: Tailwind drops the utility
+         * and the element paints nothing. The hex spelling stays as --sev-*-fg
+         * for SVG and plain CSS; a test asserts the two agree in every scope.
+         *
+         * The border takes no modifier anywhere, so it stays a plain var.
+         */
         severity: {
           red: {
-            DEFAULT: "var(--sev-red-fg)",
-            surface: "var(--sev-red-surface)",
+            DEFAULT: "rgb(var(--sev-red-fg-rgb) / <alpha-value>)",
+            surface: "rgb(var(--sev-red-surface-rgb) / <alpha-value>)",
             border: "var(--sev-red-border)",
+            edge: "var(--sev-red-edge)",
+            wash: "var(--sev-red-wash)",
+            "wash-edge": "var(--sev-red-wash-edge)",
+            tint: "var(--sev-red-tint)",
+            "tint-edge": "var(--sev-red-tint-edge)",
           },
           amber: {
-            DEFAULT: "var(--sev-amber-fg)",
-            surface: "var(--sev-amber-surface)",
+            DEFAULT: "rgb(var(--sev-amber-fg-rgb) / <alpha-value>)",
+            surface: "rgb(var(--sev-amber-surface-rgb) / <alpha-value>)",
             border: "var(--sev-amber-border)",
+            edge: "var(--sev-amber-edge)",
+            wash: "var(--sev-amber-wash)",
+            "wash-edge": "var(--sev-amber-wash-edge)",
           },
           green: {
-            DEFAULT: "var(--sev-green-fg)",
-            surface: "var(--sev-green-surface)",
+            DEFAULT: "rgb(var(--sev-green-fg-rgb) / <alpha-value>)",
+            surface: "rgb(var(--sev-green-surface-rgb) / <alpha-value>)",
             border: "var(--sev-green-border)",
+            edge: "var(--sev-green-edge)",
+            strong: "var(--sev-green-strong)",
           },
           neutral: {
-            DEFAULT: "var(--sev-neutral-fg)",
-            surface: "var(--sev-neutral-surface)",
+            DEFAULT: "rgb(var(--sev-neutral-fg-rgb) / <alpha-value>)",
+            surface: "rgb(var(--sev-neutral-surface-rgb) / <alpha-value>)",
             border: "var(--sev-neutral-border)",
           },
         },
-        // ── Zane design tokens (design elevation pass) ──────────────────
-        // Backgrounds: navy-950 hero near-black, navy-900 deep sections,
-        // navy-800 card surfaces. paper/ink for light sections.
-        // cobalt is THE accent, used sparingly, one accent per viewport.
-        navy: {
-          950: "#060A14",
-          900: "#080E1C",
-          800: "#0C1322",
-          700: "#1E293B",
+        /**
+         * Severity at the other end of the scale: the login, register,
+         * onboarding and error pages are dark and are not inside .theme-light,
+         * so a warning there needs light text on a near-black ground. These
+         * were already in this file as flat risk-* hexes; they now read the
+         * theme, so the business brand reaches them too.
+         */
+        risk: {
+          "red-fg": "rgb(var(--risk-red-fg-rgb) / <alpha-value>)",
+          "red-surface": "var(--risk-red-surface)",
+          "red-surface-hover": "var(--risk-red-surface-hover)",
+          "red-border": "rgb(var(--risk-red-border-rgb) / <alpha-value>)",
+          "red-border-hover": "var(--risk-red-border-hover)",
+          "amber-fg": "rgb(var(--risk-amber-fg-rgb) / <alpha-value>)",
+          "amber-surface": "var(--risk-amber-surface)",
+          "amber-border": "var(--risk-amber-border)",
+          "green-fg": "rgb(var(--risk-green-fg-rgb) / <alpha-value>)",
+          "green-surface": "var(--risk-green-surface)",
+          "green-border": "var(--risk-green-border)",
+          "neutral-fg": "rgb(var(--risk-neutral-fg-rgb) / <alpha-value>)",
+          "neutral-surface": "var(--risk-neutral-surface)",
+          "neutral-border": "var(--risk-neutral-border)",
+          "pill-ink": "var(--risk-pill-ink)",
         },
-        paper: "#FAFAF8",
-        ink: "#0B1020",
+        /** The application's own surfaces, hairlines and prose steps. */
+        surface: {
+          page: "var(--surface-page)",
+          card: "rgb(var(--surface-card-rgb) / <alpha-value>)",
+          sunken: "var(--surface-sunken)",
+          "sunken-cool": "var(--surface-sunken-cool)",
+          deep: "var(--surface-deep)",
+        },
+        "heading-ink": "var(--heading-ink)",
+        "body-ink": {
+          DEFAULT: "var(--body-ink)",
+          soft: "var(--body-ink-soft)",
+        },
+        /** A rule proposed but not yet accepted. Its own hue, not the accent. */
+        suggest: {
+          DEFAULT: "rgb(var(--suggest-ink-rgb) / <alpha-value>)",
+          deep: "var(--suggest-deep)",
+          light: "var(--suggest-light)",
+          tint: "var(--suggest-tint)",
+          "tint-strong": "var(--suggest-tint-strong)",
+          border: "var(--suggest-border)",
+          deepest: "var(--suggest-deepest)",
+        },
+        info: {
+          wash: "var(--info-wash)",
+          "wash-deep": "var(--info-wash-deep)",
+          edge: "var(--info-edge)",
+          "edge-soft": "rgb(var(--info-edge-soft-rgb) / <alpha-value>)",
+          surface: "var(--info-surface)",
+          border: "var(--info-border)",
+        },
+        /** The contract itself: paper rather than screen, on both brands. */
+        doc: {
+          page: "var(--doc-page)",
+          header: "var(--doc-header)",
+          rule: "var(--doc-rule)",
+          highlight: "var(--doc-highlight)",
+          divider: "var(--doc-divider)",
+        },
+        /**
+         * The deep grounds, the light band and the two hairlines, as roles.
+         *
+         * These were four blocks of Zane's own hexes sitting in a config both
+         * brands read, which is the exact thing the theme files exist to stop:
+         * bg-navy-900 painted deep navy whichever brand was rendering. Each now
+         * points at the role whose Zane value is the hex it replaced, so the
+         * legal brand resolves to the same colour it always did and the
+         * business brand finally reaches these utilities at all.
+         *
+         * navy-* keeps its name because 14 call sites use it and renaming the
+         * utility is a change to the markup rather than to the palette. The
+         * name is Zane's; the value is now the brand's.
+         */
+        navy: {
+          950: "var(--nav)",               // #060A14 on Zane, the near-black hero
+          900: "var(--band-deep)",         // #080E1C, deep sections
+          800: "var(--band-deep-panel)",   // #0C1322, a card on the deep band
+          700: "var(--rule-deep)",         // #1E293B, the hairline on dark
+        },
+        paper: "var(--band-page)",    // #FAFAF8 on Zane
+        ink: "var(--band-page-ink)",  // #0B1020 on Zane
         // cobalt / cobalt-hover / cobalt-light live in the flat token block
         // below (duplicate object keys would silently override these).
+        //
+        // line.DEFAULT and line.strong are the application's hairline; line.dark
+        // and line.light are the marketing bands' rules. One key, because two
+        // `line` keys in this object would discard whichever came first, which
+        // is the failure the comment above the severity palette describes.
         line: {
+          DEFAULT: "rgb(var(--line-rgb) / <alpha-value>)",
+          strong: "var(--line-strong)",
+          /**
+           * Still Zane's hex, and the only entry in this block that is.
+           *
+           * `border-line-dark/60` is live markup on the legal homepage and in
+           * the 404. The modifier works today precisely because this is a hex:
+           * Tailwind rewrites the colour at build time and cannot inject an
+           * alpha into a var(), so pointing this at --rule-deep would drop both
+           * utilities and delete a border from the legal homepage, which is the
+           * one file this pass must not change.
+           *
+           * Making it a role needs a channel twin for --rule-deep, and Vidimus
+           * cannot have one while its value is an rgba() rather than a hex. That
+           * is a decision about the business brand's marketing rule, so it waits
+           * for its own commit rather than being quietly half-made here.
+           */
           dark: "#1E293B",
-          light: "#E2E8F0",
+          light: "var(--rule-page)",  // #E2E8F0 on Zane
         },
         // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
@@ -226,53 +341,43 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
-        // ── Zane design system tokens ────────────────────────────────────
-        // Navy backgrounds
-        "navy-bg":       "#080E1C",
-        "navy-card":     "#0C1322",
-        "navy-elevated": "#111827",
-        "navy-surface":  "#1E293B",
-        "navy-hover":    "#1A2540",
-        // Cobalt action, hover darkens (calmer than the old lighter hover)
-        "cobalt":         "#2563EB",
-        "cobalt-hover":   "#1D4ED8",
-        "cobalt-light":   "#3B82F6",
-        "cobalt-pressed": "#1D4ED8",
-        "cobalt-subtle":  "#1E3A5F",
-        "cobalt-ghost":   "#172B4D",
-        // Risk - RED (muted dark)
-        "risk-red":        "#B91C1C",
-        "risk-red-bg":     "#1F0A0A",
-        "risk-red-border": "#450A0A",
-        "risk-red-text":   "#FCA5A5",
-        // Risk - AMBER (muted dark)
-        "risk-amber":        "#B45309",
-        "risk-amber-bg":     "#1C0F00",
-        "risk-amber-border": "#431407",
-        "risk-amber-text":   "#FCD34D",
-        // Risk - GREEN (muted dark)
-        "risk-green":        "#15803D",
-        "risk-green-bg":     "#052E16",
-        "risk-green-border": "#14532D",
-        "risk-green-text":   "#86EFAC",
-        // Risk - GREY
-        "risk-grey":        "#475569",
-        "risk-grey-bg":     "#0F172A",
-        "risk-grey-text":   "#94A3B8",
-        // Borders
-        "border-subtle":  "#1E293B",
-        "border-default": "#334155",
-        "border-strong":  "#475569",
-        // Text
-        "slate-text":      "#F1F5F9",
-        "slate-secondary": "#94A3B8",
-        "slate-tertiary":  "#64748B",
-        "slate-accent":    "#60A5FA",
+        /**
+         * ── What used to be here ─────────────────────────────────────────
+         *
+         * Thirty flat keys spelling Zane's palette a second time: navy-bg,
+         * cobalt, cobalt-hover, the four risk-* bands, border-subtle and the
+         * slate-* text steps. Every one was a hex in a config both brands read.
+         *
+         * They are gone rather than repointed, because each was a second
+         * spelling of a colour the theme already names, and two spellings of one
+         * colour is the thing this project has been bitten by three times.
+         * cobalt and cobalt-hover had eleven call sites between them and now
+         * resolve through the roles below; the remaining twenty-three keys had
+         * none at all, so removing them changes no generated class.
+         *
+         * Nothing is lost: --accent-ink is this brand's cobalt, --accent-deep
+         * its hover, navy-* above carries the grounds, and the risk-* family
+         * further up carries severity on a dark ground. If a utility is wanted
+         * back, give it a role, not a hex.
+         */
+        cobalt: "rgb(var(--accent-ink-rgb) / <alpha-value>)",       // #2563EB on Zane
+        "cobalt-hover": "rgb(var(--accent-deep-rgb) / <alpha-value>)", // #1D4ED8
+        "cobalt-light": "rgb(var(--accent-soft-rgb) / <alpha-value>)", // #3B82F6
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
+        /**
+         * The two faces a brand actually names: the title face and the
+         * interface face. Both variables existed in both themes and nothing
+         * read either of them, so Vidimus declared Fraunces and Inter and the
+         * declaration reached nothing. `body` is font-ui now and the display
+         * roles in index.css resolve the title face, so a brand that changes
+         * its type changes it here and nowhere else.
+         */
+        display: ["var(--font-display)"],
+        ui: ["var(--font-ui)"],
       },
       keyframes: {
         "accordion-down": {
