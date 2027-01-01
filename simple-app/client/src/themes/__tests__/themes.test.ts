@@ -35,6 +35,39 @@ function declared(theme: string): Set<string> {
   );
 }
 
+/** Every `selector { ... }` block in a theme, with its declarations. */
+function scopes(theme: string): Array<{ selector: string; vars: Record<string, string> }> {
+  const css = read(`../${theme}.css`);
+  return [...css.matchAll(/^(html[^{]*)\{([^}]*)\}/gm)].map((m) => ({
+    selector: m[1]!.trim(),
+    vars: Object.fromEntries(
+      [...m[2]!.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map((d) => [d[1]!, d[2]!.trim()]),
+    ),
+  }));
+}
+
+/** WCAG contrast between two six-digit hexes, written without the hash. */
+function contrast(a: string, b: string): number {
+  const luminance = (h: string) => {
+    const chan = [0, 2, 4].map((i) => {
+      const c = parseInt(h.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * chan[0]! + 0.7152 * chan[1]! + 0.0722 * chan[2]!;
+  };
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x! + 0.05) / (y! + 0.05);
+}
+
+/** Custom properties declared in a theme's dark scope, name to value. */
+function darkVars(theme: string): Map<string, string> {
+  const css = read(`../${theme}.css`);
+  const m = css.match(new RegExp(`^html\\.theme-${theme}\\.dark[^{]*\\{([^}]*)\\}`, "m"));
+  return new Map(
+    [...(m?.[1] ?? "").matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map((d) => [d[1]!, d[2]!.trim()]),
+  );
+}
+
 describe("the two themes declare the same contract", () => {
   it("has no variable in one theme and not the other", () => {
     const [a, b] = THEMES.map(declared);
@@ -125,30 +158,9 @@ describe("contrast", () => {
     return m ? m[1]! : null;
   };
 
-  /** WCAG relative luminance. */
-  function luminance(h: string): number {
-    const chan = [0, 2, 4].map((i) => {
-      const c = parseInt(h.slice(i, i + 2), 16) / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * chan[0]! + 0.7152 * chan[1]! + 0.0722 * chan[2]!;
-  }
-
-  const ratio = (a: string, b: string) => {
-    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-    return (x! + 0.05) / (y! + 0.05);
-  };
-
-  /** Every `selector { ... }` block in a file, with its declarations. */
-  function scopes(theme: string): Array<{ selector: string; vars: Record<string, string> }> {
-    const css = read(`../${theme}.css`);
-    return [...css.matchAll(/^(html[^{]*)\{([^}]*)\}/gm)].map((m) => ({
-      selector: m[1]!.trim(),
-      vars: Object.fromEntries(
-        [...m[2]!.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map((d) => [d[1]!, d[2]!.trim()]),
-      ),
-    }));
-  }
+  // luminance, the ratio and the scope reader are module-level now: the roles
+  // suite further down measures the dark-ground palette with the same code.
+  const ratio = contrast;
 
   /**
    * One pair is knowingly under AA.
@@ -388,6 +400,204 @@ describe("the accent family", () => {
     }
     expect(mismatches).toEqual([]);
   });
+
+  it("gives every twin its hex in the same scope, and the two agree", () => {
+    /**
+     * The same rule as above, applied to every scope and every role rather
+     * than to the base scope and the accent steps.
+     *
+     * This is how the dark scope was wrong: it redeclared --accent-ink without
+     * --accent-ink-rgb, and Tailwind's accent colours are built from the triple
+     * and never read the hex, so every text-accent-ink in Vidimus's dark mode
+     * was painting the light theme's green. A twin in one scope and not the
+     * next is that bug, and it is invisible until somebody looks at the brand
+     * in the state nobody tests.
+     */
+    const problems: string[] = [];
+    for (const theme of THEMES) {
+      for (const { selector, vars } of scopes(theme)) {
+        for (const [name, value] of Object.entries(vars)) {
+          if (!name.endsWith("-rgb")) continue;
+          const hexName = name.slice(0, -4);
+          const hex = vars[hexName];
+          if (!hex) { problems.push(`${selector}: ${name} has no ${hexName}`); continue; }
+          const fromHex = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+          if (fromHex !== value) problems.push(`${selector} ${hexName}: ${hex} is "${fromHex}", triple says "${value}"`);
+        }
+        for (const [name, value] of Object.entries(vars)) {
+          // And the other direction, for the roles that need a twin: a hex
+          // redeclared in a scope whose twin was left behind in the base scope
+          // resolves to the previous scope's colour.
+          if (name.endsWith("-rgb") || !/^#[0-9A-Fa-f]{6}$/.test(value)) continue;
+          if (!NEEDS_TWIN.includes(name)) continue;
+          if (!vars[`${name}-rgb`]) problems.push(`${selector}: ${name} is redeclared without ${name}-rgb`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
+/**
+ * The roles the application reaches for with an opacity modifier, which are
+ * therefore spelled twice: as a hex and as channels. Kept here rather than
+ * derived, because the list is a statement about what the components do and
+ * should change when they do.
+ */
+const NEEDS_TWIN = [
+  "--accent-ink", "--accent-soft", "--accent-light", "--accent-deep", "--accent-deepest",
+  "--sev-red-fg", "--sev-amber-fg", "--sev-green-fg", "--sev-neutral-fg",
+  "--sev-red-surface", "--sev-amber-surface", "--sev-green-surface", "--sev-neutral-surface",
+  "--risk-red-fg", "--risk-red-border", "--risk-amber-fg", "--risk-green-fg", "--risk-neutral-fg",
+  "--surface-card", "--line", "--suggest-ink", "--info-edge-soft",
+];
+
+describe("the roles the legal brand cannot move", () => {
+  /**
+   * Every role added so the page bodies could stop holding literals, with the
+   * literal it replaced.
+   *
+   * This is the one assertion that makes the substitution safe. 1,087 call
+   * sites were rewritten mechanically, and the only thing standing between that
+   * and a visible change to the legal brand is each role resolving to exactly
+   * the colour the literal was. Screenshots proved it once; this keeps it true.
+   *
+   * To change one of these you have to change the legal brand on purpose, in a
+   * commit that says so.
+   */
+  const ZANE_LITERALS: Record<string, string> = {
+    // Application surfaces.
+    "--surface-page": "#F8FAFC",
+    "--surface-card": "#FFFFFF",
+    "--surface-sunken": "#F1F5F9",
+    "--surface-sunken-cool": "#EEF2F8",
+    "--surface-deep": "#0F172A",
+    "--surface-deep-raised": "#111827",
+    // Hairlines.
+    "--line": "#E2E8F0",
+    "--line-strong": "#CBD5E1",
+    "--line-strongest": "#94A3B8",
+    // Long-form text.
+    "--heading-ink": "#0F172A",
+    "--body-ink": "#334155",
+    "--body-ink-soft": "#475569",
+    // Severity steps the contract did not carry. The pill's edge is NOT
+    // --sev-*-border: red was #F8D4D4 where the token set says #F2D2D2.
+    "--sev-red-edge": "#F8D4D4",
+    "--sev-red-edge-strong": "#F5C2C2",
+    "--sev-amber-edge": "#F5D9AE",
+    "--sev-green-edge": "#BBE6CC",
+    "--sev-green-strong": "#166339",
+    "--sev-red-wash": "#FEF2F2",
+    "--sev-red-wash-edge": "#FECACA",
+    "--sev-red-tint": "#FDECEC",
+    "--sev-red-tint-edge": "#F6D5D5",
+    "--sev-amber-wash": "#FFFBEB",
+    "--sev-amber-wash-edge": "#FDE68A",
+    // Severity on a dark ground.
+    "--risk-red-fg": "#FCA5A5",
+    "--risk-red-surface": "#1F0A0A",
+    "--risk-red-surface-hover": "#2A0505",
+    "--risk-red-border": "#450A0A",
+    "--risk-red-border-hover": "#5A0E0E",
+    "--risk-amber-fg": "#FCD34D",
+    "--risk-amber-surface": "#1C0F00",
+    "--risk-amber-border": "#431407",
+    "--risk-green-fg": "#86EFAC",
+    "--risk-green-surface": "#052E16",
+    "--risk-green-border": "#14532D",
+    "--risk-neutral-fg": "#94A3B8",
+    "--risk-neutral-surface": "#0F172A",
+    "--risk-neutral-border": "#334155",
+    "--risk-pill-ink": "#FFFFFF",
+    // The proposal accent.
+    "--suggest-ink": "#6D28D9",
+    "--suggest-deep": "#3730A3",
+    "--suggest-light": "#A5B4FC",
+    "--suggest-tint": "#EEF2FF",
+    "--suggest-tint-strong": "#EDE9FE",
+    "--suggest-border": "#C7D2FE",
+    "--suggest-deepest": "#1E1B4B",
+    // Informational, the paler steps.
+    "--info-wash": "#F5F9FE",
+    "--info-wash-deep": "#EFF6FF",
+    "--info-edge": "#CBE2F7",
+    "--info-edge-soft": "#DBEAFE",
+    "--info-edge-wash": "#BFDBFE",
+    "--info-surface": "#0D1B2A",
+    "--info-border": "#1E3A5F",
+    // The document pane.
+    "--doc-page": "#FBFAF7",
+    "--doc-header": "#F5F2EA",
+    "--doc-rule": "#E7E2D8",
+    "--doc-highlight": "#FDF3D6",
+    "--doc-divider": "#F5E9D6",
+    // One card on the deep band, and the loading sheen.
+    "--band-deep-panel": "#0C1322",
+    "--skeleton-sheen": "#E9EEF5",
+  };
+
+  const base = (theme: string) => {
+    const css = read(`../${theme}.css`);
+    const start = css.indexOf(`html.theme-${theme} {`);
+    return Object.fromEntries(
+      [...css.slice(start, css.indexOf("\n}", start)).matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)]
+        .map((m) => [m[1]!, m[2]!.trim()]),
+    ) as Record<string, string>;
+  };
+
+  it("resolves each role to exactly the literal it replaced", () => {
+    const zane = base("zane");
+    const wrong: string[] = [];
+    for (const [role, literal] of Object.entries(ZANE_LITERALS)) {
+      if (zane[role] !== literal) wrong.push(`${role}: expected ${literal}, found ${zane[role] ?? "(absent)"}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("gives the other brand a value of its own for each", () => {
+    // A role Vidimus leaves at Zane's value is a colour that was never chosen,
+    // and the contract test above would not catch it: the name is present.
+    const [zane, vidimus] = [base("zane"), base("vidimus")];
+    const copied = Object.keys(ZANE_LITERALS).filter(
+      // The pills on a dark ground are near-white on both brands because the
+      // ground is near-black on both, so --risk-pill-ink is allowed to agree.
+      (r) => r !== "--risk-pill-ink" && zane[r] === vidimus[r],
+    );
+    expect(copied).toEqual([]);
+  });
+
+  it("declares all four risk bands wherever it declares any", () => {
+    // The same rule as the severity palette, for the same reason: red and amber
+    // only is how neutral ended up falling through to the other brand.
+    const failures: string[] = [];
+    for (const theme of THEMES) {
+      for (const { selector, vars } of scopes(theme)) {
+        const present = ["red", "amber", "green", "neutral"].filter((b) => vars[`--risk-${b}-fg`]);
+        if (present.length > 0 && present.length < 4) failures.push(`${selector} declares ${present.join(", ")} only`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("pairs every risk foreground with its ground at 4.5:1", () => {
+    // These sit on near-black, so they should clear AA comfortably. They are
+    // measured anyway, because "obviously fine" is how the amber at 2.76:1
+    // survived review by eye for months.
+    const failures: string[] = [];
+    for (const theme of THEMES) {
+      for (const { selector, vars } of scopes(theme)) {
+        for (const band of ["red", "amber", "green", "neutral"]) {
+          const fg = /^#([0-9A-Fa-f]{6})$/.exec(vars[`--risk-${band}-fg`] ?? "")?.[1];
+          const ground = /^#([0-9A-Fa-f]{6})$/.exec(vars[`--risk-${band}-surface`] ?? "")?.[1];
+          if (!fg || !ground) continue;
+          const r = contrast(fg, ground);
+          if (r < 4.5) failures.push(`${selector} risk ${band}: #${fg} on #${ground} is ${r.toFixed(2)}:1`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
 });
 
 describe("interactive states", () => {
@@ -456,19 +666,20 @@ describe("interactive states", () => {
 
 describe("dark mode", () => {
   /**
-   * Dark mode is half here, and the half that is here is unreachable.
+   * Dark mode is correct and still unwired, which are two different states and
+   * were previously confused for one.
    *
-   * tailwind.config.ts sets darkMode: ["class"], next-themes is installed, and
-   * themes/vidimus.css carries an html.theme-vidimus.dark block redefining 43
-   * variables. From the outside that reads as implemented. It is not: no
-   * ThemeProvider is mounted, nothing writes the class onto <html>, and there
-   * is no prefers-color-scheme rule, so the block cannot be reached.
+   * What it was: tailwind.config.ts set darkMode: ["class"], next-themes was
+   * installed, and vidimus.css carried an html.theme-vidimus.dark block
+   * redefining 43 variables. From the outside that read as implemented. It was
+   * not. Zane had no dark scope at all, so switching the class on would have
+   * darkened one brand and left the other looking as though it had done
+   * something. And the one scope that existed could not reach the application
+   * body: see the specificity suite below.
    *
-   * That is dormant, not broken, which is why this does not simply fail. What
-   * would be broken is switching it on while only one brand has a dark scope:
-   * the business brand would go dark and the legal brand would stay exactly as
-   * it was, having apparently done something. So this fails on the
-   * combination, and otherwise lets the asymmetry stand and be seen.
+   * What it is: both brands declare a dark scope, both reach the body, and
+   * nothing writes the class. Still dormant, deliberately, and now dormant in a
+   * state that would be right if something did write it.
    */
   const declaresDark = (theme: string) => read(`../${theme}.css`).includes(`html.theme-${theme}.dark`);
 
@@ -510,40 +721,94 @@ describe("dark mode", () => {
     ).toEqual([]);
   });
 
-  it("records which brands define a dark scope", () => {
-    // Fails when a brand gains or loses one, so the state above stays true.
+  it("gives every brand a dark scope", () => {
+    // The asymmetry is the failure mode, not the absence. One brand with a dark
+    // scope and one without is a switch that appears to work on half the
+    // product.
     expect(Object.fromEntries(THEMES.map((t) => [t, declaresDark(t)]))).toEqual({
-      zane: false,
+      zane: true,
       vidimus: true,
     });
   });
+
+  it("declares the same variable names in both brands' dark scopes", () => {
+    // Same contract as the base scopes, same reason: a name in one and not the
+    // other is a component painting with nothing on one brand only.
+    const [a, b] = THEMES.map((t) => darkVars(t));
+    const onlyZane = [...a!.keys()].filter((n) => !b!.has(n));
+    const onlyVidimus = [...b!.keys()].filter((n) => !a!.has(n));
+    expect({ onlyZane, onlyVidimus }).toEqual({ onlyZane: [], onlyVidimus: [] });
+  });
+
+  it("is still not wired up", () => {
+    // Making the scope correct is not the same as switching it on, and this
+    // pass deliberately did only the first. Mounting a provider or writing the
+    // class is a product decision with a toggle to design; it should fail this
+    // test on the way in so it arrives as a decision rather than a side effect.
+    expect(wiredUp()).toEqual([]);
+  });
 });
 
-describe("the dark scope cannot reach the application body", () => {
+describe("the dark scope reaches the application body", () => {
   /**
-   * Even if the class were set, the application would stay light.
+   * The bug this suite used to record, and what fixed it.
    *
-   * AppLayout puts .theme-light on <main>. In vidimus.css,
-   * "html.theme-vidimus.dark" and "html.theme-vidimus .theme-light" have the
-   * same specificity, one element and two classes each, and the light scope
-   * appears later in the file, so it wins everywhere inside <main>. Forcing
-   * the class in a browser confirms it: the root's variables change and the
-   * page renders light.
+   * AppLayout puts .theme-light on <main>. "html.theme-vidimus.dark" and
+   * "html.theme-vidimus .theme-light" are both (0,2,1): one element, two
+   * classes. The light scope appeared later in the file, so it won everywhere
+   * inside <main>, and forcing the class in a browser changed the root's
+   * variables while the page carried on rendering light. The dark block reached
+   * the nav rail and nothing else.
    *
-   * So the dark block reaches the nav rail and nothing else. That is worth
-   * knowing before anyone wires a toggle to it and concludes dark mode is
-   * broken, when what is actually wrong is the order of two rules.
+   * Two changes, either of which would have been enough, both made because the
+   * order of two rules is a bad thing for a brand to depend on:
+   *
+   *   the dark block names the light canvas as a second selector, which makes
+   *   that selector (0,3,1) and beats the canvas on specificity;
+   *
+   *   and it sits last in the file, so it would win on order too.
    */
-  it("puts .theme-light after .dark, which is why the body stays light", () => {
+  it("names .theme-light in the dark selector, so specificity settles it", () => {
     for (const theme of THEMES) {
       const css = read(`../${theme}.css`);
-      const dark = css.indexOf(`html.theme-${theme}.dark {`);
-      const light = css.indexOf(`html.theme-${theme} .theme-light {`);
-      if (dark === -1) continue;
-      expect(light, `${theme} declares .dark but no .theme-light`).toBeGreaterThan(-1);
-      // Recorded, not asserted as desirable: this is the current behaviour and
-      // the test exists so changing it is deliberate.
-      expect(light, `${theme}: .theme-light no longer follows .dark, so the body now darkens`).toBeGreaterThan(dark);
+      const selector = [...css.matchAll(/^(html[^{]*\.dark[^{]*)\{/gm)].map((m) => m[1]!.trim())[0];
+      expect(selector, `${theme} declares no dark scope`).toBeTruthy();
+      expect(
+        selector,
+        `${theme}: the dark scope must name .theme-light, or AppLayout's light canvas ` +
+          "outranks it and the application body stays light",
+      ).toContain(`html.theme-${theme}.dark .theme-light`);
     }
+  });
+
+  it("puts .dark after .theme-light, so source order agrees with specificity", () => {
+    for (const theme of THEMES) {
+      const css = read(`../${theme}.css`);
+      const dark = css.search(new RegExp(`^html\\.theme-${theme}\\.dark`, "m"));
+      const light = css.indexOf(`html.theme-${theme} .theme-light {`);
+      expect(light, `${theme} declares no .theme-light`).toBeGreaterThan(-1);
+      expect(dark, `${theme}: .dark must follow .theme-light`).toBeGreaterThan(light);
+    }
+  });
+
+  it("overrides every light surface, hairline and ink in the dark scope", () => {
+    /**
+     * The roles that carry the application's own surfaces are declared in the
+     * base scope only, so they do not flip with .theme-light. That is what makes
+     * them safe to substitute for a literal, and it is also what makes them a
+     * trap in dark mode: --surface-card is #FFFFFF on Zane, so a dark scope that
+     * forgets it renders white cards on a dark page.
+     */
+    const MUST_OVERRIDE = [
+      "--surface-page", "--surface-card", "--surface-sunken", "--surface-sunken-cool",
+      "--surface-deep", "--surface-deep-raised", "--line", "--line-strong", "--line-strongest",
+      "--heading-ink", "--body-ink", "--body-ink-soft",
+    ];
+    const missing: string[] = [];
+    for (const theme of THEMES) {
+      const vars = darkVars(theme);
+      for (const name of MUST_OVERRIDE) if (!vars.has(name)) missing.push(`${theme}.dark is missing ${name}`);
+    }
+    expect(missing).toEqual([]);
   });
 });
