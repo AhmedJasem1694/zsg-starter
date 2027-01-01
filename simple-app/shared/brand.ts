@@ -150,7 +150,27 @@ export interface Brand {
   ogImage: string;
   /** Describes what is actually in `ogImage`, including its wordmark. */
   ogImageAlt: string;
+  /**
+   * The icon set, which is per brand for the same reason the wordmark is.
+   *
+   * All four of these were one set shared by both brands until the business
+   * brand was checked in a browser: three of the four links in
+   * `client/index.html` were hardcoded and the fourth, `favicon`, was
+   * substituted but pointed at the same file from both brands, so Vidimus
+   * served Zane's symbol in the tab, on the iOS home screen, and as the name
+   * and icon of the installed app. An asset leaks a brand exactly as loudly
+   * as a sentence does, and nothing in the copy guards caught it because
+   * there is no copy in a PNG.
+   *
+   * `favicon` is the SVG browsers prefer, `icon32` the raster for the ones
+   * that ignore it, `appleTouchIcon` the 180 square iOS rounds itself, and
+   * `manifest` the web app manifest, which cannot be shared because it names
+   * the brand inside it.
+   */
   favicon: string;
+  icon32: string;
+  appleTouchIcon: string;
+  manifest: string;
   /**
    * The hero capture, which is a picture of this brand's own application.
    *
@@ -265,6 +285,9 @@ export const BRANDS: Record<BrandId, Brand> = {
     ogImageAlt:
       "The ZANE wordmark on a deep navy ground, above the line: Know what your company has signed, who approved it, and why.",
     favicon: "/favicon.svg",
+    icon32: "/favicon-32.png",
+    appleTouchIcon: "/apple-touch-icon.png",
+    manifest: "/site.webmanifest",
     cookieDomain: ".zanelegal.ai",
     hosts: [
       "zanelegal.ai",
@@ -371,10 +394,21 @@ export const BRANDS: Record<BrandId, Brand> = {
       "The Portfolio Risk screen in Vidimus, showing value at risk across a " +
       "contract portfolio, the clause types the flags fall into, and the " +
       "counterparties deviating most from standard terms.",
-    ogImage: "/og-image-business.png",
+    /**
+     * Generated from the Vidimus mark by scripts/make-vidimus-assets.ts.
+     *
+     * This was `/og-image-business.png`, which read ZANE BUSINESS in Zane's
+     * wordmark on Zane's navy, under the alt text below describing a Vidimus
+     * wordmark on sand. Every Vidimus link shared anywhere unfurled as the
+     * other brand, and the alt text told a screen reader it had not.
+     */
+    ogImage: "/brand/og-vidimus-1200x630.png",
     ogImageAlt:
-      "The vidimus wordmark on a sand ground, above the line: Know what your company has signed, who approved it, and why.",
-    favicon: "/favicon.svg",
+      "The Vidimus wordmark, a broad-nib V and the word in a serif, in dark green on a sand ground, above the line: Seen. Approved. On record.",
+    favicon: "/brand/favicon-tile.svg",
+    icon32: "/brand/favicon-32.png",
+    appleTouchIcon: "/brand/favicon-180.png",
+    manifest: "/site-business.webmanifest",
     // Host-scoped: see the field comment. A *.up.railway.app host cannot be
     // covered by any Domain attribute, so sessions are pinned to the one host.
     cookieDomain: null,

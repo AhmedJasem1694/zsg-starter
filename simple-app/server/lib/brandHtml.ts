@@ -115,6 +115,9 @@ export function renderBrandedHtml(
     .replaceAll("__BRAND_OG_IMAGE_ALT__", attr(brand.ogImageAlt))
     .replaceAll("__BRAND_OG_IMAGE__", attr(brand.ogImage))
     .replaceAll("__BRAND_FAVICON__", attr(brand.favicon))
+    .replaceAll("__BRAND_ICON_32__", attr(brand.icon32))
+    .replaceAll("__BRAND_APPLE_ICON__", attr(brand.appleTouchIcon))
+    .replaceAll("__BRAND_MANIFEST__", attr(brand.manifest))
     // Injected rather than templated into a placeholder in the file, so that
     // index.html opened directly, by a test or a developer, is still valid
     // HTML with no stray token in the body.

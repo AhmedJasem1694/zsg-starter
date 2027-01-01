@@ -31,11 +31,20 @@
          pull the other brand's fonts before first paint for nothing. -->
     __BRAND_FONT_PRELOADS__
 
-    <!-- Icons -->
+    <!-- Icons. All four are per brand, substituted by brandHtml.ts.
+
+         Only the first used to be. The other three named the legal brand's
+         files outright, so the business brand served Zane's symbol in the tab
+         and on the iOS home screen, and installed as an app called Zane. The
+         first was no better in practice: it was substituted, and both brands
+         pointed it at the same file.
+
+         A hardcoded asset path in this file is a brand leak that no copy
+         guard can see, because there is no copy in a PNG. -->
     <link rel="icon" type="image/svg+xml" href="__BRAND_FAVICON__" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="__BRAND_ICON_32__" />
+    <link rel="apple-touch-icon" sizes="180x180" href="__BRAND_APPLE_ICON__" />
+    <link rel="manifest" href="__BRAND_MANIFEST__" />
     <meta name="theme-color" content="__BRAND_THEME_COLOR__" />
 
     <!-- Open Graph -->

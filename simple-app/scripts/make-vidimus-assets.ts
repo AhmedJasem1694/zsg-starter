@@ -235,6 +235,22 @@ async function main() {
     }
   }
 
+  /**
+   * The favicon the site actually serves, as opposed to the six above.
+   *
+   * Those are the mark on nothing, which is the right form for placing on a
+   * surface you control. A browser tab is not one: the chrome behind it is
+   * light or dark at the reader's choosing, and a transparent mark in one ink
+   * disappears against one of them. So this carries the brand's own sand
+   * plate, the same decision the legal brand's favicon.svg makes with navy,
+   * and is the only variant with a plate because it is the only one that has
+   * to survive a ground it did not pick.
+   */
+  fs.writeFileSync(
+    path.join(OUT, "favicon-tile.svg"),
+    faviconSvg(FAVICON_VARIANT, "light", G.light.bg),
+  );
+
   const session = await launchChrome(9780, 1400, 900);
   const { cdp } = session;
   try {
@@ -292,7 +308,12 @@ async function main() {
     // 5. The favicon set as files. A favicon is a raster everywhere it
     //    matters, and the plate is the brand's own sand so the mark holds its
     //    shape against both a light and a dark browser chrome.
-    for (const px of [16, 32, 180, 512]) {
+    //
+    //    Each size has somewhere it is read: 16 and 32 are the tab, 180 is
+    //    the iOS home screen, and 192 and 512 are what the web app manifest
+    //    names. A brand that declares a manifest and has no icon for it
+    //    installs under the other brand's icon.
+    for (const px of [16, 32, 180, 192, 512]) {
       const plate = faviconSvg(FAVICON_VARIANT, "light", G.light.bg)
         .replace("<svg ", `<svg width="${px}" height="${px}" `);
       await renderHtmlToPng(cdp,

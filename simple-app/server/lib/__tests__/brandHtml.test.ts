@@ -16,6 +16,7 @@ import path from "path";
 import type { Request } from "express";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { clearBrandHtmlCache, renderBrandedHtml } from "../brandHtml";
+import { BRANDS } from "../../../shared/brand";
 
 const saved = { ...process.env };
 const BUSINESS = "zsg-starter-business-production.up.railway.app";
@@ -70,7 +71,7 @@ describe("the business hostname", () => {
       "<title>Vidimus: know what your company has signed, who approved it, and why</title>",
     );
     expect(html).toContain(`<link rel="canonical" href="https://${BUSINESS}/" />`);
-    expect(html).toContain(`content="https://${BUSINESS}/og-image-business.png"`);
+    expect(html).toContain(`content="https://${BUSINESS}/brand/og-vidimus-1200x630.png"`);
     expect(html).toContain('content="Vidimus"');
     // The theme class has to be in the served markup, not applied by script,
     // or the first paint is the wrong brand.
@@ -90,6 +91,142 @@ describe("the business hostname", () => {
     expect(html).not.toContain("<title>Zane:");
     expect(html).not.toContain("/og-image.png");
     expect(html).not.toContain("www.zanelegal.ai/");
+  });
+});
+
+/**
+ * The icons, which leaked the longest because nothing reads a PNG.
+ *
+ * Three of the four icon links in `client/index.html` were hardcoded to the
+ * legal brand's files and the fourth was substituted from a field both brands
+ * set to the same path. So the business brand served Zane's symbol in the tab,
+ * on the iOS home screen, and as the icon and the name of the installed app,
+ * and its share card read ZANE BUSINESS on navy under alt text describing a
+ * Vidimus wordmark on sand.
+ *
+ * Every copy guard in the project passed throughout, because none of this is
+ * copy. These assert on the rendered markup for that reason: the question is
+ * what a visitor's browser is told to fetch, not what a constant says.
+ */
+describe("the icon set is per brand", () => {
+  /** Everything the legal brand owns, as a path that must never be served to the other. */
+  const LEGAL_ONLY = [
+    "/favicon.svg",
+    "/favicon-32.png",
+    "/apple-touch-icon.png",
+    "/site.webmanifest",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/og-image.png",
+  ];
+
+  const hrefs = (html: string) =>
+    Array.from(html.matchAll(/(?:href|content)="([^"]+)"/g)).map((m) => m[1]!);
+
+  it("serves the business brand none of the legal brand's icons", () => {
+    const urls = hrefs(render(BUSINESS));
+    for (const legal of LEGAL_ONLY) {
+      // Match the path exactly, after any origin: "/favicon-32.png" must not
+      // match "/brand/favicon-32.png", which is the business brand's own.
+      const leaked = urls.filter((u) => u.replace(/^https?:\/\/[^/]+/, "") === legal);
+      expect(leaked, `business is served ${legal}`).toEqual([]);
+    }
+  });
+
+  it("leaves the legal brand on its own icons", () => {
+    const urls = hrefs(render("www.zanelegal.ai")).map((u) => u.replace(/^https?:\/\/[^/]+/, ""));
+    for (const own of ["/favicon.svg", "/favicon-32.png", "/apple-touch-icon.png", "/site.webmanifest"]) {
+      expect(urls, `legal lost ${own}`).toContain(own);
+    }
+  });
+
+  it("substitutes every icon token", () => {
+    // A token nobody replaces ships as the literal `__BRAND_ICON_32__`, which
+    // the browser requests and the server answers with index.html.
+    for (const host of ["www.zanelegal.ai", BUSINESS]) {
+      expect(render(host), `${host} has an unsubstituted token`).not.toMatch(/__BRAND_[A-Z0-9_]+__/);
+    }
+  });
+
+  it("points both brands at files that exist", () => {
+    // The whole set is static files under client/public, so a typo in a path
+    // is a 404 on a favicon, which no test of the markup alone would notice.
+    const pub = path.resolve(import.meta.dirname, "../../../client/public");
+    for (const brand of Object.values(BRANDS)) {
+      for (const [field, value] of Object.entries({
+        favicon: brand.favicon,
+        icon32: brand.icon32,
+        appleTouchIcon: brand.appleTouchIcon,
+        manifest: brand.manifest,
+        ogImage: brand.ogImage,
+      })) {
+        expect(fs.existsSync(path.join(pub, value)), `${brand.id}.${field} -> ${value} is missing`).toBe(true);
+      }
+    }
+  });
+
+  it("describes the share card it actually serves", () => {
+    /**
+     * The alt text is the only description of the image anyone gets, and it
+     * was the part that made the old leak worse than a wrong picture: it said
+     * "The vidimus wordmark on a sand ground" while the file read ZANE
+     * BUSINESS on navy, so a screen reader was told the opposite of what a
+     * sighted reader saw.
+     *
+     * The card is a committed PNG and its words are set in the generator
+     * rather than read from the brand at build time, deliberately, so that a
+     * copy change cannot silently alter an image nobody has looked at. That
+     * is only safe if something compares them, which is this.
+     */
+    const business = BRANDS.business;
+    expect(business.ogImageAlt).toContain(business.name);
+    expect(business.ogImageAlt, "the alt text no longer quotes the line on the card")
+      .toContain(business.tagline);
+    const generator = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../../../scripts/make-vidimus-assets.ts"),
+      "utf8",
+    );
+    const drawn = /const TAGLINE = "([^"]+)"/.exec(generator)?.[1];
+    expect(drawn, "the generator draws a different line from the one the brand declares")
+      .toBe(business.tagline);
+    // And the other brand's name is not in either brand's description of its
+    // own card, which is the failure this whole block exists for.
+    for (const brand of Object.values(BRANDS)) {
+      for (const other of Object.values(BRANDS)) {
+        if (other.id === brand.id) continue;
+        expect(brand.ogImageAlt, `${brand.id}'s card is described as ${other.name}`)
+          .not.toContain(other.name);
+      }
+    }
+  });
+
+  it("gives each brand a manifest that names that brand", () => {
+    /**
+     * A manifest is the one icon surface carrying words, and they are the
+     * words a phone shows under the installed app. The legal brand's was
+     * served to both, so installing Vidimus gave you an app called Zane.
+     *
+     * Checked against the brand table rather than against a literal, because
+     * these are two static files duplicating what `shared/brand.ts` already
+     * knows, and a duplicate that nothing compares is a duplicate that drifts.
+     */
+    const pub = path.resolve(import.meta.dirname, "../../../client/public");
+    for (const brand of Object.values(BRANDS)) {
+      const m = JSON.parse(fs.readFileSync(path.join(pub, brand.manifest), "utf8"));
+      expect(m.name, `${brand.manifest} names the wrong brand`).toBe(brand.name);
+      expect(m.short_name).toBe(brand.name);
+      expect(m.theme_color).toBe(brand.themeColor);
+      expect(m.icons.length, `${brand.manifest} declares no icons`).toBeGreaterThan(0);
+      for (const icon of m.icons) {
+        expect(fs.existsSync(path.join(pub, icon.src)), `${icon.src} is missing`).toBe(true);
+        // An icon from the other brand's directory is the original bug in the
+        // one place a copy guard could never reach.
+        for (const other of Object.values(BRANDS)) {
+          if (other.id === brand.id) continue;
+          expect(icon.src).not.toBe(other.appleTouchIcon);
+        }
+      }
+    }
   });
 });
 
