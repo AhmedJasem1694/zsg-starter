@@ -27,7 +27,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { markPath, VARIANTS, type Variant } from "../make-vidimus-mark";
+import { markPath, markSvg, faviconSvg, VARIANTS, type Variant } from "../make-vidimus-mark";
 import { KERNING, textAnchor, wordmarkSvg } from "../make-vidimus-assets";
 
 /**
@@ -151,11 +151,90 @@ describe("the Vidimus wordmark is kerned as one word", () => {
   });
 
   it("keeps the whole word inside the viewBox", () => {
-    // An SVG clips to its viewport, and this mark has lost the right half of
-    // its final s to a short viewBox twice already.
+    /**
+     * An SVG clips to its viewport, and this mark has lost the right half of
+     * its final s to a short viewBox twice already.
+     *
+     * This read `- 0.01` until the rounding was fixed, and the tolerance was
+     * not covering float noise: every shipped wordmark really did end 0.01
+     * short of its word, because the box was measured against `textAnchor`'s
+     * exact value and the rounded one was written into the file. A tolerance
+     * the width of the defect is indistinguishable from no test at all, so
+     * this now holds exactly. If it ever needs slack again, the slack is the
+     * bug.
+     */
     for (const v of VARIANTS) {
       const [vx, , vw] = emitted[v].view;
-      expect(vx! + vw!).toBeGreaterThanOrEqual(emitted[v].anchor + KERNING.WORD_W - 0.01);
+      expect(vx! + vw!).toBeGreaterThanOrEqual(emitted[v].anchor + KERNING.WORD_W);
+    }
+  });
+
+  it("never rounds a viewport inward, on any emitted file", () => {
+    /**
+     * The general rule behind the test above, checked on every asset this
+     * generator writes rather than on the wordmark alone.
+     *
+     * Ink rounds to nearest, because a path coordinate is a point on a closed
+     * ring and a ring has no outward. A viewport rounds away from its content,
+     * because the two directions cost differently: outward is a hundredth of a
+     * unit of empty space, inward is missing ink.
+     */
+    for (const v of VARIANTS) {
+      const { box } = markPath(v);
+      /**
+       * `tight` says whether the viewport is meant to sit on the letter. The
+       * mark and the wordmark are cropped to their content, so for those
+       * "outward" also means "by no more than one step of the grid". The
+       * favicon is a square tile carrying 26% optical margin on purpose, so it
+       * is held to containment only: asserting tightness there would be
+       * asserting that the icon has no margin, which is a different mark.
+       */
+      const files: Array<[string, string, boolean]> = [
+        ["mark", markSvg(v, "light"), true],
+        ["wordmark", wordmarkSvg(v, "light"), true],
+        ["favicon", faviconSvg(v, "light"), false],
+        ["favicon on a plate", faviconSvg(v, "light", "#fff"), false],
+      ];
+      for (const [name, svg, tight] of files) {
+        const [x, y, w, h] = /viewBox="([^"]+)"/.exec(svg)![1]!.split(" ").map(Number);
+        const where = `${name} (${v})`;
+        expect(x, `${where} clips the left`).toBeLessThanOrEqual(box.x);
+        expect(y, `${where} clips the top`).toBeLessThanOrEqual(box.y);
+        expect(x! + w!, `${where} clips the right`).toBeGreaterThanOrEqual(box.x + box.w);
+        expect(y! + h!, `${where} clips the bottom`).toBeGreaterThanOrEqual(box.y + box.h);
+        if (!tight) continue;
+        expect(x, `${where} is padded beyond the grid`).toBeGreaterThan(box.x - 0.01);
+        expect(y, `${where} is padded beyond the grid`).toBeGreaterThan(box.y - 0.01);
+        expect(y! + h!, `${where} is padded beyond the grid`).toBeLessThan(box.y + box.h + 0.01);
+      }
+    }
+  });
+
+  it("covers the favicon plate to the edge of its viewport", () => {
+    // The plate is the icon's background. Rounded separately from the viewBox
+    // it would sit a hundredth inside it, which is a transparent hairline
+    // around an icon that is meant to be a solid tile.
+    for (const v of VARIANTS) {
+      const svg = faviconSvg(v, "light", "#ffffff");
+      const [x, y, w, h] = /viewBox="([^"]+)"/.exec(svg)![1]!.split(" ").map(Number);
+      const r = /<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/.exec(svg)!;
+      expect([r[1], r[2], r[3], r[4]].map(Number)).toEqual([x, y, w, h]);
+    }
+  });
+
+  it("keeps the declared size in step with the viewBox", () => {
+    // `width`/`height` and the viewBox are two statements of one aspect ratio.
+    // Taking one from the exact box and the other from the rounded one makes
+    // the renderer reconcile them by scaling the letter.
+    for (const v of VARIANTS) {
+      for (const [svg, px] of [[markSvg(v, "light", 64), 64], [wordmarkSvg(v, "light", 64), 64]] as const) {
+        const [, , w, h] = /viewBox="([^"]+)"/.exec(svg)![1]!.split(" ").map(Number);
+        const dw = Number(/ width="(\d+)"/.exec(svg)![1]);
+        const dh = Number(/ height="(\d+)"/.exec(svg)![1]);
+        // One of the two is `px`; the other is that ratio, to the nearest pixel.
+        const expected = dh === px ? Math.round((px * w!) / h!) : Math.round((px * h!) / w!);
+        expect(dh === px ? dw : dh).toBe(expected);
+      }
     }
   });
 

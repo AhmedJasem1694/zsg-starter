@@ -21,12 +21,13 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   markPath,
+  markSvg,
   rightEdgeAt,
   baselineIn,
   VARIANTS,
   type Variant,
 } from "../../../../../scripts/make-vidimus-mark";
-import { textAnchor, KERNING } from "../../../../../scripts/make-vidimus-assets";
+import { textAnchor, wordmarkSvg, KERNING } from "../../../../../scripts/make-vidimus-assets";
 import { GEOMETRY, VidimusWordmark } from "../VidimusWordmark";
 import { Wordmark } from "../index";
 
@@ -186,6 +187,21 @@ describe("what the component actually renders", () => {
     const { text } = draw();
     expect(text?.getAttribute("x")).toBe(String(GEOMETRY.ANCHOR));
     expect(text?.textContent).toBe("idimus");
+  });
+
+  it("uses the same viewport as the shipped asset, to the character", () => {
+    /**
+     * The strongest form of this file's claim, and only true since the
+     * generator stopped rounding viewports to nearest: the component and the
+     * SVG in `client/public/brand` now describe the same box with the same
+     * string, rather than two roundings of one box that agreed to within a
+     * hundredth. Compared as text, because that is what both ship as.
+     */
+    const viewBoxOf = (svg: string) => /viewBox="([^"]+)"/.exec(svg)![1];
+    expect(draw().svg.getAttribute("viewBox")).toBe(viewBoxOf(wordmarkSvg(APP_VARIANT, "light")));
+    expect(draw({ variant: "mark" }).svg.getAttribute("viewBox")).toBe(
+      viewBoxOf(markSvg(APP_VARIANT, "light")),
+    );
   });
 
   it("fits the whole lockup inside the viewport", () => {

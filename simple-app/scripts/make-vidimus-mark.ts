@@ -103,7 +103,56 @@ function slant(p: Pt): Pt {
   return { x: p.x + (BASELINE - p.y) * Math.tan((SLANT_DEG * Math.PI) / 180), y: p.y };
 }
 
+/**
+ * Ink, at two decimal places. Nearest is right here and only here: a path
+ * coordinate is a point on a closed ring, and a ring has no outward. Nudging
+ * one vertex away from the centroid would not enlarge the letter, it would
+ * deform it, and on the return side of a nib ring it would thin the stroke.
+ */
 const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
+
+/**
+ * ── Viewports round outward, ink rounds to nearest ────────────────────────
+ *
+ * An SVG clips to its viewport, so the two directions are not comparable: a
+ * box rounded outward costs a hundredth of a unit of empty space, and a box
+ * rounded inward removes ink. `fmt` on a viewBox is therefore wrong half the
+ * time by construction, and was: `wordmark-none-light.svg` shipped with its
+ * right edge at 345.80 against the 345.81 the word needs. Nothing clipped,
+ * because WORD_W carries seven units of margin over the measured advance, but
+ * the test that should have caught it had a `- 0.01` tolerance absorbing
+ * exactly this, which is how a latent defect becomes a permanent one.
+ *
+ * The epsilon is there so a value already on the grid stays put: `2 * 100` is
+ * 200.00000000000003 in binary, and a bare ceil would widen it to 2.01.
+ */
+const EPS = 1e-9;
+const floor2 = (n: number) => Math.floor(n * 100 + EPS) / 100;
+const ceil2 = (n: number) => Math.ceil(n * 100 - EPS) / 100;
+const grid = (n: number) => Math.round(n * 100) / 100;
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The smallest box on the hundredth grid that contains this one.
+ *
+ * Width is taken from the rounded origin to the rounded far edge rather than
+ * by rounding `w` on its own, because rounding an origin and an extent
+ * separately can still land the far edge inside the content.
+ */
+export function outward(b: Box): Box {
+  const x = floor2(b.x);
+  const y = floor2(b.y);
+  return { x, y, w: grid(ceil2(b.x + b.w) - x), h: grid(ceil2(b.y + b.h) - y) };
+}
+
+/** A box already on the grid, as a viewBox attribute value. */
+export const viewBoxOf = (b: Box) => `${b.x} ${b.y} ${b.w} ${b.h}`;
 
 /** Signed area. Negative and positive rings cancel under nonzero fill. */
 function area(ring: Pt[]): number {
@@ -282,8 +331,11 @@ const INK = { light: "#0F2E2A", dark: "#4F8F7A" };
 
 export function markSvg(variant: Variant, ground: "light" | "dark", size?: number): string {
   const { d, box } = markPath(variant);
-  const dim = size ? ` width="${size}" height="${Math.round((size * box.h) / box.w)}"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg"${dim} viewBox="${fmt(box.x)} ${fmt(box.y)} ${fmt(box.w)} ${fmt(box.h)}" role="img" aria-label="Vidimus">
+  // Aspect from the emitted box, not the exact one, or the declared width and
+  // the viewBox disagree and the renderer scales the letter to reconcile them.
+  const vb = outward(box);
+  const dim = size ? ` width="${size}" height="${Math.round((size * vb.h) / vb.w)}"` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg"${dim} viewBox="${viewBoxOf(vb)}" role="img" aria-label="Vidimus">
   <path d="${d}" fill="${INK[ground]}" fill-rule="nonzero"/>
 </svg>`;
 }
@@ -294,8 +346,18 @@ export function faviconSvg(variant: Variant, ground: "light" | "dark", bg?: stri
   const side = Math.max(box.w, box.h) * 1.26;
   const ox = box.x - (side - box.w) / 2;
   const oy = box.y - (side - box.h) / 2;
-  const plate = bg ? `\n  <rect x="${fmt(ox)}" y="${fmt(oy)}" width="${fmt(side)}" height="${fmt(side)}" rx="${fmt(side * 0.22)}" fill="${bg}"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fmt(ox)} ${fmt(oy)} ${fmt(side)} ${fmt(side)}" role="img" aria-label="Vidimus">${plate}
+  /**
+   * Square, and still containing. Rounding the origin and the extent outward
+   * independently can leave the two sides a hundredth apart, which on a
+   * favicon plate shows up as a rounded rectangle that is not quite a square,
+   * so the larger of the two is taken for both.
+   */
+  const o = outward({ x: ox, y: oy, w: side, h: side });
+  const s = Math.max(o.w, o.h);
+  // The plate takes the viewBox's own numbers rather than its own rounding of
+  // the same quantities, or it leaves a hairline of transparent at the edges.
+  const plate = bg ? `\n  <rect x="${o.x}" y="${o.y}" width="${s}" height="${s}" rx="${fmt(s * 0.22)}" fill="${bg}"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBoxOf({ ...o, w: s, h: s })}" role="img" aria-label="Vidimus">${plate}
   <path d="${d}" fill="${INK[ground]}" fill-rule="nonzero"/>
 </svg>`;
 }

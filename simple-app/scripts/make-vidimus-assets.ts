@@ -27,7 +27,18 @@
 
 import fs from "fs";
 import path from "path";
-import { markPath, faviconSvg, markSvg, baselineIn, contrast, rightEdgeAt, VARIANTS, type Variant } from "./make-vidimus-mark";
+import {
+  markPath,
+  faviconSvg,
+  markSvg,
+  baselineIn,
+  contrast,
+  rightEdgeAt,
+  outward,
+  viewBoxOf,
+  VARIANTS,
+  type Variant,
+} from "./make-vidimus-mark";
 import { launchChrome, renderHtmlToPng, type CDP } from "./lib/cdp";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -173,14 +184,24 @@ export function textAnchor(variant: Variant): number {
 export function wordmarkSvg(variant: Variant, ground: "light" | "dark", px?: number): string {
   const { d, box } = markPath(variant);
   const base = box.y + baselineIn(variant);
-  const anchor = textAnchor(variant);
+  /**
+   * The anchor as emitted, not as computed.
+   *
+   * The viewport has to hold the word that is actually written into the file,
+   * and `fmt` can move the anchor up to half a hundredth right of the exact
+   * value `textAnchor` returns. Measuring the box against the exact number and
+   * then writing the rounded one is how the right edge came out 0.01 short of
+   * the word on every shipped wordmark.
+   */
+  const anchor = fmt(textAnchor(variant));
   // The flourish is shorter than the word on every variant, but take the wider
   // of the two rather than assume it: an SVG clips to its viewport.
-  const w = Math.max(box.x + box.w, anchor + WORD_W) - box.x;
-  const dim = px ? ` width="${Math.round((px * w) / box.h)}" height="${px}"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg"${dim} viewBox="${fmt(box.x)} ${fmt(box.y)} ${fmt(w)} ${fmt(box.h)}" role="img" aria-label="Vidimus">
+  const right = Math.max(box.x + box.w, Number(anchor) + WORD_W);
+  const vb = outward({ ...box, w: right - box.x });
+  const dim = px ? ` width="${Math.round((px * vb.w) / vb.h)}" height="${px}"` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg"${dim} viewBox="${viewBoxOf(vb)}" role="img" aria-label="Vidimus">
   <path d="${d}" fill="${G[ground].ink}" fill-rule="nonzero"/>
-  <text x="${fmt(anchor)}" y="${base}" fill="${G[ground].text}"
+  <text x="${anchor}" y="${base}" fill="${G[ground].text}"
     style="font-family:'Fraunces',Georgia,serif;font-size:${TYPE_SIZE}px;font-weight:500;letter-spacing:${TRACKING}">idimus</text>
 </svg>`;
 }
