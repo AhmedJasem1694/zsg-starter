@@ -567,6 +567,34 @@ describe("the roles the legal brand cannot move", () => {
     expect(copied).toEqual([]);
   });
 
+  it("keeps apart on one brand what the other brand keeps apart", () => {
+    /**
+     * A role is a distinction, and a brand that answers two of them with one
+     * colour has lost the distinction rather than expressed it.
+     *
+     * Five pairs did exactly that on the way in: --surface-card and --doc-page
+     * both came out as the panel colour, so a contract stopped reading as paper
+     * and started reading as another card; --line and --doc-rule both came out
+     * as the application hairline; and --info-edge and --info-edge-wash, two
+     * steps apart on Zane, were the same green.
+     *
+     * The reverse direction is not checked, because it is legitimate: Zane
+     * answers four different roles with #64748B and always has.
+     */
+    const [zane, vidimus] = [base("zane"), base("vidimus")];
+    const roles = Object.keys(ZANE_LITERALS);
+    const collapsed: string[] = [];
+    for (let i = 0; i < roles.length; i++) {
+      for (let j = i + 1; j < roles.length; j++) {
+        const [a, b] = [roles[i]!, roles[j]!];
+        if (zane[a] !== zane[b] && vidimus[a] === vidimus[b]) {
+          collapsed.push(`${a} and ${b} are both ${vidimus[a]} on Vidimus, ${zane[a]} and ${zane[b]} on Zane`);
+        }
+      }
+    }
+    expect(collapsed).toEqual([]);
+  });
+
   it("declares all four risk bands wherever it declares any", () => {
     // The same rule as the severity palette, for the same reason: red and amber
     // only is how neutral ended up falling through to the other brand.

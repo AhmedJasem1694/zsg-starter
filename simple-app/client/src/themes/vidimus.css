@@ -361,7 +361,7 @@ html.theme-vidimus {
   --suggest-ink:         #2F6B62;     /* the label on a proposed rule */
   --suggest-ink-rgb:         47 107 98;
   --suggest-deep:        #0F2E2A;     /* the same label on its own tint */
-  --suggest-light:       #8FD3BA;     /* a step up, for a dark ground */
+  --suggest-light:       #A7DCC8;     /* a step up, for a dark ground */
   --suggest-tint:        #E2EDE7;     /* the ground a proposal sits on */
   --suggest-tint-strong: #D6E6DE;     /* the same ground, one step in */
   --suggest-border:      #BFD8CD;     /* its border */
@@ -374,7 +374,7 @@ html.theme-vidimus {
   --info-wash-deep: #EFF4F0;     /* a second pale informational ground */
   --info-edge:      #CBDED4;     /* the border on an informational block */
   --info-edge-soft: #D8E7DF;     /* the same border, softer */
-  --info-edge-wash:      #CBDED4;   /* the border on the palest informational ground */
+  --info-edge-wash:      #BDD4C8;   /* the border on the palest informational ground */
   --info-edge-soft-rgb: 216 231 223;
   --info-surface:   #20302C;     /* an informational panel on a dark page */
   --info-border:    #2C4A42;     /* its border */
@@ -382,9 +382,9 @@ html.theme-vidimus {
   /* ── The document pane ───────────────────────────────────────────────────
      The contract itself. Warm rather than cool on both brands, because a
      document is paper and the rest of the interface is a screen. */
-  --doc-page:      #FBF7F0;     /* the document's ground */
+  --doc-page:      #FDFBF6;     /* the document's ground */
   --doc-header:    #F2EADC;     /* the strip above it */
-  --doc-rule:      #E3D9C9;     /* its hairline */
+  --doc-rule:      #DDD0BA;     /* its hairline */
   --doc-highlight: #F7EDDC;     /* the clause being read */
   --doc-divider:   #EFE2CC;     /* the rule between two documents in a list */
 
