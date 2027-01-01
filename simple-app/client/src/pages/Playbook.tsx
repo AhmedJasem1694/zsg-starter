@@ -86,13 +86,13 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
           <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-muted-foreground shrink-0">
             {outcome && outcome.total > 0 ? (
               <>
-                <span className="text-foreground bg-[#E7F6EE] border border-[#E7F6EE] px-1.5 py-0.5 rounded-full">
+                <span className="text-foreground bg-severity-green-surface border border-severity-green-surface px-1.5 py-0.5 rounded-full">
                   Preferred {Math.round((outcome.greenCount / outcome.total) * 100)}%
                 </span>
-                <span className="text-foreground bg-[#FAEEDA] border border-[#FAEEDA] px-1.5 py-0.5 rounded-full">
+                <span className="text-foreground bg-severity-amber-surface border border-severity-amber-surface px-1.5 py-0.5 rounded-full">
                   Fallback {Math.round((outcome.amberCount / outcome.total) * 100)}%
                 </span>
-                <span className="text-foreground bg-[#FCEBEB] border border-[#FCEBEB] px-1.5 py-0.5 rounded-full">
+                <span className="text-foreground bg-severity-red-surface border border-severity-red-surface px-1.5 py-0.5 rounded-full">
                   Below fallback {Math.round((outcome.redCount / outcome.total) * 100)}%
                 </span>
               </>
@@ -121,9 +121,9 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
               <div className="flex flex-wrap gap-3">
                 {[
                   { label: "Reviewed",   val: outcome.total,     color: "" },
-                  { label: "RED",        val: outcome.redCount,   color: "text-[#A32D2D]" },
-                  { label: "AMBER",      val: outcome.amberCount, color: "text-[#854F0B]" },
-                  { label: "GREEN",      val: outcome.greenCount, color: "text-[#1B7A4B]" },
+                  { label: "RED",        val: outcome.redCount,   color: "text-severity-red" },
+                  { label: "AMBER",      val: outcome.amberCount, color: "text-severity-amber" },
+                  { label: "GREEN",      val: outcome.greenCount, color: "text-severity-green" },
                   { label: "Accepted",   val: outcome.accepted,   color: "text-foreground" },
                   { label: "Escalated",  val: outcome.escalated,  color: "text-accent-ink" },
                 ].map(({ label, val, color }) => val > 0 ? (
@@ -134,7 +134,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
                 ) : null)}
               </div>
               {outcome.accepted > 0 && outcome.redCount > 0 && (
-                <p className="text-xs text-[#854F0B]">
+                <p className="text-xs text-severity-amber">
                   You accepted {outcome.accepted} clause{outcome.accepted > 1 ? "s" : ""} that {BRAND} flagged as red.
                   Consider reviewing your position below.
                 </p>
@@ -153,7 +153,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
             const firstFiveWords = (rule.preferredPosition ?? CLAUSE_LABELS[rule.clauseCategory as ClauseCategory] ?? rule.clauseCategory)
               .split(" ").slice(0, 5).join(" ");
             return (
-              <div className="rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] px-4 py-3">
+              <div className="rounded-lg bg-surface-card border border-line px-4 py-3">
                 <div className="flex items-center gap-6 text-xs">
                   <div>
                     <span className="text-muted-foreground">Written position: </span>
@@ -161,15 +161,15 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
                   </div>
                   <div>
                     <span className="text-muted-foreground">Avg signed: </span>
-                    <span className={avgSigned === "preferred" ? "text-[#1B7A4B] font-semibold" : "text-[#A32D2D] font-semibold"}>
+                    <span className={avgSigned === "preferred" ? "text-severity-green font-semibold" : "text-severity-red font-semibold"}>
                       {avgSigned === "preferred" ? "Preferred position" : avgSigned === "fallback" ? "Fallback" : "Below fallback"}
                     </span>
                   </div>
                   {avgSigned !== "preferred" && (
-                    <span className="text-[10px] bg-[#FCEBEB] text-foreground border border-[#FCEBEB] rounded px-2 py-0.5">Drifting below preferred</span>
+                    <span className="text-[10px] bg-severity-red-surface text-foreground border border-severity-red-surface rounded px-2 py-0.5">Drifting below preferred</span>
                   )}
                   {avgSigned === "preferred" && (
-                    <span className="text-[10px] bg-[#E7F6EE] text-foreground border border-[#E7F6EE] rounded px-2 py-0.5">Tracking to preferred</span>
+                    <span className="text-[10px] bg-severity-green-surface text-foreground border border-severity-green-surface rounded px-2 py-0.5">Tracking to preferred</span>
                   )}
                 </div>
               </div>
@@ -179,7 +179,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
           {/* Feature 39 - Generate suggested position */}
           <div className="flex items-center gap-3">
             <button
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#C7D2FE] bg-[#EEF2FF] text-foreground hover:bg-[#C7D2FE] transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-suggest-border bg-suggest-tint text-foreground hover:bg-suggest-border transition-colors disabled:opacity-50"
               onClick={() => void handleGenerateSuggestion()}
               disabled={suggestionLoading}
             >
@@ -191,13 +191,13 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
 
           {/* Suggestion panel */}
           {showSuggestion && suggestion && (
-            <div className="rounded-xl border border-[#C7D2FE] bg-[#FFFFFF] p-4 space-y-3">
+            <div className="rounded-xl border border-suggest-border bg-surface-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles size={12} className="text-info-ink" />
                   <span className="text-xs font-semibold text-foreground">Suggested starting position</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground bg-[#EEF2FF] border border-[#C7D2FE] rounded px-2 py-0.5">
+                <span className="text-[10px] text-muted-foreground bg-suggest-tint border border-suggest-border rounded px-2 py-0.5">
                   AI-generated. Review before saving.
                 </span>
               </div>
@@ -208,7 +208,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
               ].map(({ label, value }) => (
                 <div key={label} className="space-y-1">
                   <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{label}</div>
-                  <div className="text-xs text-foreground leading-relaxed font-mono bg-[#EEF2FF] rounded-lg px-3 py-2">{value}</div>
+                  <div className="text-xs text-foreground leading-relaxed font-mono bg-suggest-tint rounded-lg px-3 py-2">{value}</div>
                 </div>
               ))}
               <div className="flex gap-2 pt-1">
@@ -259,7 +259,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
 
           {/* CHANGE 2, Counterparty intelligence, gated by the counterpartyIntelligence tier flag */}
           {cpIntelEnabled && (
-          <div className="rounded-lg bg-[#FFFFFF] border border-[#E6F1FB] rounded-lg p-3">
+          <div className="rounded-lg bg-surface-card border border-info-tint rounded-lg p-3">
             <button
               className="flex items-center justify-between w-full text-left"
               onClick={() => setCpOpen(!cpOpen)}
@@ -289,7 +289,7 @@ function RuleCard({ rule, outcome, counterpartyEntries, cpIntelEnabled }: { rule
           )}
 
           <div className="flex justify-end gap-2 pt-1">
-            {saved && <span className="text-xs text-[#1B7A4B] flex items-center gap-1">✓ Saved</span>}
+            {saved && <span className="text-xs text-severity-green flex items-center gap-1">✓ Saved</span>}
             <button
               className="btn-primary gap-2 text-sm"
               onClick={() => mut.mutate()}
@@ -361,7 +361,7 @@ function AddClausePanel({ workflowType, onSaved, startOpen }: { workflowType?: s
   if (!open) {
     return (
       <button
-        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground border border-dashed border-border hover:border-[#64748B] rounded-xl px-5 py-4 w-full transition-colors"
+        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground border border-dashed border-border hover:border-label-ink rounded-xl px-5 py-4 w-full transition-colors"
         onClick={() => setOpen(true)}
       >
         <Plus size={15} className="shrink-0" />
@@ -371,11 +371,11 @@ function AddClausePanel({ workflowType, onSaved, startOpen }: { workflowType?: s
   }
 
   return (
-    <div className="card border-[#C7D2FE] overflow-hidden" style={{ background: "#FFFFFF" }}>
-      <div className="px-5 py-4 border-b border-[#C7D2FE] flex items-center justify-between">
+    <div className="card border-suggest-border overflow-hidden" style={{ background: "var(--surface-card)" }}>
+      <div className="px-5 py-4 border-b border-suggest-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Plus size={14} className="text-info-ink" />
-          <span className="text-sm font-semibold text-[#6D28D9]">Add clause position</span>
+          <span className="text-sm font-semibold text-suggest">Add clause position</span>
         </div>
         <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
           <X size={15} />
@@ -395,7 +395,7 @@ function AddClausePanel({ workflowType, onSaved, startOpen }: { workflowType?: s
               onChange={(e) => setClauseCategory(e.target.value)}
             />
             <button
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#C7D2FE] bg-[#EEF2FF] text-foreground hover:bg-[#C7D2FE] transition-colors disabled:opacity-50 shrink-0"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-suggest-border bg-suggest-tint text-foreground hover:bg-suggest-border transition-colors disabled:opacity-50 shrink-0"
               onClick={() => void handleGenerate()}
               disabled={generating || !clauseCategory.trim()}
             >
@@ -439,8 +439,8 @@ function AddClausePanel({ workflowType, onSaved, startOpen }: { workflowType?: s
           </select>
         </div>
 
-        <div className="flex items-center gap-3 pt-1 border-t border-[#C7D2FE]">
-          {saved && <span className="text-xs text-[#1B7A4B] flex items-center gap-1">✓ Clause added to playbook</span>}
+        <div className="flex items-center gap-3 pt-1 border-t border-suggest-border">
+          {saved && <span className="text-xs text-severity-green flex items-center gap-1">✓ Clause added to playbook</span>}
           <div className="ml-auto flex gap-2">
             <button className="btn-ghost text-xs px-3 py-1.5" onClick={() => setOpen(false)}>Cancel</button>
             <button
@@ -476,14 +476,14 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
     <div className="space-y-6">
       {/* Drift alert */}
       {drifted.length > 0 && (
-        <div className="card border-[#FAEEDA] bg-[#FAEEDA] p-4 space-y-2">
-          <div className="text-sm font-semibold text-[#854F0B]">Negotiation drift detected</div>
-          <p className="text-xs text-[#854F0B] opacity-80">
+        <div className="card border-severity-amber-surface bg-severity-amber-surface p-4 space-y-2">
+          <div className="text-sm font-semibold text-severity-amber">Negotiation drift detected</div>
+          <p className="text-xs text-severity-amber opacity-80">
             These clause types have been accepted even when {BRAND} flagged them as red. Your team may be drifting from the playbook position.
           </p>
           <div className="flex flex-wrap gap-2 mt-1">
             {drifted.map((o) => (
-              <span key={o.clauseCategory} className="text-xs bg-[#FAEEDA] border border-[#FAEEDA] text-foreground px-2 py-0.5 rounded-full">
+              <span key={o.clauseCategory} className="text-xs bg-severity-amber-surface border border-severity-amber-surface text-foreground px-2 py-0.5 rounded-full">
                 {CLAUSE_LABELS[o.clauseCategory as ClauseCategory] ?? o.clauseCategory.replace(/_/g, " ")}
                 {" "}({o.accepted}×)
               </span>
@@ -498,8 +498,8 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
           <div className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">
             <span>Clause</span>
             <span className="text-center">Reviews</span>
-            <span className="text-center text-[#A32D2D]">Red</span>
-            <span className="text-center text-[#1B7A4B]">Accepted</span>
+            <span className="text-center text-severity-red">Red</span>
+            <span className="text-center text-severity-green">Accepted</span>
             <span className="text-center text-accent-ink">Escalated</span>
           </div>
         </div>
@@ -508,13 +508,13 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
             <div
               key={o.clauseCategory}
               className={`grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 items-center px-5 py-3 text-sm
-                ${o.accepted > 0 && o.redCount > 0 ? "bg-[#FAEEDA]" : ""}`}
+                ${o.accepted > 0 && o.redCount > 0 ? "bg-severity-amber-surface" : ""}`}
             >
               <span className="font-medium text-sm">
                 {CLAUSE_LABELS[o.clauseCategory as ClauseCategory] ?? o.clauseCategory.replace(/_/g, " ")}
               </span>
               <span className="text-center text-muted-foreground text-xs w-12">{o.total}</span>
-              <span className={`text-center text-xs w-12 ${o.redCount > 0 ? "text-[#A32D2D] font-semibold" : "text-muted-foreground"}`}>
+              <span className={`text-center text-xs w-12 ${o.redCount > 0 ? "text-severity-red font-semibold" : "text-muted-foreground"}`}>
                 {o.redCount || "-"}
               </span>
               <span className={`text-center text-xs w-16 ${o.accepted > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
@@ -530,9 +530,9 @@ function OutcomesView({ outcomes }: { outcomes: ClauseOutcome[] }) {
 
       {/* Clean streak */}
       {clean.length > 0 && (
-        <div className="card border-[#E7F6EE] bg-[#E7F6EE] p-4">
-          <div className="text-sm font-semibold text-[#1B7A4B] mb-1">Playbook holding strong</div>
-          <p className="text-xs text-[#1B7A4B] opacity-80">
+        <div className="card border-severity-green-surface bg-severity-green-surface p-4">
+          <div className="text-sm font-semibold text-severity-green mb-1">Playbook holding strong</div>
+          <p className="text-xs text-severity-green opacity-80">
             {clean.length} clause type{clean.length > 1 ? "s" : ""} ({clean.map((o) => CLAUSE_LABELS[o.clauseCategory as ClauseCategory] ?? o.clauseCategory.replace(/_/g, " ")).join(", ")}) have been consistently green.
           </p>
         </div>
@@ -578,11 +578,11 @@ function DriftSuggestionsView({
 
   return (
     <div className="space-y-4">
-      <div className="card border-[#FAEEDA] bg-[#FAEEDA] p-4 flex gap-3">
-        <AlertOctagon size={15} className="text-[#854F0B] shrink-0 mt-0.5" />
+      <div className="card border-severity-amber-surface bg-severity-amber-surface p-4 flex gap-3">
+        <AlertOctagon size={15} className="text-severity-amber shrink-0 mt-0.5" />
         <div>
-          <div className="text-sm font-semibold text-[#854F0B]">Playbook drift detected</div>
-          <p className="text-xs text-[#854F0B]/80 mt-0.5">
+          <div className="text-sm font-semibold text-severity-amber">Playbook drift detected</div>
+          <p className="text-xs text-severity-amber/80 mt-0.5">
             {BRAND} has detected {suggestions.length} clause{suggestions.length !== 1 ? "s" : ""} where your team consistently accepts below the playbook red line.
             Review and apply the suggested updates below.
           </p>
@@ -608,8 +608,8 @@ function DriftSuggestionsView({
               <div className="flex items-center gap-2">
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                   sug.driftPct >= 75
-                    ? "text-[#A32D2D] bg-red-500/10 border-red-500/30"
-                    : "text-[#854F0B] bg-amber-500/10 border-amber-500/30"
+                    ? "text-severity-red bg-red-500/10 border-red-500/30"
+                    : "text-severity-amber bg-amber-500/10 border-amber-500/30"
                 }`}>
                   {sug.driftPct}% drift
                 </span>
@@ -630,21 +630,21 @@ function DriftSuggestionsView({
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-widest text-[#A32D2D]">Suggested red line</div>
+                  <div className="text-[10px] font-semibold uppercase tracking-widest text-severity-red">Suggested red line</div>
                   <div className="text-xs bg-card border border-border rounded-lg px-3 py-2 font-mono leading-relaxed text-foreground/80">
                     {sug.updatedRedLine}
                   </div>
                 </div>
               </div>
 
-              <div className="text-[11px] text-[#854F0B] flex items-start gap-1.5">
+              <div className="text-[11px] text-severity-amber flex items-start gap-1.5">
                 <AlertOctagon size={11} className="shrink-0 mt-0.5" />
                 {sug.recommendation}
               </div>
 
               <div className="flex gap-2 pt-1 border-t border-border/50">
                 {isApplied ? (
-                  <div className="flex items-center gap-1.5 text-xs text-[#1B7A4B]">
+                  <div className="flex items-center gap-1.5 text-xs text-severity-green">
                     <CheckCircle size={12} />
                     Applied - open the clause below to review and save.
                   </div>
@@ -742,15 +742,15 @@ function PendingRulesView() {
           {pendingRules.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <AlertTriangle size={13} className="text-[#854F0B]" />
+                <AlertTriangle size={13} className="text-severity-amber" />
                 <span className="text-sm font-semibold">{pendingRules.length} pending rule{pendingRules.length !== 1 ? "s" : ""} - awaiting GC approval</span>
               </div>
               {pendingRules.map((rule) => (
-                <div key={rule.id} className="card overflow-hidden border-l-4 border-l-[#FAEEDA]">
+                <div key={rule.id} className="card overflow-hidden border-l-4 border-l-severity-amber-surface">
                   <div className="px-5 py-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="text-xs font-semibold text-[#854F0B] uppercase tracking-wide">
+                        <div className="text-xs font-semibold text-severity-amber uppercase tracking-wide">
                           {CLAUSE_LABELS[rule.clauseCategory as ClauseCategory] ?? rule.clauseCategory.replace(/_/g, " ")}
                         </div>
                         <div className="text-[11px] text-muted-foreground mt-0.5">
@@ -759,7 +759,7 @@ function PendingRulesView() {
                             : `Same override ${rule.evidenceCount} time${rule.evidenceCount !== 1 ? "s" : ""}`}
                         </div>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded border border-[#FAEEDA] bg-[#FAEEDA] text-foreground shrink-0">
+                      <span className="text-[10px] px-2 py-0.5 rounded border border-severity-amber-surface bg-severity-amber-surface text-foreground shrink-0">
                         {rule.generatedFrom === "OUTCOME_PATTERN" ? "Outcome pattern" : "Override pattern"}
                       </span>
                     </div>
@@ -767,13 +767,13 @@ function PendingRulesView() {
                     {/* Rule text (editable) */}
                     {editingId === rule.id ? (
                       <textarea
-                        className="w-full rounded-lg border border-accent-ink bg-[#FFFFFF] px-3 py-2.5 text-sm text-foreground focus:outline-none min-h-[80px] resize-y"
+                        className="w-full rounded-lg border border-accent-ink bg-surface-card px-3 py-2.5 text-sm text-foreground focus:outline-none min-h-[80px] resize-y"
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                       />
                     ) : (
                       <div
-                        className="text-sm text-foreground leading-relaxed px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] cursor-pointer hover:border-accent-ink transition-colors"
+                        className="text-sm text-foreground leading-relaxed px-3 py-2.5 rounded-lg border border-line bg-surface-card cursor-pointer hover:border-accent-ink transition-colors"
                         onClick={() => startEdit(rule)}
                         title="Click to edit"
                       >
@@ -783,7 +783,7 @@ function PendingRulesView() {
 
                     {/* Risk assessment */}
                     {rule.riskAssessment && (
-                      <div className="text-xs text-muted-foreground italic border-l-2 border-[#FAEEDA] pl-3">
+                      <div className="text-xs text-muted-foreground italic border-l-2 border-severity-amber-surface pl-3">
                         {rule.riskAssessment}
                       </div>
                     )}
@@ -793,14 +793,14 @@ function PendingRulesView() {
                       {editingId === rule.id ? (
                         <>
                           <button
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-[#E7F6EE] border border-[#E7F6EE] text-foreground hover:bg-[#E7F6EE] transition-colors"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-severity-green-surface border border-severity-green-surface text-foreground hover:bg-severity-green-surface transition-colors"
                             onClick={() => void approveWithEdit(rule.id)}
                             disabled={approveMut.isPending}
                           >
                             <CheckCircle size={11} /> Approve with edits
                           </button>
                           <button
-                            className="text-xs px-3 py-1.5 rounded-md border border-[#E2E8F0] text-muted-foreground hover:border-[#64748B] transition-colors"
+                            className="text-xs px-3 py-1.5 rounded-md border border-line text-muted-foreground hover:border-label-ink transition-colors"
                             onClick={() => void saveEdit(rule.id)}
                           >
                             Save only
@@ -815,20 +815,20 @@ function PendingRulesView() {
                       ) : (
                         <>
                           <button
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-[#E7F6EE] border border-[#E7F6EE] text-[#1B7A4B] hover:bg-[#E7F6EE] transition-colors disabled:opacity-50"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-severity-green-surface border border-severity-green-surface text-severity-green hover:bg-severity-green-surface transition-colors disabled:opacity-50"
                             onClick={() => approveMut.mutate(rule.id)}
                             disabled={approveMut.isPending}
                           >
                             <CheckCircle size={11} /> Approve
                           </button>
                           <button
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#E2E8F0] text-muted-foreground hover:border-accent-ink hover:text-accent-ink transition-colors"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-line text-muted-foreground hover:border-accent-ink hover:text-accent-ink transition-colors"
                             onClick={() => startEdit(rule)}
                           >
                             Edit & approve
                           </button>
                           <button
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#FCEBEB] text-[#A32D2D] hover:bg-[#FCEBEB] transition-colors disabled:opacity-50"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-severity-red-surface text-severity-red hover:bg-severity-red-surface transition-colors disabled:opacity-50"
                             onClick={() => rejectMut.mutate(rule.id)}
                             disabled={rejectMut.isPending}
                           >
@@ -847,15 +847,15 @@ function PendingRulesView() {
           {activeRules.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Shield size={13} className="text-[#1B7A4B]" />
-                <span className="text-sm font-semibold text-[#1B7A4B]">{activeRules.length} active rule{activeRules.length !== 1 ? "s" : ""}</span>
+                <Shield size={13} className="text-severity-green" />
+                <span className="text-sm font-semibold text-severity-green">{activeRules.length} active rule{activeRules.length !== 1 ? "s" : ""}</span>
               </div>
               {activeRules.map((rule) => (
-                <div key={rule.id} className="card px-4 py-3 border-l-4 border-l-[#E7F6EE]">
+                <div key={rule.id} className="card px-4 py-3 border-l-4 border-l-severity-green-surface">
                   <div className="flex items-start gap-3">
-                    <CheckCircle size={13} className="text-[#1B7A4B] shrink-0 mt-0.5" />
+                    <CheckCircle size={13} className="text-severity-green shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-semibold text-[#1B7A4B]">
+                      <div className="text-xs font-semibold text-severity-green">
                         {CLAUSE_LABELS[rule.clauseCategory as ClauseCategory] ?? rule.clauseCategory.replace(/_/g, " ")}
                       </div>
                       <p className="text-xs text-foreground/70 mt-0.5">{rule.editedRuleText || rule.ruleText}</p>
@@ -922,7 +922,7 @@ function ExtendedOutcomesView({ outcomes, extendedOutcomes, reviewsAnalysed }: {
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-[#E2E8F0] text-left text-muted-foreground">
+            <tr className="border-b border-line text-left text-muted-foreground">
               <th className="pb-2 pr-4 font-medium">Clause</th>
               <th className="pb-2 px-3 font-medium text-center">Reviews</th>
               <th className="pb-2 px-3 font-medium text-center">Red</th>
@@ -930,16 +930,16 @@ function ExtendedOutcomesView({ outcomes, extendedOutcomes, reviewsAnalysed }: {
               <th className="pb-2 px-3 font-medium text-center">Avg signed</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E2E8F0]/50">
+          <tbody className="divide-y divide-line/50">
             {merged.map((o) => {
               const ext = extMap.get(o.clauseCategory);
               const avgSigned = ext?.avgSignedOutcome ?? "UNKNOWN";
               const belowFallbackRate = ext?.belowFallbackRate ?? 0;
 
               const avgColor =
-                avgSigned === "BELOW_FALLBACK" ? "text-[#A32D2D]" :
-                avgSigned === "FALLBACK" ? "text-[#854F0B]" :
-                avgSigned === "PREFERRED" ? "text-[#1B7A4B]" :
+                avgSigned === "BELOW_FALLBACK" ? "text-severity-red" :
+                avgSigned === "FALLBACK" ? "text-severity-amber" :
+                avgSigned === "PREFERRED" ? "text-severity-green" :
                 "text-muted-foreground";
 
               return (
@@ -949,17 +949,17 @@ function ExtendedOutcomesView({ outcomes, extendedOutcomes, reviewsAnalysed }: {
                   </td>
                   <td className="py-2.5 px-3 text-center text-muted-foreground">{o.total}</td>
                   <td className="py-2.5 px-3 text-center">
-                    {o.redCount > 0 ? <span className="text-[#A32D2D]">{o.redCount}</span> : <span className="text-muted-foreground">-</span>}
+                    {o.redCount > 0 ? <span className="text-severity-red">{o.redCount}</span> : <span className="text-muted-foreground">-</span>}
                   </td>
                   <td className="py-2.5 px-3 text-center">
-                    {o.accepted > 0 ? <span className="text-[#854F0B]">{o.accepted}</span> : <span className="text-muted-foreground">-</span>}
+                    {o.accepted > 0 ? <span className="text-severity-amber">{o.accepted}</span> : <span className="text-muted-foreground">-</span>}
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     {avgSigned !== "UNKNOWN" ? (
                       <div className="flex flex-col items-center gap-0.5">
                         <span className={`font-medium ${avgColor}`}>{avgSigned.replace(/_/g, " ")}</span>
                         {belowFallbackRate > 0 && (
-                          <span className="text-[10px] text-[#A32D2D]/60">{belowFallbackRate}% below fallback</span>
+                          <span className="text-[10px] text-severity-red/60">{belowFallbackRate}% below fallback</span>
                         )}
                       </div>
                     ) : (
@@ -1112,7 +1112,7 @@ export default function Playbook() {
         </div>
 
         {/* L3 synthesis: what the company's own data actually says */}
-        <div className="card border-[#DBEAFE]/40 bg-[#FFFFFF] p-4 space-y-3">
+        <div className="card border-info-edge-soft/40 bg-surface-card p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
               <Brain size={15} className="text-accent-ink" />
@@ -1121,7 +1121,7 @@ export default function Playbook() {
             <button
               onClick={() => synthGen.mutate()}
               disabled={synthGen.isPending}
-              className="shrink-0 inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border border-border hover:border-[#CBD5E1] text-muted-foreground transition-colors disabled:opacity-50"
+              className="shrink-0 inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border border-border hover:border-line-strong text-muted-foreground transition-colors disabled:opacity-50"
             >
               {synthGen.isPending ? <Loader2 size={12} className="animate-spin" /> : <Brain size={12} />}
               {synthGen.isPending ? "Synthesising…" : "Regenerate"}
@@ -1159,7 +1159,7 @@ export default function Playbook() {
               {healthPct !== null ? (
                 <>
                   <div>
-                    <div className={`text-2xl font-bold ${healthPct >= 70 ? "text-[#1B7A4B]" : healthPct >= 40 ? "text-[#854F0B]" : "text-[#A32D2D]"}`}>{healthPct}%</div>
+                    <div className={`text-2xl font-bold ${healthPct >= 70 ? "text-severity-green" : healthPct >= 40 ? "text-severity-amber" : "text-severity-red"}`}>{healthPct}%</div>
                     <div className="text-xs text-muted-foreground mt-0.5">Playbook Health</div>
                   </div>
                   <div className="text-sm">
@@ -1214,7 +1214,7 @@ export default function Playbook() {
             <Shield size={14} />
             Pending Rules
             {pendingRulesCount > 0 && (
-              <span className="ml-1 text-[10px] bg-[#FAEEDA] text-foreground rounded-full px-1.5 py-0.5">
+              <span className="ml-1 text-[10px] bg-severity-amber-surface text-foreground rounded-full px-1.5 py-0.5">
                 {pendingRulesCount}
               </span>
             )}
@@ -1263,7 +1263,7 @@ export default function Playbook() {
             <div className="space-y-3">
               {/* Key positions callout - 3 most critical clauses for commercial contracts */}
               {rules.some((r) => KEY_CLAUSE_CATEGORIES.includes(r.clauseCategory as typeof KEY_CLAUSE_CATEGORIES[number])) && (
-                <div className="rounded-xl border border-[#E6F1FB] p-4 space-y-3" style={{ background: "#FFFFFF" }}>
+                <div className="rounded-xl border border-info-tint p-4 space-y-3" style={{ background: "var(--surface-card)" }}>
                   <div className="flex items-center gap-2">
                     <Star size={13} className="text-accent-ink" />
                     <span className="text-xs font-semibold text-accent-ink">Key positions</span>
@@ -1273,7 +1273,7 @@ export default function Playbook() {
                     {rules
                       .filter((r) => KEY_CLAUSE_CATEGORIES.includes(r.clauseCategory as typeof KEY_CLAUSE_CATEGORIES[number]))
                       .map((rule) => (
-                        <div key={rule.id} className="rounded-lg border border-[#E6F1FB] bg-[#FFFFFF] px-3 py-3 space-y-2">
+                        <div key={rule.id} className="rounded-lg border border-info-tint bg-surface-card px-3 py-3 space-y-2">
                           <div className="text-xs font-semibold text-foreground">
                             {CLAUSE_LABELS[rule.clauseCategory as ClauseCategory] ?? rule.clauseCategory.replace(/_/g, " ")}
                           </div>
@@ -1286,7 +1286,7 @@ export default function Playbook() {
                           )}
                           {rule.hardRedLine && (
                             <div className="flex items-center gap-1 text-[10px] text-foreground/80">
-                              <div className="w-1 h-1 rounded-full bg-[#A32D2D] shrink-0" />
+                              <div className="w-1 h-1 rounded-full bg-severity-red shrink-0" />
                               Red line set
                             </div>
                           )}
@@ -1367,8 +1367,8 @@ export default function Playbook() {
       {/* CHANGE 5, Briefing modal */}
       {showBriefing && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setShowBriefing(false)}>
-          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl max-w-2xl w-full max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0]">
+          <div className="bg-surface-card border border-line rounded-xl max-w-2xl w-full max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
               <span className="font-semibold">New Hire Legal Briefing</span>
               <div className="flex items-center gap-2">
                 <button onClick={() => { void navigator.clipboard.writeText(briefingText); }} className="btn-secondary text-xs px-3 py-1.5">Copy</button>

@@ -46,8 +46,8 @@ export default function DocumentPane({
   }, [activeBlockId]);
 
   return (
-    <div className="rounded-xl border border-[#E7E2D8] bg-[#FBFAF7] flex flex-col overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
-      <div className="px-4 py-2.5 border-b border-[#E7E2D8] flex items-center gap-2 shrink-0 bg-[#F5F2EA]">
+    <div className="rounded-xl border border-doc-rule bg-doc-page flex flex-col overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+      <div className="px-4 py-2.5 border-b border-doc-rule flex items-center gap-2 shrink-0 bg-doc-header">
         <FileText size={13} className="text-label-ink" />
         <span className="text-xs font-semibold text-title-ink">Document</span>
         {data?.source === "clauses" && (
@@ -62,7 +62,7 @@ export default function DocumentPane({
           </div>
         )}
         {isError && (
-          <div className="py-16 text-center text-sm text-[#A32D2D]">The document text could not be loaded.</div>
+          <div className="py-16 text-center text-sm text-severity-red">The document text could not be loaded.</div>
         )}
         {!isLoading && !isError && blocks.length === 0 && (
           <div className="py-16 text-center text-sm text-label-ink">
@@ -76,7 +76,7 @@ export default function DocumentPane({
               key={b.id}
               ref={(el) => { if (el) blockRefs.current.set(b.id, el); else blockRefs.current.delete(b.id); }}
               className={`text-[13px] leading-relaxed whitespace-pre-wrap mb-3 rounded-md px-2 py-1.5 transition-colors -mx-2 ${
-                active ? "bg-[#FDF3D6] text-title-ink" : "text-[#1E293B]"
+                active ? "bg-doc-highlight text-title-ink" : "text-rule-deep"
               }`}
               style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >

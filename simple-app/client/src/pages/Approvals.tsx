@@ -37,10 +37,10 @@ function PendingRow({ a }: { a: ApprovalListItem }) {
   return (
     <Link
       to={`/app/legal/approvals/${a.id}`}
-      className="flex items-center gap-4 px-5 py-4 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-sm hover:border-[#94A3B8] transition-colors group"
+      className="flex items-center gap-4 px-5 py-4 rounded-xl border border-line bg-surface-card shadow-sm hover:border-line-strongest transition-colors group"
     >
       <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
-        <Clock size={14} className="text-[#854F0B]" />
+        <Clock size={14} className="text-severity-amber" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
@@ -52,7 +52,7 @@ function PendingRow({ a }: { a: ApprovalListItem }) {
         </div>
         <div className="text-xs text-label-ink mt-0.5 truncate">{a.reason || "Routed for approval"}</div>
       </div>
-      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[#EEF2FF] text-[#3730A3] shrink-0">
+      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-suggest-tint text-suggest-deep shrink-0">
         {roleLabel(a.routedToRole)}
       </span>
       <span className="text-xs font-semibold text-title-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
@@ -67,11 +67,11 @@ function ResolvedRow({ a }: { a: ApprovalListItem }) {
   return (
     <Link
       to={`/app/legal/approvals/${a.id}`}
-      className="flex items-center gap-4 px-5 py-3 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] hover:bg-[#F8FAFC] transition-colors"
+      className="flex items-center gap-4 px-5 py-3 rounded-lg border border-line bg-surface-card hover:bg-surface-page transition-colors"
     >
       {approved
-        ? <CheckCircle size={14} className="text-[#1B7A4B] shrink-0" />
-        : <XCircle size={14} className="text-[#A32D2D] shrink-0" />}
+        ? <CheckCircle size={14} className="text-severity-green shrink-0" />
+        : <XCircle size={14} className="text-severity-red shrink-0" />}
       <div className="flex-1 min-w-0 flex items-baseline gap-2">
         <span className="text-sm font-medium text-title-ink truncate">{a.counterpartyName || a.documentName}</span>
         <span className="text-xs text-label-ink truncate">
@@ -117,12 +117,12 @@ export default function Approvals() {
           {/* Notification status. An approval nobody was told about is the one
               failure mode that looks identical to everything working. */}
           {data?.emailStatus && !data.emailStatus.configured && (
-            <div className="rounded-xl border border-[#FAEEDA] bg-[#FAEEDA] px-4 py-3">
+            <div className="rounded-xl border border-severity-amber-surface bg-severity-amber-surface px-4 py-3">
               <div className="flex items-start gap-2.5">
-                <AlertTriangle size={15} className="text-[#854F0B] shrink-0 mt-0.5" />
+                <AlertTriangle size={15} className="text-severity-amber shrink-0 mt-0.5" />
                 <div className="text-xs leading-relaxed">
-                  <span className="font-semibold text-[#854F0B]">Email notification is not configured.</span>
-                  <span className="text-[#854F0B]/90">
+                  <span className="font-semibold text-severity-amber">Email notification is not configured.</span>
+                  <span className="text-severity-amber/90">
                     {" "}Approvals below are recorded and audited, but no approver has been emailed.
                     Set {data.emailStatus.missing.join(" and ")} in the server environment to enable sending.
                   </span>
@@ -140,7 +140,7 @@ export default function Approvals() {
                 className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                   roleFilter === r
                     ? "border-accent-ink bg-accent-ink text-white"
-                    : "border-[#E2E8F0] bg-white text-label-ink hover:text-title-ink"
+                    : "border-line bg-white text-label-ink hover:text-title-ink"
                 }`}
               >
                 {r === "ALL" ? "All roles" : roleLabel(r)}
@@ -157,11 +157,11 @@ export default function Approvals() {
               <div className="card px-5 py-10 text-center text-sm text-muted-foreground">Loading approvals…</div>
             )}
             {isError && (
-              <div className="card px-5 py-10 text-center text-sm text-[#A32D2D]">Could not load the approvals queue. Try again.</div>
+              <div className="card px-5 py-10 text-center text-sm text-severity-red">Could not load the approvals queue. Try again.</div>
             )}
             {!isLoading && !isError && pending.length === 0 && (
               <div className="card px-5 py-10 text-center space-y-2">
-                <CheckCircle size={20} className="text-[#1B7A4B] mx-auto" />
+                <CheckCircle size={20} className="text-severity-green mx-auto" />
                 <div className="text-sm font-medium">Nothing waiting for approval.</div>
                 <div className="text-xs text-muted-foreground">Escalated clauses appear here, routed to the right approver.</div>
               </div>

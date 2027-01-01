@@ -29,10 +29,10 @@ interface QueuedFile {
 }
 
 const RAG_CELL: Record<string, string> = {
-  RED:   "bg-[#FCEBEB] text-foreground border border-[#FCEBEB] font-semibold",
-  AMBER: "bg-[#FAEEDA] text-foreground border border-[#FAEEDA] font-semibold",
-  GREEN: "bg-[#E7F6EE] text-foreground border border-[#E7F6EE] font-semibold",
-  GREY:  "bg-[#FFFFFF] text-foreground border border-[#CBD5E1]",
+  RED:   "bg-severity-red-surface text-foreground border border-severity-red-surface font-semibold",
+  AMBER: "bg-severity-amber-surface text-foreground border border-severity-amber-surface font-semibold",
+  GREEN: "bg-severity-green-surface text-foreground border border-severity-green-surface font-semibold",
+  GREY:  "bg-surface-card text-foreground border border-line-strong",
 };
 
 const RAG_SHORT: Record<string, string> = {
@@ -78,7 +78,7 @@ function FileQueue({
       <div className="flex items-center justify-between">
         <div className="text-sm font-medium">
           {queue.length} file{queue.length !== 1 ? "s" : ""} in queue
-          {doneCount > 0 && <span className="text-[#1B7A4B] ml-2">· {doneCount} complete</span>}
+          {doneCount > 0 && <span className="text-severity-green ml-2">· {doneCount} complete</span>}
         </div>
         {pendingCount > 0 && (
           <button
@@ -119,7 +119,7 @@ function FileQueue({
                     {(qf.file.size / 1024).toFixed(0)} KB
                   </div>
                   {qf.status === "error" && qf.error && (
-                    <div className="text-[10px] text-[#A32D2D] pl-4 mt-0.5 leading-snug">{qf.error}</div>
+                    <div className="text-[10px] text-severity-red pl-4 mt-0.5 leading-snug">{qf.error}</div>
                   )}
                 </td>
                 <td className="px-3 py-2">
@@ -181,7 +181,7 @@ function FileQueue({
                 <td className="px-3 py-2 text-center">
                   {qf.status === "queued" && <span className="text-[10px] text-muted-foreground">Queued</span>}
                   {qf.status === "uploading" && (
-                    <span className="flex items-center gap-1 justify-center text-[#854F0B] text-[10px]">
+                    <span className="flex items-center gap-1 justify-center text-severity-amber text-[10px]">
                       <Loader2 size={10} className="animate-spin" />Uploading
                     </span>
                   )}
@@ -191,12 +191,12 @@ function FileQueue({
                     </span>
                   )}
                   {qf.status === "done" && (
-                    <span className="flex items-center gap-1 justify-center text-[#1B7A4B] text-[10px]">
+                    <span className="flex items-center gap-1 justify-center text-severity-green text-[10px]">
                       <CheckCircle size={10} />Done
                     </span>
                   )}
                   {qf.status === "error" && (
-                    <span className="flex items-center gap-1 justify-center text-[#A32D2D] text-[10px]" title={qf.error}>
+                    <span className="flex items-center gap-1 justify-center text-severity-red text-[10px]" title={qf.error}>
                       <AlertTriangle size={10} />Error
                     </span>
                   )}
@@ -204,7 +204,7 @@ function FileQueue({
                 <td className="px-2 py-2">
                   {(qf.status === "queued" || qf.status === "error") && (
                     <button
-                      className="text-muted-foreground hover:text-[#A32D2D] transition-colors"
+                      className="text-muted-foreground hover:text-severity-red transition-colors"
                       onClick={() => onRemove(qf.id)}
                     >
                       <X size={13} />
@@ -403,7 +403,7 @@ export default function BulkReview() {
           className={`max-w-6xl border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
             dragOver
               ? "border-accent-soft bg-accent-soft/10"
-              : "border-border hover:border-accent-soft/50 hover:bg-[#F8FAFC]"
+              : "border-border hover:border-accent-soft/50 hover:bg-surface-page"
           }`}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOver(false); }}
@@ -443,9 +443,9 @@ export default function BulkReview() {
 
         {/* Processing indicator */}
         {processingDocs.length > 0 && (
-          <div className="max-w-6xl card p-4 flex items-center gap-3 border-[#FAEEDA] bg-[#FAEEDA]">
-            <div className="w-4 h-4 rounded-full border-2 border-[#854F0B] border-t-transparent animate-spin shrink-0" />
-            <span className="text-sm text-[#854F0B]">
+          <div className="max-w-6xl card p-4 flex items-center gap-3 border-severity-amber-surface bg-severity-amber-surface">
+            <div className="w-4 h-4 rounded-full border-2 border-severity-amber border-t-transparent animate-spin shrink-0" />
+            <span className="text-sm text-severity-amber">
               {processingDocs.length} contract{processingDocs.length !== 1 ? "s" : ""} being reviewed. Results will appear automatically.
             </span>
           </div>
@@ -488,7 +488,7 @@ export default function BulkReview() {
                     return (
                       <tr
                         key={doc.id}
-                        className={`border-b border-card-border hover:bg-muted/30 transition-colors cursor-pointer ${hasRed ? "bg-[#FCEBEB]/40" : ""}`}
+                        className={`border-b border-card-border hover:bg-muted/30 transition-colors cursor-pointer ${hasRed ? "bg-severity-red-surface/40" : ""}`}
                         onClick={() => navigate(`/review/${doc.id}`)}
                       >
                         <td className="px-4 py-3 sticky left-0 bg-background z-10 min-w-[200px]">
@@ -539,10 +539,10 @@ export default function BulkReview() {
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground max-w-6xl">
             <span className="font-medium">Key:</span>
             {[
-              { short: "R", label: "Red: review required", cls: "bg-[#FCEBEB] text-foreground border border-[#FCEBEB]" },
-              { short: "A", label: "Amber: caution",       cls: "bg-[#FAEEDA] text-foreground border border-[#FAEEDA]" },
-              { short: "G", label: "Green: acceptable",    cls: "bg-[#E7F6EE] text-foreground border border-[#E7F6EE]" },
-              { short: "-", label: "Not found",             cls: "bg-[#FFFFFF] text-foreground border border-[#CBD5E1]" },
+              { short: "R", label: "Red: review required", cls: "bg-severity-red-surface text-foreground border border-severity-red-surface" },
+              { short: "A", label: "Amber: caution",       cls: "bg-severity-amber-surface text-foreground border border-severity-amber-surface" },
+              { short: "G", label: "Green: acceptable",    cls: "bg-severity-green-surface text-foreground border border-severity-green-surface" },
+              { short: "-", label: "Not found",             cls: "bg-surface-card text-foreground border border-line-strong" },
             ].map(({ short, label, cls }) => (
               <span key={short} className="flex items-center gap-1.5">
                 <span className={`inline-block px-1.5 py-0.5 rounded font-bold text-[10px] ${cls}`}>{short}</span>

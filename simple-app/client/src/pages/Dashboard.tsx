@@ -48,14 +48,14 @@ function PilotNoticeBanner() {
   if (dismissed) return null;
   return (
     <div className="rounded-xl border border-amber-200/70 bg-amber-50 px-4 py-3 flex items-start gap-3">
-      <AlertTriangle size={15} className="text-[#854F0B] shrink-0 mt-0.5" />
-      <p className="text-xs text-[#854F0B]/90 leading-relaxed flex-1">
-        <span className="font-semibold text-[#854F0B]">Pilot use only.</span>{" "}
+      <AlertTriangle size={15} className="text-severity-amber shrink-0 mt-0.5" />
+      <p className="text-xs text-severity-amber/90 leading-relaxed flex-1">
+        <span className="font-semibold text-severity-amber">Pilot use only.</span>{" "}
         Do not upload highly sensitive, privileged, or production-critical documents without prior agreement with {BRAND}.
       </p>
       <button
         onClick={() => { localStorage.setItem("zane_pilot_notice_dismissed", "true"); setDismissed(true); }}
-        className="text-[#854F0B]/50 hover:text-[#854F0B] transition-colors shrink-0"
+        className="text-severity-amber/50 hover:text-severity-amber transition-colors shrink-0"
       >
         <X size={14} />
       </button>
@@ -77,7 +77,7 @@ function DeleteConfirmModal({ count, name, onConfirm, onCancel, loading }: Delet
   const isBulk = count > 1;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-      <div className="theme-light bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-6 max-w-sm w-full space-y-4 shadow-soft">
+      <div className="theme-light bg-surface-card border border-line rounded-xl p-6 max-w-sm w-full space-y-4 shadow-soft">
         <div className="space-y-1">
           <div className="text-base font-semibold text-foreground">
             {isBulk ? `Delete ${count} contracts?` : "Delete this contract?"}
@@ -105,7 +105,7 @@ function DeleteConfirmModal({ count, name, onConfirm, onCancel, loading }: Delet
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#FCEBEB] hover:bg-[#F8D4D4] text-[#A32D2D] text-sm font-semibold transition-colors disabled:opacity-50"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-severity-red-surface hover:bg-severity-red-edge text-severity-red text-sm font-semibold transition-colors disabled:opacity-50"
           >
             {loading ? "Deleting…" : isBulk ? `Delete ${count} contracts` : "Delete permanently"}
           </button>
@@ -306,17 +306,17 @@ function UrgencyPanel({ signals }: { signals: UrgencySignal[] }) {
   if (signals.length === 0) return null;
 
   const SIGNAL_CONFIG = {
-    escalation: { icon: AlertTriangle,  color: "#A32D2D", border: "#F8D4D4", bg: "#FCEBEB" },
-    threshold:  { icon: AlertTriangle,  color: "#A32D2D", border: "#F8D4D4", bg: "#FCEBEB" },
-    renewal:    { icon: CalendarClock,  color: "#854F0B", border: "#F5D9AE", bg: "#FAEEDA" },
-    pattern:    { icon: Activity,       color: "#185FA5", border: "#CBE2F7", bg: "#E6F1FB" },
+    escalation: { icon: AlertTriangle,  color: "var(--sev-red-fg)", border: "var(--sev-red-edge)", bg: "var(--sev-red-surface)" },
+    threshold:  { icon: AlertTriangle,  color: "var(--sev-red-fg)", border: "var(--sev-red-edge)", bg: "var(--sev-red-surface)" },
+    renewal:    { icon: CalendarClock,  color: "var(--sev-amber-fg)", border: "var(--sev-amber-edge)", bg: "var(--sev-amber-surface)" },
+    pattern:    { icon: Activity,       color: "var(--info-ink)", border: "var(--info-edge)", bg: "var(--info-tint)" },
   } as const;
 
   return (
-    <div className="rounded-xl border border-[#F5D9AE] bg-[#FFFFFF] divide-y divide-[#F5E9D6]">
+    <div className="rounded-xl border border-severity-amber-edge bg-surface-card divide-y divide-doc-divider">
       <div className="flex items-center gap-2.5 px-4 py-2.5">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#A32D2D] animate-pulse" />
-        <span className="text-xs font-semibold text-[#A32D2D]/80 uppercase tracking-wider">
+        <div className="w-1.5 h-1.5 rounded-full bg-severity-red animate-pulse" />
+        <span className="text-xs font-semibold text-severity-red/80 uppercase tracking-wider">
           {signals.filter(s => s.severity === "red").length > 0 ? "Requires attention" : "Operational notice"}
         </span>
         <span className="ml-auto text-[10px] text-muted-foreground">{signals.length} active</span>
@@ -355,8 +355,8 @@ function NextBestAction({ documents, isMock }: { documents: DocWithRag[]; isMock
     return (
       <a
         href="/app/legal/review/mock-1"
-        className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-[#E6F1FB] hover:border-[#CBD5E1] transition-colors group"
-        style={{ background: "#FFFFFF" }}
+        className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-info-tint hover:border-line-strong transition-colors group"
+        style={{ background: "var(--surface-card)" }}
       >
         <div className="w-8 h-8 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
           <ArrowRight size={14} className="text-accent-ink" />
@@ -399,8 +399,8 @@ function NextBestAction({ documents, isMock }: { documents: DocWithRag[]; isMock
   return (
     <a
       href={`/app/legal/review/${priority.id}`}
-      className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-[#E6F1FB] hover:border-[#CBD5E1] transition-colors group"
-      style={{ background: "#FFFFFF" }}
+      className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-info-tint hover:border-line-strong transition-colors group"
+      style={{ background: "var(--surface-card)" }}
     >
       <div className="w-8 h-8 rounded-lg bg-info-tint flex items-center justify-center shrink-0">
         <ArrowRight size={14} className="text-accent-ink" />
@@ -446,12 +446,12 @@ function ReviewProcessingCard({ doc }: { doc: UploadedDocument }) {
   const stageIdx = Math.max(statusStage, timeStage);
 
   return (
-    <div className="card border-[#E2E8F0] shimmer relative overflow-hidden" style={{ background: "#FFFFFF" }}>
+    <div className="card border-line shimmer relative overflow-hidden" style={{ background: "var(--surface-card)" }}>
       <div className="card-body space-y-3 relative z-10">
         <div className="flex items-center justify-between gap-2">
           <div className="text-xs font-semibold text-accent-ink truncate">{doc.originalName}</div>
-          <span className="flex items-center gap-1 text-[10px] text-[#854F0B] shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B] animate-pulse" /> Reviewing
+          <span className="flex items-center gap-1 text-[10px] text-severity-amber shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-severity-amber animate-pulse" /> Reviewing
           </span>
         </div>
         <div className="space-y-1.5">
@@ -462,15 +462,15 @@ function ReviewProcessingCard({ doc }: { doc: UploadedDocument }) {
             return (
               <div key={stage.label} className="flex items-center gap-2.5">
                 <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 transition-all
-                  ${done    ? "bg-[#E7F6EE] border-[#BBE6CC]" : ""}
-                  ${active  ? "bg-[#FAEEDA] border-[#F5D9AE] animate-pulse" : ""}
-                  ${pending ? "bg-transparent border-[#E2E8F0]" : ""}`}>
-                  {done && <CheckCircle size={9} className="text-[#1B7A4B]" />}
-                  {active && <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B]" />}
+                  ${done    ? "bg-severity-green-surface border-severity-green-edge" : ""}
+                  ${active  ? "bg-severity-amber-surface border-severity-amber-edge animate-pulse" : ""}
+                  ${pending ? "bg-transparent border-line" : ""}`}>
+                  {done && <CheckCircle size={9} className="text-severity-green" />}
+                  {active && <span className="w-1.5 h-1.5 rounded-full bg-severity-amber" />}
                 </div>
                 <span className={`text-xs leading-none transition-all
                   ${done    ? "text-muted-foreground line-through" : ""}
-                  ${active  ? "text-[#854F0B] font-medium" : ""}
+                  ${active  ? "text-severity-amber font-medium" : ""}
                   ${pending ? "text-muted-foreground" : ""}`}>
                   {stage.label}
                 </span>
@@ -510,7 +510,7 @@ function RiskInbox({ documents }: RiskInboxProps) {
   if (!hasItems) return null;
 
   return (
-    <div className="card border-[#EEF2FF]" style={{ background: "#FFFFFF" }}>
+    <div className="card border-suggest-tint" style={{ background: "var(--surface-card)" }}>
       <div className="card-body space-y-3">
         <div className="flex items-center gap-2">
           <Bell size={14} className="text-info-ink" />
@@ -541,7 +541,7 @@ function RiskInbox({ documents }: RiskInboxProps) {
               return (
                 <div key={d.id} className="flex items-center justify-between gap-2 text-xs py-1">
                   <span className="truncate text-foreground/80">{d.originalName}</span>
-                  <span className="flex items-center gap-1 text-[#854F0B] shrink-0">
+                  <span className="flex items-center gap-1 text-severity-amber shrink-0">
                     <CalendarClock size={10} /> {daysLeft}d
                   </span>
                 </div>
@@ -568,14 +568,14 @@ function ApprovalQueue({ documents }: { documents: DocWithRag[] }) {
   if (pending.length === 0) return null;
 
   return (
-    <div className="card border-[#F5D9AE]" style={{ background: "#FAEEDA" }}>
+    <div className="card border-severity-amber-edge" style={{ background: "var(--sev-amber-surface)" }}>
       <div className="card-body space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={14} className="text-[#854F0B]" />
-            <span className="text-sm font-semibold text-[#854F0B]">Pending approvals</span>
+            <AlertTriangle size={14} className="text-severity-amber" />
+            <span className="text-sm font-semibold text-severity-amber">Pending approvals</span>
           </div>
-          <span className="text-[10px] bg-[#854F0B]/15 text-[#854F0B] border border-[#854F0B]/25 rounded-full px-2 py-0.5 font-semibold">
+          <span className="text-[10px] bg-severity-amber/15 text-severity-amber border border-severity-amber/25 rounded-full px-2 py-0.5 font-semibold">
             {pending.length}
           </span>
         </div>
@@ -591,7 +591,7 @@ function ApprovalQueue({ documents }: { documents: DocWithRag[] }) {
                 className="flex items-center justify-between gap-2 text-xs py-1.5 hover:opacity-80 transition-opacity"
               >
                 <span className="truncate text-foreground/80">{d.originalName}</span>
-                <span className="text-[#854F0B] shrink-0 font-medium">{count} clause{count !== 1 ? "s" : ""}</span>
+                <span className="text-severity-amber shrink-0 font-medium">{count} clause{count !== 1 ? "s" : ""}</span>
               </a>
             );
           })}
@@ -617,10 +617,10 @@ function getSignReadiness(results: { ragStatus: string }[]): SignReadiness {
 }
 
 const READINESS_CONFIG: Record<SignReadiness, { label: string; color: string; bg: string; icon: React.ElementType }> = {
-  "ready":     { label: "Ready to sign",   color: "text-[#1B7A4B]", bg: "bg-[#E7F6EE] border-[#BBE6CC]",  icon: CheckCircle },
-  "negotiate": { label: "Negotiate first", color: "text-[#854F0B]", bg: "bg-[#FAEEDA] border-[#F5D9AE]",  icon: AlertTriangle },
-  "review":    { label: "Review needed",   color: "text-[#854F0B]", bg: "bg-[#FAEEDA] border-[#F5D9AE]",  icon: AlertCircle },
-  "not-ready": { label: "Do not sign yet", color: "text-[#A32D2D]", bg: "bg-[#FCEBEB] border-[#F8D4D4]",  icon: AlertTriangle },
+  "ready":     { label: "Ready to sign",   color: "text-severity-green", bg: "bg-severity-green-surface border-severity-green-edge",  icon: CheckCircle },
+  "negotiate": { label: "Negotiate first", color: "text-severity-amber", bg: "bg-severity-amber-surface border-severity-amber-edge",  icon: AlertTriangle },
+  "review":    { label: "Review needed",   color: "text-severity-amber", bg: "bg-severity-amber-surface border-severity-amber-edge",  icon: AlertCircle },
+  "not-ready": { label: "Do not sign yet", color: "text-severity-red", bg: "bg-severity-red-surface border-severity-red-edge",  icon: AlertTriangle },
   "pending":   { label: "Reviewing…",      color: "text-muted-foreground", bg: "bg-muted border-border",          icon: Clock },
 };
 
@@ -637,10 +637,10 @@ function MiniRagBar({ results }: { results: { ragStatus: string }[] }) {
   return (
     <div className="flex items-center gap-1.5">
       <div className="flex h-1.5 w-20 rounded-full overflow-hidden gap-px">
-        {red   > 0 && <div className="bg-[#A32D2D]" style={{ width: `${(red / total) * 100}%` }} />}
-        {amber > 0 && <div className="bg-[#854F0B]" style={{ width: `${(amber / total) * 100}%` }} />}
-        {green > 0 && <div className="bg-[#1B7A4B]" style={{ width: `${(green / total) * 100}%` }} />}
-        {grey  > 0 && <div className="bg-[#64748B]"   style={{ width: `${(grey / total) * 100}%` }} />}
+        {red   > 0 && <div className="bg-severity-red" style={{ width: `${(red / total) * 100}%` }} />}
+        {amber > 0 && <div className="bg-severity-amber" style={{ width: `${(amber / total) * 100}%` }} />}
+        {green > 0 && <div className="bg-severity-green" style={{ width: `${(green / total) * 100}%` }} />}
+        {grey  > 0 && <div className="bg-label-ink"   style={{ width: `${(grey / total) * 100}%` }} />}
       </div>
       <span className="text-[10px] text-muted-foreground">{total} clauses</span>
     </div>
@@ -685,9 +685,9 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
             <code className="flex-1 text-sm text-foreground font-mono truncate">{address}</code>
             <button
               onClick={copyAddress}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-card-border hover:bg-[#F1F5F9] transition-colors"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-card-border hover:bg-surface-sunken transition-colors"
             >
-              {copied ? <CheckCircle size={13} className="text-[#1B7A4B]" /> : <Copy size={13} />}
+              {copied ? <CheckCircle size={13} className="text-severity-green" /> : <Copy size={13} />}
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
@@ -1006,8 +1006,8 @@ Please upload one of these formats.`);
           </div>
           <div className="flex items-center gap-3 shrink-0">
             {processing && (
-              <span className="text-xs text-info-ink flex items-center gap-1.5 bg-info-tint border border-[#CBE2F7] rounded-full px-3 py-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#185FA5] animate-pulse" />
+              <span className="text-xs text-info-ink flex items-center gap-1.5 bg-info-tint border border-info-edge rounded-full px-3 py-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-info-ink animate-pulse" />
                 Review in progress
               </span>
             )}
@@ -1067,8 +1067,8 @@ Please upload one of these formats.`);
                   className="flex items-center gap-3 rounded-lg border border-border bg-card/50 px-4 py-3 hover:border-primary/40 transition-colors">
                   <div className="w-8 h-8 rounded-md bg-info-tint flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="#2563EB" strokeWidth="1.5" strokeLinejoin="round"/>
-                      <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="#2563EB" strokeWidth="1.5"/>
+                      <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="var(--accent-ink)" strokeWidth="1.5" strokeLinejoin="round"/>
+                      <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="var(--accent-ink)" strokeWidth="1.5"/>
                     </svg>
                   </div>
                   <div>
@@ -1078,12 +1078,12 @@ Please upload one of these formats.`);
                 </a>
                 <a href="/settings?tab=integrations&connect=sharepoint"
                   className="flex items-center gap-3 rounded-lg border border-border bg-card/50 px-4 py-3 hover:border-primary/40 transition-colors">
-                  <div className="w-8 h-8 rounded-md bg-[#EEF2FF] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-suggest-tint flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <rect x="2" y="2" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.8"/>
-                      <rect x="13" y="2" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.5"/>
-                      <rect x="2" y="13" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.5"/>
-                      <rect x="13" y="13" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.3"/>
+                      <rect x="2" y="2" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.8"/>
+                      <rect x="13" y="2" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.5"/>
+                      <rect x="2" y="13" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.5"/>
+                      <rect x="13" y="13" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.3"/>
                     </svg>
                   </div>
                   <div>
@@ -1103,7 +1103,7 @@ Please upload one of these formats.`);
 
           {!hasActions && !useMock && (
             <div className="card px-5 py-10 text-center space-y-2 shadow-sm">
-              <CheckCircle size={22} className="text-[#1B7A4B] mx-auto" />
+              <CheckCircle size={22} className="text-severity-green mx-auto" />
               <div className="text-sm font-medium">No actions required today.</div>
               <div className="text-xs text-muted-foreground">All contracts are up to date.</div>
             </div>
@@ -1114,13 +1114,13 @@ Please upload one of these formats.`);
             <a href="/app/legal/review/mock-1"
               className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-red-200/70 bg-red-500/[0.03] hover:bg-red-500/[0.06] transition-colors group shadow-sm">
               <div className="w-7 h-7 rounded-md bg-red-500/10 flex items-center justify-center shrink-0">
-                <AlertTriangle size={13} className="text-[#A32D2D]" />
+                <AlertTriangle size={13} className="text-severity-red" />
               </div>
               <div className="flex-1 min-w-0 flex items-baseline gap-2">
                 <span className="text-sm font-bold text-title-ink truncate">Acme Corp MSA</span>
                 <span className="text-xs text-label-ink truncate">Do not sign yet · 2 red clauses · GC sign-off required</span>
               </div>
-              <span className="text-xs font-semibold text-[#A32D2D] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
+              <span className="text-xs font-semibold text-severity-red shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
             </a>
           )}
 
@@ -1135,13 +1135,13 @@ Please upload one of these formats.`);
               <a key={d.id} href={`/app/legal/review/${d.id}`}
                 className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-red-200/70 bg-red-500/[0.03] hover:bg-red-500/[0.06] transition-colors group shadow-sm">
                 <div className="w-7 h-7 rounded-md bg-red-500/10 flex items-center justify-center shrink-0">
-                  <AlertTriangle size={13} className="text-[#A32D2D]" />
+                  <AlertTriangle size={13} className="text-severity-red" />
                 </div>
                 <div className="flex-1 min-w-0 flex items-baseline gap-2">
                   <span className="text-sm font-bold text-title-ink truncate">{cp || d.originalName}</span>
                   <span className="text-xs text-label-ink truncate">{rowReadiness} · {redCount} red clause{redCount !== 1 ? "s" : ""}</span>
                 </div>
-                <span className="text-xs font-semibold text-[#A32D2D] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
+                <span className="text-xs font-semibold text-severity-red shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
               </a>
             );
           })}
@@ -1154,13 +1154,13 @@ Please upload one of these formats.`);
               <a key={`esc-${d.id}`} href={`/app/legal/review/${d.id}`}
                 className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-amber-200/70 bg-amber-500/[0.03] hover:bg-amber-500/[0.06] transition-colors group shadow-sm">
                 <div className="w-7 h-7 rounded-md bg-amber-500/10 flex items-center justify-center shrink-0">
-                  <Bell size={13} className="text-[#854F0B]" />
+                  <Bell size={13} className="text-severity-amber" />
                 </div>
                 <div className="flex-1 min-w-0 flex items-baseline gap-2">
                   <span className="text-sm font-bold text-title-ink truncate">{cp || d.originalName}</span>
                   <span className="text-xs text-label-ink truncate">Pending escalation · {trigger}</span>
                 </div>
-                <span className="text-xs font-semibold text-[#854F0B] shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
+                <span className="text-xs font-semibold text-severity-amber shrink-0 group-hover:translate-x-0.5 transition-transform">Review now →</span>
               </a>
             );
           })}
@@ -1169,8 +1169,8 @@ Please upload one of these formats.`);
             const daysLeft = Math.ceil((new Date(d.renewalDate!).getTime() - now30) / (1000 * 60 * 60 * 24));
             return (
               <a key={`ren-${d.id}`} href={`/app/legal/review/${d.id}`}
-                className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] hover:bg-[#F8FAFC] transition-colors group shadow-sm">
-                <div className="w-7 h-7 rounded-md bg-[#F1F5F9] flex items-center justify-center shrink-0">
+                className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-line bg-surface-card hover:bg-surface-page transition-colors group shadow-sm">
+                <div className="w-7 h-7 rounded-md bg-surface-sunken flex items-center justify-center shrink-0">
                   <CalendarClock size={13} className="text-label-ink" />
                 </div>
                 <div className="flex-1 min-w-0 flex items-baseline gap-2">
@@ -1232,8 +1232,8 @@ Please upload one of these formats.`);
                 highlight: false,
               },
             ].map((s) => (
-              <div key={s.label} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-sm px-5 py-5">
-                <div className={`t-metric ${s.highlight ? "text-[#A32D2D]" : ""}`}>{s.value}</div>
+              <div key={s.label} className="bg-surface-card border border-line rounded-xl shadow-sm px-5 py-5">
+                <div className={`t-metric ${s.highlight ? "text-severity-red" : ""}`}>{s.value}</div>
                 <div className="t-section-label leading-snug mt-1.5">{s.label}</div>
               </div>
             ))}
@@ -1250,9 +1250,9 @@ Please upload one of these formats.`);
           <div className="card shadow-sm">
             {docsError ? (
               <div className="card-body text-center py-8">
-                <AlertCircle size={24} className="text-[#A32D2D] mx-auto mb-2" />
-                <p className="text-sm text-[#A32D2D]">Contracts could not be loaded.</p>
-                <button className="text-xs text-[#A32D2D]/70 underline mt-1" onClick={() => void refetchDocs()}>Retry</button>
+                <AlertCircle size={24} className="text-severity-red mx-auto mb-2" />
+                <p className="text-sm text-severity-red">Contracts could not be loaded.</p>
+                <button className="text-xs text-severity-red/70 underline mt-1" onClick={() => void refetchDocs()}>Retry</button>
               </div>
             ) : recentDocs.length === 0 && !useMock ? (
               <div className="card-body text-center py-12">
@@ -1329,13 +1329,13 @@ Please upload one of these formats.`);
                           </div>
                         )}
                         {isStuck ? (
-                          <div className="text-xs text-[#A32D2D] text-right shrink-0">
+                          <div className="text-xs text-severity-red text-right shrink-0">
                             <div>Stuck</div>
                             <button className="text-[10px] underline" onClick={(e) => { e.stopPropagation(); reviewMutation.mutate(doc.id); }}>Retry</button>
                           </div>
                         ) : ACTIVE_STATUSES.includes(doc.status as DocumentStatus) ? (
-                          <span className="flex items-center gap-1 text-xs text-[#854F0B] shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B] animate-pulse" /> Reviewing
+                          <span className="flex items-center gap-1 text-xs text-severity-amber shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-severity-amber animate-pulse" /> Reviewing
                           </span>
                         ) : null}
                         {doc.status === "FAILED" && (
@@ -1347,7 +1347,7 @@ Please upload one of these formats.`);
                         {isClickable && <ChevronRight size={15} className="text-muted-foreground shrink-0" />}
                         {!useMock && (
                           <button onClick={(e) => { e.stopPropagation(); setDeleteModal({ ids: [doc.id], name: doc.originalName }); }}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-[#FCEBEB]/60 text-muted-foreground hover:text-[#A32D2D] shrink-0"
+                            className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-severity-red-surface/60 text-muted-foreground hover:text-severity-red shrink-0"
                             title="Delete">
                             <Trash2 size={14} />
                           </button>
@@ -1355,7 +1355,7 @@ Please upload one of these formats.`);
                       </div>
                       {doc.status === "FAILED" && (
                         <div className="px-5 pb-3">
-                          <p className="text-[11px] text-[#A32D2D]/70 leading-relaxed">
+                          <p className="text-[11px] text-severity-red/70 leading-relaxed">
                             {docWithMeta.lastError ? formatLastError(docWithMeta.lastError) : "Review failed. Please retry."}
                           </p>
                         </div>
@@ -1378,8 +1378,8 @@ Please upload one of these formats.`);
                   className="flex items-center gap-3 rounded-lg border border-border bg-card/50 px-4 py-3 hover:border-primary/40 transition-colors">
                   <div className="w-8 h-8 rounded-md bg-info-tint flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="#2563EB" strokeWidth="1.5" strokeLinejoin="round"/>
-                      <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="#2563EB" strokeWidth="1.5"/>
+                      <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="var(--accent-ink)" strokeWidth="1.5" strokeLinejoin="round"/>
+                      <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="var(--accent-ink)" strokeWidth="1.5"/>
                     </svg>
                   </div>
                   <div>
@@ -1389,12 +1389,12 @@ Please upload one of these formats.`);
                 </a>
                 <a href="/settings?tab=integrations&connect=sharepoint"
                   className="flex items-center gap-3 rounded-lg border border-border bg-card/50 px-4 py-3 hover:border-primary/40 transition-colors">
-                  <div className="w-8 h-8 rounded-md bg-[#EEF2FF] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-suggest-tint flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <rect x="2" y="2" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.8"/>
-                      <rect x="13" y="2" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.5"/>
-                      <rect x="2" y="13" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.5"/>
-                      <rect x="13" y="13" width="9" height="9" rx="1" fill="#185FA5" fillOpacity="0.3"/>
+                      <rect x="2" y="2" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.8"/>
+                      <rect x="13" y="2" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.5"/>
+                      <rect x="2" y="13" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.5"/>
+                      <rect x="13" y="13" width="9" height="9" rx="1" fill="var(--info-ink)" fillOpacity="0.3"/>
                     </svg>
                   </div>
                   <div>

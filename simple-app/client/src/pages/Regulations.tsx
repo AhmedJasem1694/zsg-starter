@@ -50,9 +50,9 @@ function computeTier(reg: CompanyRegulation, companyJurisdiction?: string): Tier
 }
 
 const TIER_CONFIG: Record<Tier, { label: string; badge: string; borderClass: string; bgClass: string }> = {
-  core:    { label: "Core obligation",  badge: "text-foreground bg-[#E7F6EE] border-[#E7F6EE]",    borderClass: "border-[#E7F6EE]",  bgClass: "#E7F6EE" },
-  likely:  { label: "Likely relevant",  badge: "text-foreground bg-[#FAEEDA] border-[#FAEEDA]",    borderClass: "border-card-border", bgClass: "" },
-  monitor: { label: "Monitor context",  badge: "text-foreground bg-[#FFFFFF] border-[#CBD5E1]",    borderClass: "border-card-border", bgClass: "" },
+  core:    { label: "Core obligation",  badge: "text-foreground bg-severity-green-surface border-severity-green-surface",    borderClass: "border-severity-green-surface",  bgClass: "var(--sev-green-surface)" },
+  likely:  { label: "Likely relevant",  badge: "text-foreground bg-severity-amber-surface border-severity-amber-surface",    borderClass: "border-card-border", bgClass: "" },
+  monitor: { label: "Monitor context",  badge: "text-foreground bg-surface-card border-line-strong",    borderClass: "border-card-border", bgClass: "" },
 };
 
 // ── Synthesis expander ────────────────────────────────────────────────────────
@@ -292,7 +292,7 @@ export default function Regulations() {
                 const cfg = TIER_CONFIG[tier];
                 return (
                   <div key={tier} className="card px-4 py-3 flex items-center gap-3">
-                    <div className={`text-xl font-bold tabular-nums ${tier === "core" ? "text-[#1B7A4B]" : tier === "likely" ? "text-[#854F0B]" : "text-label-ink"}`}>
+                    <div className={`text-xl font-bold tabular-nums ${tier === "core" ? "text-severity-green" : tier === "likely" ? "text-severity-amber" : "text-label-ink"}`}>
                       {count}
                     </div>
                     <div>

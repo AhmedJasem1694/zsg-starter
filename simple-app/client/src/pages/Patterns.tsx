@@ -152,17 +152,17 @@ const SEVERITY_CONFIG: Record<ZanePattern["severity"], {
   bg: string; border: string; badge: string; badgeText: string; icon: React.ReactNode;
 }> = {
   good: {
-    bg: "#E7F6EE", border: "#E7F6EE",
-    badge: "bg-[#E7F6EE] text-foreground", badgeText: "Positive pattern",
+    bg: "var(--sev-green-surface)", border: "var(--sev-green-surface)",
+    badge: "bg-severity-green-surface text-foreground", badgeText: "Positive pattern",
     icon: <CheckCircle size={14} className="text-foreground shrink-0" />,
   },
   warn: {
-    bg: "#FAEEDA", border: "#FAEEDA",
-    badge: "bg-[#FAEEDA] text-foreground", badgeText: "Recurring",
+    bg: "var(--sev-amber-surface)", border: "var(--sev-amber-surface)",
+    badge: "bg-severity-amber-surface text-foreground", badgeText: "Recurring",
     icon: <AlertTriangle size={14} className="text-foreground shrink-0" />,
   },
   info: {
-    bg: "#E6F1FB", border: "#E6F1FB",
+    bg: "var(--info-tint)", border: "var(--info-tint)",
     badge: "bg-info-tint text-foreground", badgeText: "Observed",
     icon: <Info size={14} className="text-foreground shrink-0" />,
   },
@@ -194,27 +194,27 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
       {/* Data grid */}
       <div className="grid sm:grid-cols-2 gap-3">
         {/* Frequency */}
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
+        <div className="rounded-lg bg-surface-page border border-line px-3 py-2.5">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">Frequency</div>
           <div className="text-xs text-foreground/80 leading-relaxed">{pattern.frequency}</div>
         </div>
 
         {/* Contract value affected */}
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
+        <div className="rounded-lg bg-surface-page border border-line px-3 py-2.5">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">Contract value affected</div>
           <div className="text-xs text-foreground/80 leading-relaxed">{pattern.commercialImpact}</div>
         </div>
 
         {/* Counterparties */}
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
+        <div className="rounded-lg bg-surface-page border border-line px-3 py-2.5">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">Counterparties involved</div>
           {pattern.counterparties.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {pattern.counterparties.slice(0, 3).map((cp) => (
-                <span key={cp} className="text-[10px] px-2 py-0.5 rounded-full bg-[#EEF2F8] text-[#475569] border border-[#E2E8F0]">{cp}</span>
+                <span key={cp} className="text-[10px] px-2 py-0.5 rounded-full bg-surface-sunken-cool text-body-ink-soft border border-line">{cp}</span>
               ))}
               {pattern.counterparties.length > 3 && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#F8FAFC] text-muted-foreground border border-[#E2E8F0]">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-page text-muted-foreground border border-line">
                   +{pattern.counterparties.length - 3} more
                 </span>
               )}
@@ -225,14 +225,14 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
         </div>
 
         {/* What the record shows. Not "suggested action": see below. */}
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5">
+        <div className="rounded-lg bg-surface-page border border-line px-3 py-2.5">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">What the record shows</div>
           <div className="text-xs text-foreground/80 leading-relaxed">{pattern.recordShows}</div>
         </div>
       </div>
 
       {/* Footer button */}
-      <div className="pt-1 border-t border-[#E2E8F0]">
+      <div className="pt-1 border-t border-line">
         <Link
           to={pattern.clauseCategory
             ? `/app/legal/playbook?clause=${pattern.clauseCategory}`
@@ -241,7 +241,7 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
           /**
            * The hover matched the base colour exactly, so the state existed in
            * the markup and did nothing on the screen. It predates the move to
-           * theme roles: it was text-[#2563EB] hover:text-[#2563EB].
+           * theme roles: it was the accent literal hovering to itself.
            */
           className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:text-accent-deep transition-colors"
         >
@@ -260,7 +260,7 @@ function PatternCard({ pattern }: { pattern: EnrichedPattern }) {
 // ── Drift bar ─────────────────────────────────────────────────────────────────
 
 function DriftBar({ entry }: { entry: NegotiationDrift }) {
-  const severity = entry.driftPct >= 75 ? "text-[#A32D2D]" : entry.driftPct >= 50 ? "text-[#854F0B]" : "text-foreground/60";
+  const severity = entry.driftPct >= 75 ? "text-severity-red" : entry.driftPct >= 50 ? "text-severity-amber" : "text-foreground/60";
   return (
     <div className="flex items-center gap-3">
       <div className="w-36 shrink-0">
@@ -293,7 +293,7 @@ function CounterpartyCard({ cp }: { cp: CounterpartyPattern }) {
           <div className="text-xs text-muted-foreground">{label(cp.clauseCategory)}</div>
         </div>
         <div className="text-right">
-          <div className="text-sm font-bold text-[#A32D2D]">{cp.redCount}× RED</div>
+          <div className="text-sm font-bold text-severity-red">{cp.redCount}× RED</div>
           <div className="text-[10px] text-muted-foreground">{cp.amberCount > 0 ? `+${cp.amberCount} amber` : "no amber"}</div>
         </div>
       </div>
@@ -301,7 +301,7 @@ function CounterpartyCard({ cp }: { cp: CounterpartyPattern }) {
         <div className="h-full bg-bar-red rounded-full" style={{ width: `${redPct}%` }} />
       </div>
       {cp.acceptedRed > 0 && (
-        <div className="mt-2 text-[10px] text-[#854F0B] flex items-center gap-1">
+        <div className="mt-2 text-[10px] text-severity-amber flex items-center gap-1">
           <AlertTriangle size={9} />
           Accepted below red line {cp.acceptedRed} time{cp.acceptedRed !== 1 ? "s" : ""}
         </div>
@@ -337,8 +337,8 @@ function OverrideTrendSection() {
         </h2>
         <div className={`flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border ${
           declining
-            ? "bg-[#E7F6EE] border-[#E7F6EE] text-foreground"
-            : "bg-[#FAEEDA] border-[#FAEEDA] text-foreground"
+            ? "bg-severity-green-surface border-severity-green-surface text-foreground"
+            : "bg-severity-amber-surface border-severity-amber-surface text-foreground"
         }`}>
           {declining ? <><TrendingDown size={11} /> {BRAND} is learning</> : <><TrendingUp size={11} /> Calibration needed</>}
         </div>
@@ -527,7 +527,7 @@ export default function Patterns() {
               ))}
               {drift.some((d) => d.driftPct >= 50) && (
                 <div className="pt-3 mt-3 border-t border-border/50">
-                  <div className="flex items-start gap-2 text-xs text-[#854F0B]">
+                  <div className="flex items-start gap-2 text-xs text-severity-amber">
                     <AlertOctagon size={12} className="shrink-0 mt-0.5" />
                     <span>High drift detected. Consider updating your playbook red lines to reflect your actual negotiation behaviour, or double down on enforcement.</span>
                   </div>
@@ -548,8 +548,8 @@ export default function Patterns() {
                 <div className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">
                   <span>Clause</span>
                   <span className="text-center">Reviews</span>
-                  <span className="text-center text-[#A32D2D]">Red</span>
-                  <span className="text-center text-[#1B7A4B]">Accepted</span>
+                  <span className="text-center text-severity-red">Red</span>
+                  <span className="text-center text-severity-green">Accepted</span>
                   <span className="text-center text-accent-ink">Escalated</span>
                 </div>
               </div>
@@ -558,11 +558,11 @@ export default function Patterns() {
                   <div
                     key={o.clauseCategory}
                     className={`grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 items-center px-5 py-3 text-sm
-                      ${o.accepted > 0 && o.redCount > 0 ? "bg-[#FAEEDA]/60" : ""}`}
+                      ${o.accepted > 0 && o.redCount > 0 ? "bg-severity-amber-surface/60" : ""}`}
                   >
                     <span className="font-medium truncate">{label(o.clauseCategory)}</span>
                     <span className="text-center text-muted-foreground text-xs w-12">{o.total}</span>
-                    <span className={`text-center text-xs w-12 ${o.redCount > 0 ? "text-[#A32D2D] font-semibold" : "text-muted-foreground"}`}>
+                    <span className={`text-center text-xs w-12 ${o.redCount > 0 ? "text-severity-red font-semibold" : "text-muted-foreground"}`}>
                       {o.redCount || "-"}
                     </span>
                     <span className={`text-center text-xs w-16 ${o.accepted > 0 ? "font-medium" : "text-muted-foreground"}`}>
@@ -576,9 +576,9 @@ export default function Patterns() {
               </div>
             </div>
             {outcomes.some((o) => o.accepted > 0 && o.redCount > 0) && (
-              <div className="card border-[#FAEEDA] bg-[#FAEEDA] p-4">
-                <div className="text-sm font-semibold text-[#854F0B] mb-1">Negotiation drift detected</div>
-                <p className="text-xs text-[#854F0B]/80 leading-relaxed">
+              <div className="card border-severity-amber-surface bg-severity-amber-surface p-4">
+                <div className="text-sm font-semibold text-severity-amber mb-1">Negotiation drift detected</div>
+                <p className="text-xs text-severity-amber/80 leading-relaxed">
                   Some clause types have been accepted even when {BRAND} flagged them RED.
                   Consider reviewing your playbook positions or updating your hard red lines.
                 </p>

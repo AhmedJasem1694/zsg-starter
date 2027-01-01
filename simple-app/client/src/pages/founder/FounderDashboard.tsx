@@ -46,9 +46,9 @@ const VERDICT_CONFIG: Record<Verdict, {
   label: string; sublabel: string;
   color: string; bg: string; border: string; icon: React.ElementType;
 }> = {
-  safe:    { label: "Looks good",           sublabel: "No major issues found",       color: "text-foreground",            bg: "bg-[#E7F6EE]",  border: "border-[#E7F6EE]",  icon: CheckCircle   },
-  caution: { label: "Worth a closer look",  sublabel: "A few things to negotiate",   color: "text-foreground",            bg: "bg-[#FAEEDA]",  border: "border-[#FAEEDA]",  icon: AlertTriangle },
-  danger:  { label: "Don't sign yet",       sublabel: "Fix these issues first",      color: "text-foreground",            bg: "bg-[#FCEBEB]",  border: "border-[#FCEBEB]",  icon: AlertTriangle },
+  safe:    { label: "Looks good",           sublabel: "No major issues found",       color: "text-foreground",            bg: "bg-severity-green-surface",  border: "border-severity-green-surface",  icon: CheckCircle   },
+  caution: { label: "Worth a closer look",  sublabel: "A few things to negotiate",   color: "text-foreground",            bg: "bg-severity-amber-surface",  border: "border-severity-amber-surface",  icon: AlertTriangle },
+  danger:  { label: "Don't sign yet",       sublabel: "Fix these issues first",      color: "text-foreground",            bg: "bg-severity-red-surface",  border: "border-severity-red-surface",  icon: AlertTriangle },
   pending: { label: "Reviewing…",           sublabel: `${BRAND} is reading your contract`, color: "text-muted-foreground", bg: "bg-muted", border: "border-border",      icon: Clock         },
 };
 
@@ -172,7 +172,7 @@ export default function FounderDashboard() {
             </p>
           </div>
           {processing && (
-            <span className="text-xs text-foreground flex items-center gap-1.5 bg-[#FAEEDA] border border-[#FAEEDA] rounded-full px-3 py-1.5">
+            <span className="text-xs text-foreground flex items-center gap-1.5 bg-severity-amber-surface border border-severity-amber-surface rounded-full px-3 py-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               Reading your contract…
             </span>
@@ -187,13 +187,13 @@ export default function FounderDashboard() {
               <span className="text-muted-foreground ml-1">contract{documents.length !== 1 ? "s" : ""} reviewed</span>
             </div>
             {redCount > 0 && (
-              <div className="px-4 py-2 rounded-lg border bg-[#FCEBEB] border-[#FCEBEB] text-sm text-foreground">
+              <div className="px-4 py-2 rounded-lg border bg-severity-red-surface border-severity-red-surface text-sm text-foreground">
                 <span className="font-semibold">{redCount}</span>
                 <span className="ml-1">need{redCount === 1 ? "s" : ""} attention</span>
               </div>
             )}
             {redCount === 0 && complete.length > 0 && (
-              <div className="px-4 py-2 rounded-lg border bg-[#E7F6EE] border-[#E7F6EE] text-sm text-foreground">
+              <div className="px-4 py-2 rounded-lg border bg-severity-green-surface border-severity-green-surface text-sm text-foreground">
                 <span className="font-semibold">All clear</span>
                 <span className="ml-1">No red flags</span>
               </div>
@@ -296,10 +296,10 @@ export default function FounderDashboard() {
                 // If stalled for more than 10 minutes, show a retry card instead of endless progress
                 const isStalled = elapsedSec > 600;
                 return (
-                  <div key={d.id} className="card p-5 space-y-4 border-[#E2E8F0]" style={{ background: "#FFFFFF" }}>
+                  <div key={d.id} className="card p-5 space-y-4 border-line" style={{ background: "var(--surface-card)" }}>
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5">
-                        <Sparkles size={15} className={isStalled ? "text-[#A32D2D]" : "text-accent-ink"} />
+                        <Sparkles size={15} className={isStalled ? "text-severity-red" : "text-accent-ink"} />
                         <div>
                           <div className="text-sm font-semibold text-accent-ink">Reviewing: {d.originalName}</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
@@ -309,7 +309,7 @@ export default function FounderDashboard() {
                       </div>
                       {isStalled && (
                         <button
-                          className="btn-ghost text-xs px-2 py-1 gap-1 shrink-0 text-[#A32D2D]"
+                          className="btn-ghost text-xs px-2 py-1 gap-1 shrink-0 text-severity-red"
                           onClick={() => reviewMutation.mutate(d.id)}
                         >
                           <RotateCcw size={12} /> Retry
@@ -325,15 +325,15 @@ export default function FounderDashboard() {
                           return (
                             <div key={stage.label} className="flex items-center gap-2.5">
                               <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0
-                                ${done    ? "bg-[#E7F6EE] border-[#BBE6CC]" : ""}
-                                ${active  ? "bg-[#FAEEDA] border-[#854F0B] animate-pulse" : ""}
-                                ${pending ? "bg-transparent border-[#E2E8F0]" : ""}`}>
-                                {done   && <CheckCircle size={9} className="text-[#1B7A4B]" />}
-                                {active && <span className="w-1 h-1 rounded-full bg-[#854F0B]" />}
+                                ${done    ? "bg-severity-green-surface border-severity-green-edge" : ""}
+                                ${active  ? "bg-severity-amber-surface border-severity-amber animate-pulse" : ""}
+                                ${pending ? "bg-transparent border-line" : ""}`}>
+                                {done   && <CheckCircle size={9} className="text-severity-green" />}
+                                {active && <span className="w-1 h-1 rounded-full bg-severity-amber" />}
                               </div>
                               <span className={`text-xs leading-none
                                 ${done    ? "text-muted-foreground line-through" : ""}
-                                ${active  ? "text-[#854F0B] font-medium" : ""}
+                                ${active  ? "text-severity-amber font-medium" : ""}
                                 ${pending ? "text-muted-foreground/35" : ""}`}>
                                 {stage.label}
                               </span>
@@ -411,8 +411,8 @@ export default function FounderDashboard() {
                         </div>
 
                         {ACTIVE_STATUSES.includes(doc.status) && (
-                          <span className="flex items-center gap-1 text-xs text-[#854F0B] shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B] animate-pulse" />
+                          <span className="flex items-center gap-1 text-xs text-severity-amber shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-severity-amber animate-pulse" />
                             Reading…
                           </span>
                         )}
@@ -467,9 +467,9 @@ export default function FounderDashboard() {
                 <div className="text-sm font-semibold">How to read your verdict</div>
                 <div className="space-y-3 text-xs text-muted-foreground">
                   {[
-                    { icon: CheckCircle,   color: "text-[#1B7A4B]", label: "Looks good",           desc: "No red flags - you can proceed" },
-                    { icon: AlertCircle,   color: "text-[#854F0B]", label: "Worth a closer look",  desc: "A few things worth negotiating" },
-                    { icon: AlertTriangle, color: "text-[#A32D2D]", label: "Don't sign yet",        desc: "Fix these issues before signing" },
+                    { icon: CheckCircle,   color: "text-severity-green", label: "Looks good",           desc: "No red flags - you can proceed" },
+                    { icon: AlertCircle,   color: "text-severity-amber", label: "Worth a closer look",  desc: "A few things worth negotiating" },
+                    { icon: AlertTriangle, color: "text-severity-red", label: "Don't sign yet",        desc: "Fix these issues before signing" },
                   ].map(({ icon: Icon, color, label, desc }) => (
                     <div key={label} className="flex items-start gap-2.5">
                       <Icon size={14} className={`${color} mt-0.5 shrink-0`} />

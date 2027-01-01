@@ -21,11 +21,11 @@ import { BRAND } from "@/lib/brandCopy";
 // ── Outcome badge config ──────────────────────────────────────────────────────
 
 const OUTCOME_CONFIG: Record<DeltaOutcome, { label: string; bg: string; border: string; text: string }> = {
-  PREFERRED:      { label: "Preferred",      bg: "#E7F6EE", border: "#E7F6EE", text: "#1B7A4B" },
-  FALLBACK:       { label: "Fallback",        bg: "#FAEEDA", border: "#FAEEDA", text: "#854F0B" },
-  BELOW_FALLBACK: { label: "Below fallback",  bg: "#FCEBEB", border: "#FCEBEB", text: "#A32D2D" },
-  NO_CHANGE:      { label: "No change",       bg: "#FFFFFF", border: "#E2E8F0", text: "#64748B" },
-  REMOVED:        { label: "Removed",         bg: "#EDE9FE", border: "#EDE9FE", text: "#6D28D9" },
+  PREFERRED:      { label: "Preferred",      bg: "var(--sev-green-surface)", border: "var(--sev-green-surface)", text: "var(--sev-green-fg)" },
+  FALLBACK:       { label: "Fallback",        bg: "var(--sev-amber-surface)", border: "var(--sev-amber-surface)", text: "var(--sev-amber-fg)" },
+  BELOW_FALLBACK: { label: "Below fallback",  bg: "var(--sev-red-surface)", border: "var(--sev-red-surface)", text: "var(--sev-red-fg)" },
+  NO_CHANGE:      { label: "No change",       bg: "var(--surface-card)", border: "var(--line)", text: "var(--label-ink)" },
+  REMOVED:        { label: "Removed",         bg: "var(--suggest-tint-strong)", border: "var(--suggest-tint-strong)", text: "var(--suggest-ink)" },
 };
 
 const RAG_BADGE: Record<RagStatus, string> = {
@@ -55,8 +55,8 @@ function DeltaCard({
 
   return (
     <div
-      className="card overflow-hidden border border-[#E2E8F0]"
-      style={{ borderLeftWidth: 4, borderLeftColor: isConfirmed ? "#1B7A4B" : "#E2E8F0" }}
+      className="card overflow-hidden border border-line"
+      style={{ borderLeftWidth: 4, borderLeftColor: isConfirmed ? "var(--sev-green-fg)" : "var(--line)" }}
     >
       {/* Header */}
       <div className="px-5 py-4">
@@ -91,8 +91,8 @@ function DeltaCard({
                 className="rounded-md px-3 py-1.5 text-xs font-medium border transition-all"
                 style={{
                   background: isSelected ? cfg.bg : "transparent",
-                  borderColor: isSelected ? cfg.border : "#E2E8F0",
-                  color: isSelected ? cfg.text : "#64748B",
+                  borderColor: isSelected ? cfg.border : "var(--line)",
+                  color: isSelected ? cfg.text : "var(--label-ink)",
                   fontWeight: isSelected ? 600 : 400,
                 }}
               >
@@ -113,7 +113,7 @@ function DeltaCard({
       </div>
 
       {expanded && (
-        <div className="border-t border-[#E2E8F0] px-5 py-4 space-y-3 bg-[#FFFFFF]/60">
+        <div className="border-t border-line px-5 py-4 space-y-3 bg-surface-card/60">
           {delta.notes && (
             <div>
               <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">LLM reasoning</div>
@@ -218,8 +218,8 @@ export default function OutcomeConfirmation() {
             <ArrowLeft size={14} /> Back to review
           </Link>
           <div className="card p-8 text-center space-y-3">
-            <CheckCircle size={32} className="text-[#1B7A4B] mx-auto" />
-            <div className="font-semibold text-[#1B7A4B]">All outcomes confirmed</div>
+            <CheckCircle size={32} className="text-severity-green mx-auto" />
+            <div className="font-semibold text-severity-green">All outcomes confirmed</div>
             <div className="text-sm text-muted-foreground">
               {BRAND} has recorded how this contract was negotiated. These signals will inform future analysis.
             </div>
@@ -258,9 +258,9 @@ export default function OutcomeConfirmation() {
             <span>{confirmedCount} of {deltas.length} confirmed</span>
             <span>{Math.round(progress)}%</span>
           </div>
-          <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+          <div className="h-1.5 bg-line rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#1B7A4B] rounded-full transition-all duration-300"
+              className="h-full bg-severity-green rounded-full transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -289,7 +289,7 @@ export default function OutcomeConfirmation() {
         {deltas.length > 0 && (
           <div className="sticky bottom-4 pt-2">
             <button
-              className="w-full flex items-center justify-center gap-2 bg-[#1D4ED8] hover:bg-accent-ink text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 bg-accent-deep hover:bg-accent-ink text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors disabled:opacity-60"
               disabled={confirmMutation.isPending || confirmedCount === 0}
               onClick={() => confirmMutation.mutate()}
             >

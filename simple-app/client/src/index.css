@@ -200,7 +200,7 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply font-sans antialiased bg-background text-foreground; }
+  body { @apply font-ui antialiased bg-background text-foreground; }
   h1 { @apply text-2xl font-bold tracking-tight; }
   h2 { @apply text-xl font-bold tracking-tight; }
   h3 { @apply text-base font-semibold; }
@@ -211,9 +211,23 @@
   /* ── Light theme building blocks (used as screens migrate) ──────────────── */
   .card-light {
     @apply bg-white rounded-xl border shadow-soft;
-    border-color: #E2E8F0;
+    border-color: var(--line);
   }
-  /* ── Inputs ─────────────────────────────────────────────────────────── */
+  /* ── Inputs ─────────────────────────────────────────────────────────────
+     Where this does not yet hold, stated plainly.
+
+     The four hexes below, and the ones in .btn-secondary, .btn-ghost,
+     .btn-danger, .clause-block and .copy-block, are Zane's dark values and are
+     still literals. They paint the pages that are NOT inside .theme-light:
+     sign in, register, onboarding. Their .theme-light overrides further down
+     are all roles now, so the application itself is themed and the public dark
+     pages are not.
+
+     They are not converted here because a field and a button on a dark ground
+     need a family of their own (surface, border, ink, placeholder, and the
+     pressed state of each), and inventing six roles from inside a colour pass
+     would be choosing the business brand's form controls by accident. That is
+     a design decision with a screen to look at, not a substitution. */
   .input {
     @apply w-full rounded-lg px-3 py-2 text-sm transition-colors
       placeholder:text-muted-foreground focus:outline-none;
@@ -222,8 +236,8 @@
     color: #F1F5F9;
   }
   .input:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15);
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgb(var(--accent-ink-rgb) / 0.15);
   }
   .input:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -277,41 +291,41 @@
      pages (Login, Register, Onboarding). Inside the app's .theme-light scope
      they align to the agreed light palette. */
   .theme-light .input {
-    background: #FFFFFF;
-    border-color: #E2E8F0;
-    color: #0B1020;
+    background: var(--surface-card);
+    border-color: var(--line);
+    color: var(--title-ink);
   }
-  .theme-light .input::placeholder { color: #94A3B8; }
-  .theme-light .btn-secondary { border-color: #CBD5E1; }
+  .theme-light .input::placeholder { color: var(--line-strongest); }
+  .theme-light .btn-secondary { border-color: var(--line-strong); }
   .theme-light .btn-secondary:hover:not(:disabled) {
-    background: #F1F5F9;
-    border-color: #94A3B8;
+    background: var(--surface-sunken);
+    border-color: var(--line-strongest);
   }
-  .theme-light .btn-ghost { color: #64748B; }
+  .theme-light .btn-ghost { color: var(--label-ink); }
   .theme-light .btn-ghost:hover:not(:disabled) {
-    color: #0B1020;
-    background: #F1F5F9;
+    color: var(--title-ink);
+    background: var(--surface-sunken);
   }
   .theme-light .btn-danger {
-    background: #FCEBEB;
-    border-color: #F8D4D4;
-    color: #A32D2D;
+    background: var(--sev-red-surface);
+    border-color: var(--sev-red-edge);
+    color: var(--sev-red-fg);
   }
-  .theme-light .btn-danger:hover:not(:disabled) { background: #F8D4D4; }
-  .theme-light .rag-red   { background: #FCEBEB; border-color: #F8D4D4; color: #A32D2D; }
-  .theme-light .rag-amber { background: #FAEEDA; border-color: #F5D9AE; color: #854F0B; }
-  .theme-light .rag-green { background: #E7F6EE; border-color: #BBE6CC; color: #1B7A4B; }
-  .theme-light .rag-grey  { background: #F1F5F9; border-color: #CBD5E1; color: #475569; }
+  .theme-light .btn-danger:hover:not(:disabled) { background: var(--sev-red-edge); }
+  .theme-light .rag-red   { background: var(--sev-red-surface);     border-color: var(--sev-red-edge);     color: var(--sev-red-fg); }
+  .theme-light .rag-amber { background: var(--sev-amber-surface);   border-color: var(--sev-amber-edge);   color: var(--sev-amber-fg); }
+  .theme-light .rag-green { background: var(--sev-green-surface);   border-color: var(--sev-green-edge);   color: var(--sev-green-fg); }
+  .theme-light .rag-grey  { background: var(--sev-neutral-surface); border-color: var(--line-strong);      color: var(--body-ink-soft); }
   /* Contract and long-form text: dark navy on off-white for readability */
   .theme-light .clause-block {
-    background: #F8FAFC;
-    border-color: #E2E8F0;
-    color: #0B1020;
+    background: var(--surface-page);
+    border-color: var(--line);
+    color: var(--title-ink);
   }
   .theme-light .copy-block {
-    background: #E6F1FB;
-    border-color: #CBE2F7;
-    color: #185FA5;
+    background: var(--info-tint);
+    border-color: var(--info-edge);
+    color: var(--info-ink);
   }
 
   /* ── Cards ──────────────────────────────────────────────────────────── */
@@ -328,27 +342,27 @@
   /* ── RAG status badges — muted, elegant, uppercase ──────────────────── */
   .rag-red {
     @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide;
-    background: #1F0A0A;
-    border: 1px solid #450A0A;
-    color: #FFFFFF;
+    background: var(--risk-red-surface);
+    border: 1px solid var(--risk-red-border);
+    color: var(--risk-pill-ink);
   }
   .rag-amber {
     @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide;
-    background: #1C0F00;
-    border: 1px solid #431407;
-    color: #FFFFFF;
+    background: var(--risk-amber-surface);
+    border: 1px solid var(--risk-amber-border);
+    color: var(--risk-pill-ink);
   }
   .rag-green {
     @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide;
-    background: #052E16;
-    border: 1px solid #14532D;
-    color: #FFFFFF;
+    background: var(--risk-green-surface);
+    border: 1px solid var(--risk-green-border);
+    color: var(--risk-pill-ink);
   }
   .rag-grey {
     @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide;
-    background: #0F172A;
-    border: 1px solid #334155;
-    color: #FFFFFF;
+    background: var(--risk-neutral-surface);
+    border: 1px solid var(--risk-neutral-border);
+    color: var(--risk-pill-ink);
   }
 
   /* ── Sidebar nav item ───────────────────────────────────────────────── */
@@ -527,7 +541,7 @@
 @layer components {
   /* ── Type scale ────────────────────────────────────────────────────────
      One scale, applied without exception. */
-  .t-page-title    { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; color: #0B1020; }
+  .t-page-title    { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; color: var(--title-ink); }
   .t-section-label { font-size: 12px; line-height: 1.4;  font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--label-ink); }
   .t-card-title    { font-size: 15px; line-height: 1.4;  font-weight: 600; color: var(--title-ink); }
   .t-body          { font-size: 14px; line-height: 1.55; font-weight: 400; }
@@ -535,7 +549,7 @@
   /* Metric figures: aligned digits so columns of numbers read cleanly. */
   .t-metric {
     font-size: 28px; line-height: 1.15; font-weight: 600;
-    letter-spacing: -0.02em; color: #0B1020;
+    letter-spacing: -0.02em; color: var(--title-ink);
     font-variant-numeric: tabular-nums;
   }
   .tabular { font-variant-numeric: tabular-nums; }
@@ -546,7 +560,7 @@
 
 /* Focus ring: one treatment for every focusable element. */
 .theme-light :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid rgb(37 99 235 / 0.4);
+  outline: 2px solid rgb(var(--accent-ink-rgb) / 0.4);
   outline-offset: 2px;
   border-radius: inherit;
 }
@@ -561,7 +575,7 @@
 .theme-light a.card:hover,
 .theme-light button.card:hover,
 .theme-light .card-interactive:hover {
-  border-color: #CBD5E1;
+  border-color: var(--line-strong);
   box-shadow: 0 2px 4px rgb(16 24 40 / 0.06), 0 4px 12px rgb(16 24 40 / 0.08);
 }
 
@@ -573,16 +587,16 @@
 .theme-light .btn-primary {
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
 }
-.theme-light .btn-primary:active:not(:disabled)   { background: #1E40AF; }
-.theme-light .btn-secondary:active:not(:disabled) { background: #E2E8F0; }
-.theme-light .btn-ghost:active:not(:disabled)     { background: #E2E8F0; }
-.theme-light .btn-danger:active:not(:disabled)    { background: #F5C2C2; }
+.theme-light .btn-primary:active:not(:disabled)   { background: var(--accent-deepest); }
+.theme-light .btn-secondary:active:not(:disabled) { background: var(--line); }
+.theme-light .btn-ghost:active:not(:disabled)     { background: var(--line); }
+.theme-light .btn-danger:active:not(:disabled)    { background: var(--sev-red-edge-strong); }
 /* The single main CTA per screen sits one step taller. */
 .theme-light .btn-cta { min-height: 40px; }
 
 /* ── Borders and radii ───────────────────────────────────────────────────
    One border colour, one radius per element class. */
-.theme-light .card { border-radius: 12px; border-color: #E2E8F0; }
+.theme-light .card { border-radius: 12px; border-color: var(--line); }
 .theme-light .input { border-radius: 8px; min-height: 36px; }
 .theme-light :is(.rag-red, .rag-amber, .rag-green, .rag-grey) { border-radius: 6px; }
 .theme-light .card-header,
@@ -598,9 +612,9 @@
   font-weight: 500;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #64748B;
-  background: #F8FAFC;
-  border-bottom: 1px solid #E2E8F0;
+  color: var(--label-ink);
+  background: var(--surface-page);
+  border-bottom: 1px solid var(--line);
   padding-top: 10px;
   padding-bottom: 10px;
 }
@@ -609,7 +623,7 @@
   padding-top: 12px;
   padding-bottom: 12px;
 }
-.theme-light tbody tr:hover { background: #F8FAFC; }
+.theme-light tbody tr:hover { background: var(--surface-page); }
 /* Consistent data-row height. Scoped to rows with real columns so single-cell
    group-header rows stay compact. */
 .theme-light tbody tr:has(td:nth-child(2)) { height: 52px; }
@@ -624,11 +638,11 @@
    Muted text never goes lighter than #64748B on white. */
 .theme-light .text-muted-foreground\/80,
 .theme-light .text-muted-foreground\/70,
-.theme-light .text-muted-foreground\/60 { color: #64748B; }
+.theme-light .text-muted-foreground\/60 { color: var(--label-ink); }
 
 /* ── Skeleton shimmer for loading states ─────────────────────────────── */
 .skeleton {
-  background: linear-gradient(90deg, #F1F5F9 25%, #E9EEF5 37%, #F1F5F9 63%);
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--skeleton-sheen) 37%, var(--surface-sunken) 63%);
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
   border-radius: 6px;
@@ -658,11 +672,13 @@
   font-family: var(--font-serif);
   font-weight: 600;
   letter-spacing: -0.015em;
+  font-variant-numeric: var(--figure-numeric);
 }
 .t-display-medium {
   font-family: var(--font-serif);
   font-weight: 500;
   letter-spacing: -0.01em;
+  font-variant-numeric: var(--figure-numeric);
 }
 
 /* ─── Homepage motion ────────────────────────────────────────────────────────
@@ -679,7 +695,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 0.35);
+  box-shadow: 0 0 0 3px rgb(var(--accent-ink-rgb) / 0.35);
   opacity: 0;
   transform: scale(1);
   animation: cta-pulse 4.5s ease-out infinite;
@@ -716,7 +732,7 @@
    paper, so the indicator clears the 3:1 WCAG minimum against both grounds.
    Plain cobalt is 3.73:1 on navy and would be marginal. */
 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #3B82F6;
+  outline: 2px solid var(--accent-soft);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -729,8 +745,8 @@
   z-index: 60;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  background: #2563EB;
-  color: #fff;
+  background: var(--cta);
+  color: var(--cta-ink);
   font-size: 0.875rem;
   font-weight: 600;
   transition: top 150ms ease;

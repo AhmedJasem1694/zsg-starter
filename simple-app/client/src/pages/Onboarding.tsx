@@ -172,9 +172,9 @@ const JURISDICTION_OPTIONS = [
 
 // ─── Dark palette helpers ─────────────────────────────────────────────────────
 
-const BG    = "#0B1020";
-const CARD  = "#0F172A";
-const CARD2 = "#111827";
+const BG    = "var(--title-ink)";
+const CARD  = "var(--surface-deep)";
+const CARD2 = "var(--surface-deep-raised)";
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -457,7 +457,7 @@ export default function Onboarding() {
       </div>
 
       {/* Step labels */}
-      <div className="border-b border-white/8 px-6 py-3" style={{ background: "#0F172A" }}>
+      <div className="border-b border-white/8 px-6 py-3" style={{ background: "var(--surface-deep)" }}>
         <div className="flex items-center gap-0 max-w-2xl">
           {(isFounderFlow ? ["Persona", "About you", "Launch"] : STEPS).map((label, i) => {
             const done   = i < displayStep;
@@ -975,7 +975,7 @@ function Step2Company({ form, onChange, persona, workflowType, selectedJurisdict
             {/* Results dropdown */}
             {showDropdown && (
               <div className="absolute z-[200] top-full mt-1.5 left-0 right-0 rounded-xl border border-white/15 shadow-2xl"
-                style={{ background: "#0F172A" }}>
+                style={{ background: "var(--surface-deep)" }}>
                 {candidates.length > 0 && (
                   <>
                     <div className="px-3 py-2 text-[10px] text-white/30 uppercase tracking-widest border-b border-white/8">
@@ -1310,10 +1310,10 @@ function StepIntegrations({ onNext, onBack }: { onNext: () => void; onBack: () =
       <div className="grid gap-4 sm:grid-cols-2">
         <a href="/app/settings?tab=integrations&connect=google-drive" className="rounded-xl border border-white/10 p-5 flex flex-col gap-3 hover:border-primary/50 transition-colors cursor-pointer" style={{ background: CARD }}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#1E3A5F] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-info-border flex items-center justify-center shrink-0">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="#60A5FA" strokeWidth="1.5" strokeLinejoin="round"/>
-                <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="#60A5FA" strokeWidth="1.5"/>
+                <path d="M6.5 20L1 11l4-7h14l4 7-5.5 9H6.5z" stroke="var(--accent-light)" strokeWidth="1.5" strokeLinejoin="round"/>
+                <path d="M1 11h22M9 4l3 7m3-7l-3 7" stroke="var(--accent-light)" strokeWidth="1.5"/>
               </svg>
             </div>
             <div>
@@ -1324,12 +1324,12 @@ function StepIntegrations({ onNext, onBack }: { onNext: () => void; onBack: () =
         </a>
         <a href="/app/settings?tab=integrations&connect=sharepoint" className="rounded-xl border border-white/10 p-5 flex flex-col gap-3 hover:border-primary/50 transition-colors cursor-pointer" style={{ background: CARD }}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#1E1B4B] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-suggest-deepest flex items-center justify-center shrink-0">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="2" y="2" width="9" height="9" rx="1" fill="#A5B4FC" fillOpacity="0.8"/>
-                <rect x="13" y="2" width="9" height="9" rx="1" fill="#A5B4FC" fillOpacity="0.5"/>
-                <rect x="2" y="13" width="9" height="9" rx="1" fill="#A5B4FC" fillOpacity="0.5"/>
-                <rect x="13" y="13" width="9" height="9" rx="1" fill="#A5B4FC" fillOpacity="0.3"/>
+                <rect x="2" y="2" width="9" height="9" rx="1" fill="var(--suggest-light)" fillOpacity="0.8"/>
+                <rect x="13" y="2" width="9" height="9" rx="1" fill="var(--suggest-light)" fillOpacity="0.5"/>
+                <rect x="2" y="13" width="9" height="9" rx="1" fill="var(--suggest-light)" fillOpacity="0.5"/>
+                <rect x="13" y="13" width="9" height="9" rx="1" fill="var(--suggest-light)" fillOpacity="0.3"/>
               </svg>
             </div>
             <div>
@@ -1598,7 +1598,7 @@ function Step5Governance({
           <div key={i} className="flex items-center gap-3 rounded-xl border border-white/10 px-4 py-3" style={{ background: CARD }}>
             <div className="flex-1 text-sm text-white/80">{t.label}</div>
             <select
-              className="bg-[#1E293B] border border-white/15 text-white text-xs rounded-lg px-2 py-1.5"
+              className="bg-rule-deep border border-white/15 text-white text-xs rounded-lg px-2 py-1.5"
               value={t.requiredApprover}
               onChange={(e) => updateThreshold(i, "requiredApprover", e.target.value)}
             >
@@ -1629,7 +1629,7 @@ function Step5Governance({
         </div>
         <div className="flex gap-2">
           <select
-            className="flex-1 bg-[#1E293B] border border-white/15 text-white/70 text-xs rounded-lg px-2 py-1.5"
+            className="flex-1 bg-rule-deep border border-white/15 text-white/70 text-xs rounded-lg px-2 py-1.5"
             value={newTriggerCat}
             onChange={(e) => setNewTriggerCat(e.target.value)}
           >
@@ -1639,7 +1639,7 @@ function Step5Governance({
             ))}
           </select>
           <select
-            className="bg-[#1E293B] border border-white/15 text-white/70 text-xs rounded-lg px-2 py-1.5"
+            className="bg-rule-deep border border-white/15 text-white/70 text-xs rounded-lg px-2 py-1.5"
             value={newTriggerRole}
             onChange={(e) => setNewTriggerRole(e.target.value)}
           >
@@ -1898,7 +1898,7 @@ function Step7Regulations({ companyForm, detected, onDetected, onBack, onNext, d
                   return (
                     <div key={r.frameworkName}
                       className="rounded-lg border border-white/8 p-3.5 space-y-2"
-                      style={{ background: "#0B1020" }}>
+                      style={{ background: "var(--title-ink)" }}>
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="text-sm font-semibold text-white/90">{r.frameworkName}</div>

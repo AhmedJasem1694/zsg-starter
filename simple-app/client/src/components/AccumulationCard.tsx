@@ -37,10 +37,10 @@ export default function AccumulationCard() {
   const hasInsight = !!insight;
 
   const stats = [
-    { label: "Contracts reviewed",  value: contractsReviewed, color: "#2563EB" },
-    { label: "Outcomes logged",     value: outcomesLogged,    color: "#1B7A4B" },
-    { label: "Patterns detected",   value: patternsDetected,  color: "#854F0B" },
-    { label: "Active rules",        value: rulesActive,       color: "#6D28D9" },
+    { label: "Contracts reviewed",  value: contractsReviewed, color: "var(--accent-ink)" },
+    { label: "Outcomes logged",     value: outcomesLogged,    color: "var(--sev-green-fg)" },
+    { label: "Patterns detected",   value: patternsDetected,  color: "var(--sev-amber-fg)" },
+    { label: "Active rules",        value: rulesActive,       color: "var(--suggest-ink)" },
   ];
 
   return (
@@ -54,8 +54,8 @@ export default function AccumulationCard() {
         {overrideRate !== undefined && (
           <div className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border ${
             overrideImproving
-              ? "bg-[#E7F6EE] border-[#BBE6CC] text-[#1B7A4B]"
-              : "bg-[#FAEEDA] border-[#F5D9AE] text-[#854F0B]"
+              ? "bg-severity-green-surface border-severity-green-edge text-severity-green"
+              : "bg-severity-amber-surface border-severity-amber-edge text-severity-amber"
           }`}>
             {overrideImproving
               ? <><TrendingDown size={11} /> {overrideRate}% override rate</>
@@ -68,7 +68,7 @@ export default function AccumulationCard() {
       {/* 2×2 grid */}
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2.5">
+          <div key={s.label} className="rounded-lg border border-line bg-surface-card px-3 py-2.5">
             <div className="text-xl font-bold" style={{ color: s.color }}>{s.value}</div>
             <div className="text-[11px] text-muted-foreground mt-0.5">{s.label}</div>
           </div>
@@ -81,7 +81,7 @@ export default function AccumulationCard() {
           <Activity size={11} />
           <span>
             Override rate:{" "}
-            <span className={overrideImproving ? "text-[#1B7A4B]" : "text-[#854F0B]"}>
+            <span className={overrideImproving ? "text-severity-green" : "text-severity-amber"}>
               {overrideRate}%
             </span>
             {" "}this month vs {overrideRatePrev}% last month
@@ -94,7 +94,7 @@ export default function AccumulationCard() {
 
       {/* Insight */}
       {hasInsight && (
-        <div className="text-xs text-muted-foreground italic border-t border-[#E2E8F0] pt-3 leading-relaxed">
+        <div className="text-xs text-muted-foreground italic border-t border-line pt-3 leading-relaxed">
           {insight}
         </div>
       )}

@@ -65,7 +65,7 @@ class ClauseErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-xl border border-[#FCEBEB] bg-[#FCEBEB] px-4 py-3 text-xs text-foreground/70">
+        <div className="rounded-xl border border-severity-red-surface bg-severity-red-surface px-4 py-3 text-xs text-foreground/70">
           Could not render clause{this.props.label ? ` "${this.props.label}"` : ""}. This clause may have unexpected data. Other clauses are unaffected.
         </div>
       );
@@ -105,10 +105,10 @@ const RAG_BADGE: Record<RagStatus, string> = {
 };
 
 const RAG_DOT: Record<RagStatus, string> = {
-  RED:   "bg-[#A32D2D]",
-  AMBER: "bg-[#854F0B]",
-  GREEN: "bg-[#1B7A4B]",
-  GREY:  "bg-[#64748B]",
+  RED:   "bg-severity-red",
+  AMBER: "bg-severity-amber",
+  GREEN: "bg-severity-green",
+  GREY:  "bg-label-ink",
 };
 
 const RAG_LABEL: Record<RagStatus, string> = {
@@ -119,18 +119,18 @@ const RAG_LABEL: Record<RagStatus, string> = {
 };
 
 const RAG_BORDER_LEFT: Record<RagStatus, string> = {
-  RED:   "border-l-[#A32D2D]",
-  AMBER: "border-l-[#854F0B]",
-  GREEN: "border-l-[#1B7A4B]",
-  GREY:  "border-l-[#64748B]",
+  RED:   "border-l-severity-red",
+  AMBER: "border-l-severity-amber",
+  GREEN: "border-l-severity-green",
+  GREY:  "border-l-label-ink",
 };
 
 // ─── Confidence badge config ──────────────────────────────────────────────────
 
 const CONFIDENCE_CONFIG: Record<ConfidenceLabel, { label: string; classes: string }> = {
-  HIGH:   { label: "High confidence",          classes: "bg-[#E7F6EE] border-[#E7F6EE] text-foreground" },
-  MEDIUM: { label: "Medium confidence",        classes: "bg-[#FAEEDA] border-[#FAEEDA] text-foreground" },
-  LOW:    { label: "Lawyer review required",   classes: "bg-[#FCEBEB] border-[#FCEBEB] text-foreground" },
+  HIGH:   { label: "High confidence",          classes: "bg-severity-green-surface border-severity-green-surface text-foreground" },
+  MEDIUM: { label: "Medium confidence",        classes: "bg-severity-amber-surface border-severity-amber-surface text-foreground" },
+  LOW:    { label: "Lawyer review required",   classes: "bg-severity-red-surface border-severity-red-surface text-foreground" },
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -301,8 +301,8 @@ export default function ReviewDetail() {
         <div className="px-6 py-8 max-w-6xl mx-auto space-y-4">
           <BackButton onClick={() => navigate("/app/legal/dashboard")} />
           <div className="card p-8 text-center space-y-4">
-            <AlertTriangle size={24} className="text-[#A32D2D] mx-auto" />
-            <div className="font-semibold text-[#A32D2D]">Document not found</div>
+            <AlertTriangle size={24} className="text-severity-red mx-auto" />
+            <div className="font-semibold text-severity-red">Document not found</div>
             <div className="flex items-center justify-center gap-3">
               <button className="btn-secondary text-sm px-4 py-2" onClick={handleGoBack}>
                 Go back
@@ -345,9 +345,9 @@ export default function ReviewDetail() {
         <div className="px-6 py-8 max-w-6xl mx-auto space-y-4">
           <BackButton onClick={() => navigate("/app/legal/dashboard")} />
           <div className="card p-12 text-center space-y-4">
-            <AlertTriangle size={28} className="text-[#A32D2D] mx-auto" />
+            <AlertTriangle size={28} className="text-severity-red mx-auto" />
             <div className="space-y-2">
-              <div className="font-semibold text-[#A32D2D]">This review has been processing longer than expected</div>
+              <div className="font-semibold text-severity-red">This review has been processing longer than expected</div>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 Something may have gone wrong. You can retry the review or contact support if this keeps happening.
               </p>
@@ -388,7 +388,7 @@ export default function ReviewDetail() {
       <AppLayout>
         <div className="px-6 py-8 max-w-6xl mx-auto space-y-4">
           <BackButton onClick={() => navigate("/app/legal/dashboard")} />
-          <div className="card p-8 space-y-6 border-[#E2E8F0]" style={{ background: "#FFFFFF" }}>
+          <div className="card p-8 space-y-6 border-line" style={{ background: "var(--surface-card)" }}>
             <div className="flex items-center gap-3">
               <Zap size={18} className="text-accent-ink" />
               <div>
@@ -407,15 +407,15 @@ export default function ReviewDetail() {
                 return (
                   <div key={stage.status} className="flex items-center gap-3">
                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-500
-                      ${done    ? "bg-[#E7F6EE] border-[#BBE6CC]" : ""}
-                      ${active  ? "bg-[#FAEEDA] border-[#854F0B] animate-pulse" : ""}
-                      ${pending ? "bg-transparent border-[#E2E8F0]" : ""}`}>
-                      {done && <CheckCircle size={10} className="text-[#1B7A4B]" />}
-                      {active && <span className="w-1.5 h-1.5 rounded-full bg-[#854F0B]" />}
+                      ${done    ? "bg-severity-green-surface border-severity-green-edge" : ""}
+                      ${active  ? "bg-severity-amber-surface border-severity-amber animate-pulse" : ""}
+                      ${pending ? "bg-transparent border-line" : ""}`}>
+                      {done && <CheckCircle size={10} className="text-severity-green" />}
+                      {active && <span className="w-1.5 h-1.5 rounded-full bg-severity-amber" />}
                     </div>
                     <span className={`text-sm leading-none transition-all
                       ${done    ? "text-muted-foreground line-through" : ""}
-                      ${active  ? "text-[#854F0B] font-medium" : ""}
+                      ${active  ? "text-severity-amber font-medium" : ""}
                       ${pending ? "text-muted-foreground" : ""}`}>
                       {label}
                     </span>
@@ -436,11 +436,11 @@ export default function ReviewDetail() {
       <AppLayout>
         <div className="px-6 py-8 max-w-6xl mx-auto space-y-4">
           <BackButton onClick={() => navigate("/app/legal/dashboard")} />
-          <div className="card border-[#FCEBEB] p-8 space-y-4" style={{ background: "#FCEBEB" }}>
-            <AlertTriangle size={28} className="text-[#A32D2D] mx-auto" />
+          <div className="card border-severity-red-surface p-8 space-y-4" style={{ background: "var(--sev-red-surface)" }}>
+            <AlertTriangle size={28} className="text-severity-red mx-auto" />
             <div className="text-center space-y-2">
-              <div className="font-semibold text-[#A32D2D]">Review failed</div>
-              <p className="text-sm text-[#A32D2D]/80 max-w-sm mx-auto">
+              <div className="font-semibold text-severity-red">Review failed</div>
+              <p className="text-sm text-severity-red/80 max-w-sm mx-auto">
                 {lastError ? formatLastError(lastError) : `${BRAND} could not complete the analysis for this document.`}
               </p>
             </div>
@@ -546,7 +546,7 @@ export default function ReviewDetail() {
 
         {/* ── Live analysis progress banner (during COMPARING with partial results) */}
         {isComparing && hasPartial && (
-          <div className="flex items-center gap-3 rounded-xl border border-[#E6F1FB] bg-[#FFFFFF] px-4 py-3">
+          <div className="flex items-center gap-3 rounded-xl border border-info-tint bg-surface-card px-4 py-3">
             <Loader2 size={14} className="text-accent-ink shrink-0 animate-spin" />
             <div className="flex-1 min-w-0">
               <span className="text-sm font-medium text-accent-ink">
@@ -555,9 +555,9 @@ export default function ReviewDetail() {
                   : "Analysing clauses…"}
               </span>
               {doc.clausesTotal != null && (
-                <div className="mt-1.5 h-1 bg-[#E2E8F0] rounded-full overflow-hidden w-48">
+                <div className="mt-1.5 h-1 bg-line rounded-full overflow-hidden w-48">
                   <div
-                    className="h-full bg-[#3B82F6] rounded-full transition-all duration-700"
+                    className="h-full bg-accent-soft rounded-full transition-all duration-700"
                     style={{ width: `${Math.min(100, (partialResults.length / doc.clausesTotal) * 100)}%` }}
                   />
                 </div>
@@ -588,7 +588,7 @@ export default function ReviewDetail() {
 
         {/* ── Section 3c: known counterparty negotiation patterns ──────── */}
         {counterpartyProfile && (
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 space-y-2">
+          <div className="rounded-xl border border-line bg-surface-card px-4 py-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Known patterns · {counterpartyProfile.counterparty}
@@ -610,7 +610,7 @@ export default function ReviewDetail() {
             accepted with this counterparty and why. Raises what to consider,
             never prescribes. */}
         {counterpartyJudgment && counterpartyJudgment.considerations.length > 0 && (
-          <div className="rounded-xl border border-[#DBEAFE]/50 bg-[#FFFFFF] px-4 py-3 space-y-2">
+          <div className="rounded-xl border border-info-edge-soft/50 bg-surface-card px-4 py-3 space-y-2">
             <div className="flex items-center gap-2">
               <Brain size={14} className="text-accent-ink shrink-0" />
               <span className="text-xs font-semibold uppercase tracking-wider text-accent-ink">
@@ -630,18 +630,18 @@ export default function ReviewDetail() {
 
         {/* ── Cross-document references: parent agreements relied upon ───── */}
         {crossRef && crossRef.references.length > 0 && (
-          <div className="rounded-xl border border-[#F5D9AE] bg-[#FAEEDA] px-4 py-3 space-y-3">
+          <div className="rounded-xl border border-severity-amber-edge bg-severity-amber-surface px-4 py-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Layers size={14} className="text-[#854F0B] shrink-0" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#854F0B]">
+                <Layers size={14} className="text-severity-amber shrink-0" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-severity-amber">
                   Relies on other agreements
                 </span>
               </div>
               <button
                 onClick={() => relinkMutation.mutate()}
                 disabled={relinkMutation.isPending}
-                className="shrink-0 text-[11px] px-2 py-1 rounded-md border border-[#F5D9AE] text-[#854F0B]/80 hover:text-[#854F0B] transition-colors disabled:opacity-50"
+                className="shrink-0 text-[11px] px-2 py-1 rounded-md border border-severity-amber-edge text-severity-amber/80 hover:text-severity-amber transition-colors disabled:opacity-50"
               >
                 {relinkMutation.isPending ? "Checking…" : "Re-check library"}
               </button>
@@ -653,11 +653,11 @@ export default function ReviewDetail() {
                     <span className="font-semibold text-foreground">{ref.parentName}</span>
                     {ref.date && <span className="text-muted-foreground">({ref.date})</span>}
                     {ref.found ? (
-                      <Link to={`/app/legal/review/${ref.foundDocumentId}`} className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-green-500/30 bg-green-500/10 text-[#1B7A4B]">
+                      <Link to={`/app/legal/review/${ref.foundDocumentId}`} className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-green-500/30 bg-green-500/10 text-severity-green">
                         <CheckCircle size={10} /> In your library
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-[#854F0B]">
+                      <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-severity-amber">
                         <AlertTriangle size={10} /> Not on file
                       </span>
                     )}
@@ -669,7 +669,7 @@ export default function ReviewDetail() {
                     <div className="text-muted-foreground">Defined terms from it: {ref.definedTerms.slice(0, 8).join(", ")}</div>
                   )}
                   {!ref.found && (
-                    <div className="text-[#854F0B]/70">
+                    <div className="text-severity-amber/70">
                       Upload this agreement to your library, then re-check so {BRAND} can verify the clause references line up.
                     </div>
                   )}
@@ -681,24 +681,24 @@ export default function ReviewDetail() {
 
         {/* ── Outcome capture banner ───────────────────────────────────── */}
         {!outcomeDismissed && !outcomeCaptured && (looksLikeSigned || doc?.outcome === undefined) && !isMock && (
-          <div className="rounded-xl border border-[#E7F6EE] bg-[#E7F6EE] px-4 py-3 space-y-2">
+          <div className="rounded-xl border border-severity-green-surface bg-severity-green-surface px-4 py-3 space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <FileCheck size={14} className="text-[#1B7A4B] shrink-0" />
-                <span className="text-sm font-semibold text-[#1B7A4B]">
+                <FileCheck size={14} className="text-severity-green shrink-0" />
+                <span className="text-sm font-semibold text-severity-green">
                   {looksLikeSigned ? "Is this the final signed contract?" : "Mark this contract as signed"}
                 </span>
               </div>
-              <button onClick={() => setOutcomeDismissed(true)} className="text-[#1B7A4B]/40 hover:text-[#1B7A4B]/80 text-xs">✕</button>
+              <button onClick={() => setOutcomeDismissed(true)} className="text-severity-green/40 hover:text-severity-green/80 text-xs">✕</button>
             </div>
             {looksLikeSigned && (
-              <p className="text-xs text-[#1B7A4B]/70">
+              <p className="text-xs text-severity-green/70">
                 The filename suggests this may be an executed version. Marking it helps {BRAND} track what was actually negotiated.
               </p>
             )}
             {showOutcomeNotes && (
               <textarea
-                className="w-full rounded-lg border border-[#E7F6EE] bg-[#E7F6EE] px-3 py-2 text-xs text-[#1B7A4B] placeholder:text-[#1B7A4B]/30 focus:outline-none min-h-[64px] resize-y"
+                className="w-full rounded-lg border border-severity-green-surface bg-severity-green-surface px-3 py-2 text-xs text-severity-green placeholder:text-severity-green/30 focus:outline-none min-h-[64px] resize-y"
                 placeholder="Optional: note what was negotiated or changed from the draft…"
                 value={outcomeNotes}
                 onChange={(e) => setOutcomeNotes(e.target.value)}
@@ -706,21 +706,21 @@ export default function ReviewDetail() {
             )}
             <div className="flex flex-wrap gap-2">
               <button
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#E7F6EE] text-foreground hover:bg-[#BBE6CC] transition-colors disabled:opacity-60"
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-severity-green-surface text-foreground hover:bg-severity-green-edge transition-colors disabled:opacity-60"
                 disabled={outcomeMutation.isPending}
                 onClick={() => outcomeMutation.mutate("SIGNED")}
               >
                 <CheckCircle size={11} /> Mark as signed
               </button>
               <button
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#E7F6EE] text-foreground hover:bg-[#BBE6CC] transition-colors disabled:opacity-60"
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-severity-green-surface text-foreground hover:bg-severity-green-edge transition-colors disabled:opacity-60"
                 disabled={outcomeMutation.isPending}
                 onClick={() => outcomeMutation.mutate("EXECUTED")}
               >
                 <CheckCircle size={11} /> Mark as executed
               </button>
               <button
-                className="text-xs px-2 py-1.5 text-[#1B7A4B]/50 hover:text-[#1B7A4B]/80"
+                className="text-xs px-2 py-1.5 text-severity-green/50 hover:text-severity-green/80"
                 onClick={() => setShowOutcomeNotes((v) => !v)}
               >
                 {showOutcomeNotes ? "Hide notes" : "Add note"}
@@ -729,9 +729,9 @@ export default function ReviewDetail() {
           </div>
         )}
         {outcomeCaptured && !isMock && (
-          <div className="flex items-center gap-2 rounded-xl border border-[#E7F6EE] bg-[#E7F6EE] px-4 py-2.5">
-            <CheckCircle size={13} className="text-[#1B7A4B] shrink-0" />
-            <span className="text-xs text-[#1B7A4B]">
+          <div className="flex items-center gap-2 rounded-xl border border-severity-green-surface bg-severity-green-surface px-4 py-2.5">
+            <CheckCircle size={13} className="text-severity-green shrink-0" />
+            <span className="text-xs text-severity-green">
               Marked as {doc?.outcome?.toLowerCase() ?? "signed"} - outcome captured for negotiation intelligence.
             </span>
           </div>
@@ -739,7 +739,7 @@ export default function ReviewDetail() {
 
         {/* ── Unconfirmed outcomes banner ────────────────────────────────── */}
         {hasUnconfirmedOutcomes && !isMock && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#1D4ED8] bg-[#FFFFFF] px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-accent-deep bg-surface-card px-4 py-3">
             <div className="flex items-center gap-2">
               <Brain size={13} className="text-accent-ink shrink-0" />
               <span className="text-xs font-semibold text-accent-ink">
@@ -757,7 +757,7 @@ export default function ReviewDetail() {
 
         {/* ── Upload final version banner (not yet uploaded) ────────────── */}
         {!hasUnconfirmedOutcomes && !isMock && !outcomeDeltaData?.allConfirmed && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-card px-4 py-2.5">
             <div className="flex items-center gap-2">
               <Upload size={12} className="text-muted-foreground shrink-0" />
               <span className="text-xs text-muted-foreground">
@@ -801,10 +801,10 @@ export default function ReviewDetail() {
 
             {/* Contradiction findings */}
             {doc.contradictions && doc.contradictions.length > 0 && (
-              <div className="rounded-xl border border-[#FAEEDA] bg-[#FAEEDA] px-4 py-3 space-y-3">
+              <div className="rounded-xl border border-severity-amber-surface bg-severity-amber-surface px-4 py-3 space-y-3">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle size={13} className="text-[#854F0B] shrink-0" />
-                  <span className="text-xs font-semibold text-[#854F0B]">
+                  <AlertTriangle size={13} className="text-severity-amber shrink-0" />
+                  <span className="text-xs font-semibold text-severity-amber">
                     {doc.contradictions.length} internal contradiction{doc.contradictions.length !== 1 ? "s" : ""} detected
                   </span>
                 </div>
@@ -813,10 +813,10 @@ export default function ReviewDetail() {
                     const finding = c as import("../lib/types").ContradictionFinding;
                     const sev = finding.severity ?? "LOW";
                     const severityColor = sev === "HIGH"
-                      ? "text-foreground bg-[#FCEBEB] border-[#FCEBEB]"
+                      ? "text-foreground bg-severity-red-surface border-severity-red-surface"
                       : sev === "MEDIUM"
-                      ? "text-foreground bg-[#FAEEDA] border-[#FAEEDA]"
-                      : "text-foreground bg-[#FFFFFF] border-[#CBD5E1]";
+                      ? "text-foreground bg-severity-amber-surface border-severity-amber-surface"
+                      : "text-foreground bg-surface-card border-line-strong";
                     return (
                       <div key={i} className={`rounded-lg border px-3 py-2 space-y-1 ${severityColor}`}>
                         <div className="flex items-center gap-2">
@@ -866,7 +866,7 @@ export default function ReviewDetail() {
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   filter === "ALL"
                     ? "bg-info-tint text-accent-ink border-accent-ink"
-                    : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
+                    : "border-border text-muted-foreground hover:border-label-ink hover:text-foreground"
                 }`}
               >
                 All ({results.length})
@@ -880,7 +880,7 @@ export default function ReviewDetail() {
                   className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                     filter === f
                       ? "bg-info-tint text-accent-ink border-accent-ink"
-                      : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
+                      : "border-border text-muted-foreground hover:border-label-ink hover:text-foreground"
                   }`}
                 >
                   {RAG_LABEL[f]} ({counts[f]})
@@ -893,11 +893,11 @@ export default function ReviewDetail() {
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   filter === "GREY_CRITICAL"
                     ? "bg-info-tint text-accent-ink border-accent-ink"
-                    : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
+                    : "border-border text-muted-foreground hover:border-label-ink hover:text-foreground"
                 }`}
               >
                 Missing: Critical{" "}
-                <span className="inline-flex items-center justify-center ml-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FCEBEB] border border-[#FCEBEB] text-foreground">
+                <span className="inline-flex items-center justify-center ml-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-severity-red-surface border border-severity-red-surface text-foreground">
                   {counts.GREY_CRITICAL}
                 </span>
               </button>
@@ -908,11 +908,11 @@ export default function ReviewDetail() {
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   filter === "GREY_OPTIONAL"
                     ? "bg-info-tint text-accent-ink border-accent-ink"
-                    : "border-border text-muted-foreground hover:border-[#64748B] hover:text-foreground"
+                    : "border-border text-muted-foreground hover:border-label-ink hover:text-foreground"
                 }`}
               >
                 Missing: Optional{" "}
-                <span className="inline-flex items-center justify-center ml-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FFFFFF] border border-[#CBD5E1] text-foreground">
+                <span className="inline-flex items-center justify-center ml-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-surface-card border border-line-strong text-foreground">
                   {counts.GREY_OPTIONAL}
                 </span>
               </button>
@@ -920,7 +920,7 @@ export default function ReviewDetail() {
               {/* Immediate urgency count. Not a filter: it sits with the filter
                   pills as a read-only marker, so it is not clickable. */}
               {results.some(r => r.urgencyLevel === "IMMEDIATE") && (
-                <span className="px-3 py-1 rounded-full text-xs font-medium border border-[#FCEBEB] bg-[#FCEBEB] text-foreground">
+                <span className="px-3 py-1 rounded-full text-xs font-medium border border-severity-red-surface bg-severity-red-surface text-foreground">
                   ⚡ {results.filter(r => r.urgencyLevel === "IMMEDIATE").length} Immediate
                 </span>
               )}
@@ -937,8 +937,8 @@ export default function ReviewDetail() {
             <div className="space-y-2 card-enter-stagger">
               {results.length === 0 && doc.status === "COMPLETE" ? (
                 <div className="card p-8 text-center space-y-2">
-                  <AlertTriangle size={24} className="text-[#A32D2D] mx-auto" />
-                  <div className="font-semibold text-[#A32D2D]">No clauses were analysed</div>
+                  <AlertTriangle size={24} className="text-severity-red mx-auto" />
+                  <div className="font-semibold text-severity-red">No clauses were analysed</div>
                   <p className="text-sm text-muted-foreground">
                     {BRAND} could not find any relevant clauses in this document. Try uploading a clearer version or a different format.
                   </p>
@@ -1010,18 +1010,18 @@ function ContractHeader({
   isMock: boolean;
 }) {
   const RISK_CONFIG = {
-    RED:   { label: "High Risk",      bg: "bg-[#FCEBEB] border-[#FCEBEB]", text: "text-foreground" },
-    AMBER: { label: "Moderate Risk",  bg: "bg-[#FAEEDA] border-[#FAEEDA]", text: "text-foreground" },
-    GREEN: { label: "Low Risk",       bg: "bg-[#E7F6EE] border-[#E7F6EE]", text: "text-foreground" },
+    RED:   { label: "High Risk",      bg: "bg-severity-red-surface border-severity-red-surface", text: "text-foreground" },
+    AMBER: { label: "Moderate Risk",  bg: "bg-severity-amber-surface border-severity-amber-surface", text: "text-foreground" },
+    GREEN: { label: "Low Risk",       bg: "bg-severity-green-surface border-severity-green-surface", text: "text-foreground" },
     GREY:  { label: "Pending",        bg: "bg-muted border-border",         text: "text-muted-foreground" },
   };
   const riskCfg = RISK_CONFIG[overallRag];
 
   const READINESS_CONFIG = {
-    "not-ready": { label: "Do not sign yet",   color: "text-foreground", bg: "bg-[#FCEBEB] border-[#FCEBEB]" },
-    "negotiate":  { label: "Negotiate first",   color: "text-foreground", bg: "bg-[#FAEEDA] border-[#FAEEDA]" },
-    "review":     { label: "Review needed",     color: "text-foreground", bg: "bg-[#FAEEDA] border-[#FAEEDA]" },
-    "ready":      { label: "Ready to sign",     color: "text-foreground", bg: "bg-[#E7F6EE] border-[#E7F6EE]" },
+    "not-ready": { label: "Do not sign yet",   color: "text-foreground", bg: "bg-severity-red-surface border-severity-red-surface" },
+    "negotiate":  { label: "Negotiate first",   color: "text-foreground", bg: "bg-severity-amber-surface border-severity-amber-surface" },
+    "review":     { label: "Review needed",     color: "text-foreground", bg: "bg-severity-amber-surface border-severity-amber-surface" },
+    "ready":      { label: "Ready to sign",     color: "text-foreground", bg: "bg-severity-green-surface border-severity-green-surface" },
   };
   // A critically absent clause must never leave the contract reading "Ready to
   // sign": the page flags it as Missing: Critical in the same view.
@@ -1034,7 +1034,7 @@ function ContractHeader({
   const date = formatDateShort(doc.uploadedAt);
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-6 py-5 space-y-4">
+    <div className="rounded-xl border border-line bg-surface-card px-6 py-5 space-y-4">
       {/* Top row: name + risk badge + actions */}
       <div className="flex items-start gap-4 justify-between">
         <div className="min-w-0 flex-1">
@@ -1117,8 +1117,8 @@ function MetaPill({
   return (
     <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium
       ${urgent
-        ? "border-[#FAEEDA] bg-[#FAEEDA] text-foreground"
-        : "border-[#E2E8F0] bg-[#FFFFFF] text-muted-foreground"
+        ? "border-severity-amber-surface bg-severity-amber-surface text-foreground"
+        : "border-line bg-surface-card text-muted-foreground"
       }`}
     >
       {icon}
@@ -1171,9 +1171,9 @@ function IntelligenceSignals({
     const co = companyName ?? "your organisation";
     signals.push({
       icon: TrendingDown,
-      color: "#A32D2D",
-      bgColor: "#FCEBEB",
-      borderColor: "#FCEBEB",
+      color: "var(--sev-red-fg)",
+      bgColor: "var(--sev-red-surface)",
+      borderColor: "var(--sev-red-surface)",
       // Only assert an approval requirement when a clause actually escalated:
       // otherwise this contradicted the sign-off tracker on the same screen.
       text: isMock
@@ -1188,9 +1188,9 @@ function IntelligenceSignals({
   if (renewalDaysUntil !== null && renewalDaysUntil <= 90) {
     signals.push({
       icon: CalendarClock,
-      color: "#854F0B",
-      bgColor: "#FAEEDA",
-      borderColor: "#FAEEDA",
+      color: "var(--sev-amber-fg)",
+      bgColor: "var(--sev-amber-surface)",
+      borderColor: "var(--sev-amber-surface)",
       text: `Auto-renewal notice window closes in ${renewalDaysUntil} days. ${
         doc.contractValue ? `Failure to act locks £${doc.contractValue.toLocaleString("en-GB")} for another year.` : ""
       }`,
@@ -1201,9 +1201,9 @@ function IntelligenceSignals({
   if (isMock) {
     signals.push({
       icon: Layers,
-      color: "#185FA5",
-      bgColor: "#FFFFFF",
-      borderColor: "#C7D2FE",
+      color: "var(--info-ink)",
+      bgColor: "var(--surface-card)",
+      borderColor: "var(--suggest-border)",
       text: `${BRAND} has processed 2 prior agreements with this counterparty. Liability cap position unchanged across all 3 reviews - systemic pattern flagged.`,
     });
   } else if (results.length > 0) {
@@ -1211,9 +1211,9 @@ function IntelligenceSignals({
     if (absentCount > 0) {
       signals.push({
         icon: Layers,
-        color: "#185FA5",
-        bgColor: "#FFFFFF",
-        borderColor: "#C7D2FE",
+        color: "var(--info-ink)",
+        bgColor: "var(--surface-card)",
+        borderColor: "var(--suggest-border)",
         text: `${absentCount} clause${absentCount !== 1 ? "s" : ""} absent from this contract. Your playbook requires ${absentCount !== 1 ? "them" : "it"} to be present - request insertion before signing.`,
       });
     }
@@ -1270,25 +1270,25 @@ function DocumentAuditPanel({ audit }: { audit: import("../lib/types").DocumentA
   };
 
   const SEVERITY_CONFIG = {
-    HIGH:   { classes: "bg-[#FCEBEB] border-[#FCEBEB] text-foreground", label: "High" },
-    MEDIUM: { classes: "bg-[#FAEEDA] border-[#FAEEDA] text-foreground", label: "Medium" },
-    LOW:    { classes: "bg-[#FFFFFF] border-[#CBD5E1] text-foreground", label: "Low" },
+    HIGH:   { classes: "bg-severity-red-surface border-severity-red-surface text-foreground", label: "High" },
+    MEDIUM: { classes: "bg-severity-amber-surface border-severity-amber-surface text-foreground", label: "Medium" },
+    LOW:    { classes: "bg-surface-card border-line-strong text-foreground", label: "Low" },
   };
 
   return (
-    <div className="rounded-xl border border-[#E6F1FB] bg-[#FFFFFF] overflow-hidden">
+    <div className="rounded-xl border border-info-tint bg-surface-card overflow-hidden">
       <button
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#FFFFFF] transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3 hover:bg-surface-card transition-colors"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-center gap-2.5">
           <Scale size={13} className="text-accent-ink shrink-0" />
           <span className="text-sm font-semibold text-accent-ink">Document Audit</span>
-          <span className="text-[10px] bg-info-tint text-info-ink border border-[#C7D2FE] rounded-full px-2 py-0.5 font-semibold">
+          <span className="text-[10px] bg-info-tint text-info-ink border border-suggest-border rounded-full px-2 py-0.5 font-semibold">
             {allFindings.length} finding{allFindings.length !== 1 ? "s" : ""}
           </span>
           {audit.highSeverityCount > 0 && (
-            <span className="text-[10px] bg-[#FCEBEB] text-foreground border border-[#FCEBEB] rounded-full px-2 py-0.5 font-semibold">
+            <span className="text-[10px] bg-severity-red-surface text-foreground border border-severity-red-surface rounded-full px-2 py-0.5 font-semibold">
               {audit.highSeverityCount} high
             </span>
           )}
@@ -1299,7 +1299,7 @@ function DocumentAuditPanel({ audit }: { audit: import("../lib/types").DocumentA
         </div>
       </button>
       {expanded && (
-        <div className="border-t border-[#E2E8F0] px-4 py-4 space-y-4">
+        <div className="border-t border-line px-4 py-4 space-y-4">
           {[
             { key: "definedTerms",        findings: audit.definedTerms ?? [] },
             { key: "crossReferences",     findings: audit.crossReferences ?? [] },
@@ -1351,11 +1351,11 @@ function RiskDistribution({ counts, total }: { counts: ExtendedCounts; total: nu
   if (total === 0) return null;
 
   const bars: Array<{ label: string; count: number; color: string; bg: string }> = [
-    { label: "Red",               count: counts.RED,           color: "#A32D2D", bg: "bg-[#A32D2D]" },
-    { label: "Amber",             count: counts.AMBER,         color: "#854F0B", bg: "bg-[#854F0B]" },
-    { label: "Green",             count: counts.GREEN,         color: "#1B7A4B", bg: "bg-[#1B7A4B]" },
-    { label: "Missing (critical)", count: counts.GREY_CRITICAL, color: "#A32D2D", bg: "bg-[#A32D2D]/60" },
-    { label: "Missing (optional)", count: counts.GREY_OPTIONAL, color: "#64748B", bg: "bg-[#64748B]" },
+    { label: "Red",               count: counts.RED,           color: "var(--sev-red-fg)", bg: "bg-severity-red" },
+    { label: "Amber",             count: counts.AMBER,         color: "var(--sev-amber-fg)", bg: "bg-severity-amber" },
+    { label: "Green",             count: counts.GREEN,         color: "var(--sev-green-fg)", bg: "bg-severity-green" },
+    { label: "Missing (critical)", count: counts.GREY_CRITICAL, color: "var(--sev-red-fg)", bg: "bg-severity-red/60" },
+    { label: "Missing (optional)", count: counts.GREY_OPTIONAL, color: "var(--label-ink)", bg: "bg-label-ink" },
   ].filter((b) => b.count > 0);
 
   // Too few clauses to distribute: say what was found in one line instead.
@@ -1388,7 +1388,7 @@ function RiskDistribution({ counts, total }: { counts: ExtendedCounts; total: nu
         {bars.map((bar) => (
           <div key={bar.label} className="flex items-center gap-2.5">
             <div className="w-14 text-[11px] text-muted-foreground shrink-0">{bar.label}</div>
-            <div className="flex-1 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-line rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full ${bar.bg} transition-all duration-700`}
                 style={{ width: `${(bar.count / total) * 100}%` }}
@@ -1442,7 +1442,7 @@ function LearningIndicator({ clauseCategory }: { clauseCategory: string }) {
 
   return (
     <div className="group relative flex items-center gap-1" title={tooltip}>
-      <div className={`w-1.5 h-1.5 rounded-full ${hasSignals ? "bg-accent-ink" : "bg-[#CBD5E1]"}`} />
+      <div className={`w-1.5 h-1.5 rounded-full ${hasSignals ? "bg-accent-ink" : "bg-line-strong"}`} />
       <span className="text-[10px] text-muted-foreground group-hover:text-foreground/60 transition-colors">
         {hasSignals ? "Personalised" : "Standard"}
       </span>
@@ -1489,13 +1489,13 @@ function OverridePanel({
   }
 
   const statuses: Array<{ value: string; label: string; color: string; bg: string; border: string }> = [
-    { value: "RED",   label: "Red",   color: "#A32D2D", bg: "#FCEBEB", border: "#FCEBEB" },
-    { value: "AMBER", label: "Amber", color: "#854F0B", bg: "#FAEEDA", border: "#FAEEDA" },
-    { value: "GREEN", label: "Green", color: "#1B7A4B", bg: "#E7F6EE", border: "#E7F6EE" },
+    { value: "RED",   label: "Red",   color: "var(--sev-red-fg)", bg: "var(--sev-red-surface)", border: "var(--sev-red-surface)" },
+    { value: "AMBER", label: "Amber", color: "var(--sev-amber-fg)", bg: "var(--sev-amber-surface)", border: "var(--sev-amber-surface)" },
+    { value: "GREEN", label: "Green", color: "var(--sev-green-fg)", bg: "var(--sev-green-surface)", border: "var(--sev-green-surface)" },
   ];
 
   return (
-    <div className="rounded-xl border border-[#1D4ED8] bg-[#FFFFFF] p-4 space-y-3">
+    <div className="rounded-xl border border-accent-deep bg-surface-card p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Edit2 size={12} className="text-accent-ink" />
@@ -1513,8 +1513,8 @@ function OverridePanel({
             className="flex-1 text-xs py-1.5 rounded-lg border font-medium transition-all"
             style={{
               background: correctedStatus === s.value ? s.bg : "transparent",
-              borderColor: correctedStatus === s.value ? s.border : "#E2E8F0",
-              color: correctedStatus === s.value ? s.color : "#64748B",
+              borderColor: correctedStatus === s.value ? s.border : "var(--line)",
+              color: correctedStatus === s.value ? s.color : "var(--label-ink)",
             }}
           >
             {s.label}
@@ -1532,9 +1532,9 @@ function OverridePanel({
               onClick={() => setReason(chip)}
               className="text-[11px] px-2.5 py-1 rounded-md border transition-colors"
               style={{
-                borderColor: reason === chip ? "#2563EB" : "#E2E8F0",
-                background: reason === chip ? "#1D4ED8" : "transparent",
-                color: reason === chip ? "#fff" : "#64748B",
+                borderColor: reason === chip ? "var(--accent-ink)" : "var(--line)",
+                background: reason === chip ? "var(--accent-deep)" : "transparent",
+                color: reason === chip ? "var(--accent-contrast)" : "var(--label-ink)",
               }}
             >
               {chip}
@@ -1542,7 +1542,7 @@ function OverridePanel({
           ))}
         </div>
         <input
-          className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent-ink"
+          className="w-full rounded-lg border border-line bg-surface-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent-ink"
           placeholder="Or type a reason…"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -1552,7 +1552,7 @@ function OverridePanel({
       {error && <div className="text-xs text-destructive">{error}</div>}
 
       <button
-        className="w-full text-xs py-2 rounded-lg bg-[#1D4ED8] text-white font-semibold disabled:opacity-50 transition-colors hover:bg-accent-ink"
+        className="w-full text-xs py-2 rounded-lg bg-accent-deep text-white font-semibold disabled:opacity-50 transition-colors hover:bg-accent-ink"
         disabled={!correctedStatus || !reason.trim() || submitting}
         onClick={() => void handleSubmit()}
       >
@@ -1596,13 +1596,13 @@ function FalsePositivePanel({
   }
 
   return (
-    <div className="rounded-xl border border-[#FAEEDA] bg-[#FAEEDA] p-4 space-y-3">
+    <div className="rounded-xl border border-severity-amber-surface bg-severity-amber-surface p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Flag size={12} className="text-[#854F0B]" />
-          <span className="text-xs font-semibold text-[#854F0B]">Mark as false positive</span>
+          <Flag size={12} className="text-severity-amber" />
+          <span className="text-xs font-semibold text-severity-amber">Mark as false positive</span>
         </div>
-        <button onClick={onClose} className="text-[#854F0B]/40 hover:text-[#854F0B] text-xs">✕</button>
+        <button onClick={onClose} className="text-severity-amber/40 hover:text-severity-amber text-xs">✕</button>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -1612,11 +1612,11 @@ function FalsePositivePanel({
             onClick={() => setErrorType(t.value)}
             className="text-left p-3 rounded-lg border transition-all"
             style={{
-              borderColor: errorType === t.value ? "#FAEEDA" : "#E2E8F0",
-              background: errorType === t.value ? "#FAEEDA" : "transparent",
+              borderColor: errorType === t.value ? "var(--sev-amber-surface)" : "var(--line)",
+              background: errorType === t.value ? "var(--sev-amber-surface)" : "transparent",
             }}
           >
-            <div className={`text-[11px] font-semibold ${errorType === t.value ? "text-[#854F0B]" : "text-muted-foreground"}`}>
+            <div className={`text-[11px] font-semibold ${errorType === t.value ? "text-severity-amber" : "text-muted-foreground"}`}>
               {t.label}
             </div>
             <div className="text-[10px] text-muted-foreground mt-0.5">{t.desc}</div>
@@ -1625,14 +1625,14 @@ function FalsePositivePanel({
       </div>
 
       <textarea
-        className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none min-h-[60px] resize-y"
+        className="w-full rounded-lg border border-line bg-surface-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none min-h-[60px] resize-y"
         placeholder="Optional: what is the correct interpretation?"
         value={correctInterpretation}
         onChange={(e) => setCorrectInterpretation(e.target.value)}
       />
 
       <button
-        className="w-full text-xs py-2 rounded-lg bg-[#FAEEDA] text-foreground font-semibold disabled:opacity-50 transition-colors hover:bg-[#FCEBEB]"
+        className="w-full text-xs py-2 rounded-lg bg-severity-amber-surface text-foreground font-semibold disabled:opacity-50 transition-colors hover:bg-severity-red-surface"
         disabled={!errorType || submitting}
         onClick={() => void handleSubmit()}
       >
@@ -1764,7 +1764,7 @@ function ClauseCard({
 
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-[#E2E8F0] border-l-[3px] ${RAG_BORDER_LEFT[result.ragStatus]} bg-card transition-all duration-200 ${expanded ? "shadow-sm" : ""}`}
+      className={`overflow-hidden rounded-xl border border-line border-l-[3px] ${RAG_BORDER_LEFT[result.ragStatus]} bg-card transition-all duration-200 ${expanded ? "shadow-sm" : ""}`}
       style={{ animationDelay: `${index * 40}ms` }}
     >
       {/* ── Collapsed header ──────────────────────────────────────────── */}
@@ -1777,12 +1777,12 @@ function ClauseCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold">{label}</span>
             {result.isAbsent && (
-              <span className="text-[11px] bg-[#FFFFFF] text-foreground border border-[#CBD5E1] rounded px-1.5 py-0.5">
+              <span className="text-[11px] bg-surface-card text-foreground border border-line-strong rounded px-1.5 py-0.5">
                 Absent
               </span>
             )}
             {result.escalationRequired && (
-              <span className="text-[11px] bg-[#FCEBEB] text-foreground border border-[#FCEBEB] rounded px-1.5 py-0.5 flex items-center gap-1">
+              <span className="text-[11px] bg-severity-red-surface text-foreground border border-severity-red-surface rounded px-1.5 py-0.5 flex items-center gap-1">
                 <AlertTriangle size={9} /> Escalate
               </span>
             )}
@@ -1805,15 +1805,15 @@ function ClauseCard({
           {result.urgencyLevel && result.urgencyLevel !== "BACKGROUND" && (
             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
               result.urgencyLevel === "IMMEDIATE"
-                ? "bg-[#FCEBEB] text-foreground border-[#FCEBEB]"
-                : "bg-[#FAEEDA] text-foreground border-[#FAEEDA]"
+                ? "bg-severity-red-surface text-foreground border-severity-red-surface"
+                : "bg-severity-amber-surface text-foreground border-severity-amber-surface"
             }`}>
               {result.urgencyLevel === "IMMEDIATE" ? "⚡ Immediate" : "Material"}
             </span>
           )}
           {/* Error category badge */}
           {result.errorCategory && result.errorCategory !== "SUBSTANTIVE_RISK" && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-[#FFFFFF] text-foreground border-[#CBD5E1]">
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-surface-card text-foreground border-line-strong">
               {result.errorCategory === "DRAFTING_ERROR" ? "Drafting" : "Mechanical"}
             </span>
           )}
@@ -1830,11 +1830,11 @@ function ClauseCard({
 
       {/* ── Expanded detail ───────────────────────────────────────────── */}
       {expanded && (
-        <div className="border-t border-[#E2E8F0] px-5 py-5 space-y-4 bg-[#FFFFFF]">
+        <div className="border-t border-line px-5 py-5 space-y-4 bg-surface-card">
 
           {/* Absent clause notice */}
           {result.isAbsent && (
-            <div className="flex items-start gap-2 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-2">
+            <div className="flex items-start gap-2 rounded-lg border border-line-strong bg-surface-card px-3 py-2">
               <Info size={12} className="text-label-ink shrink-0 mt-0.5" />
               <span className="text-xs text-label-ink">
                 This clause was not identified in the contract. Review whether your playbook requires it to be present.
@@ -1846,7 +1846,7 @@ function ClauseCard({
           {(result.ragStatus !== "GREY" || result.clauseSummary || result.recommendedAction) && (
           <div className="grid sm:grid-cols-2 gap-3">
             {/* Issue */}
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 space-y-1.5">
+            <div className="rounded-lg border border-line bg-surface-card px-4 py-3 space-y-1.5">
               <div className="text-[10px] font-bold uppercase tracking-wider text-accent-ink/70">Issue</div>
               <p className="text-sm leading-snug font-medium">
                 {result.iracIssue || result.recommendedAction || result.clauseSummary || "No analysis available for this clause."}
@@ -1854,16 +1854,16 @@ function ClauseCard({
             </div>
 
             {/* Why it matters */}
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]/70">Why it matters</div>
+            <div className="rounded-lg border border-line bg-surface-card px-4 py-3 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-suggest/70">Why it matters</div>
               <p className="text-sm leading-snug text-foreground/80">
                 {result.whyItMatters || result.businessSummary}
               </p>
             </div>
 
             {/* Fallback */}
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#1B7A4B]/70">Fallback</div>
+            <div className="rounded-lg border border-line bg-surface-card px-4 py-3 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-severity-green/70">Fallback</div>
               {result.suggestedFallback ? (
                 <div className="space-y-2">
                   <p className="text-xs leading-relaxed text-foreground/80 font-mono whitespace-pre-line">
@@ -1878,8 +1878,8 @@ function ClauseCard({
             {/* Escalation */}
             <div className={`rounded-lg border px-4 py-3 space-y-1.5 ${
               result.escalationRequired
-                ? "border-[#FCEBEB] bg-[#FCEBEB]"
-                : "border-[#E2E8F0] bg-[#FFFFFF]"
+                ? "border-severity-red-surface bg-severity-red-surface"
+                : "border-line bg-surface-card"
             }`}>
               <div className={`text-[10px] font-bold uppercase tracking-wider ${result.escalationRequired ? "text-foreground/60" : "text-muted-foreground"}`}>
                 Escalation
@@ -1918,7 +1918,7 @@ function ClauseCard({
           {/* Playbook comparison */}
           {result.comparisonStatement && (
             <Detail title="Playbook comparison">
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 text-xs leading-relaxed text-label-ink font-mono whitespace-pre-line">
+              <div className="rounded-lg border border-line bg-surface-card px-4 py-3 text-xs leading-relaxed text-label-ink font-mono whitespace-pre-line">
                 {result.comparisonStatement}
               </div>
             </Detail>
@@ -1937,7 +1937,7 @@ function ClauseCard({
               <Detail title="Regulatory references">
                 <div className="space-y-2">
                   {visibleCitations.map((c: RegulatoryCitation, i: number) => (
-                    <div key={i} className="flex items-start gap-2.5 rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-2">
+                    <div key={i} className="flex items-start gap-2.5 rounded-lg border border-suggest-border bg-suggest-tint px-3 py-2">
                       <BookOpen size={11} className="text-info-ink shrink-0 mt-0.5" />
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-info-ink">{c.regulation} - {c.article}</div>
@@ -1988,7 +1988,7 @@ function ClauseCard({
               {result.suggestedFallback && (
                 <div className="space-y-2">
                   {(redraft || redraftMutation.isPending) && (
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#1B7A4B]/70">Redrafted clause</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-severity-green/70">Redrafted clause</div>
                   )}
                   {!redraft ? (
                     redraftMutation.isPending ? (
@@ -1998,7 +1998,7 @@ function ClauseCard({
                     ) : null
                   ) : (
                     <div className="space-y-2">
-                      <p className="text-xs leading-relaxed whitespace-pre-wrap rounded-lg border border-[#E7F6EE] bg-[#E7F6EE] px-4 py-3 font-mono text-foreground/90">
+                      <p className="text-xs leading-relaxed whitespace-pre-wrap rounded-lg border border-severity-green-surface bg-severity-green-surface px-4 py-3 font-mono text-foreground/90">
                         {redraft.revised}
                       </p>
                       {redraft.explanation && (
@@ -2030,13 +2030,13 @@ function ClauseCard({
               <button
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-[#E2E8F0] hover:border-[#64748B] transition-colors"
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-line hover:border-label-ink transition-colors"
               >
                 More {moreOpen ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
               </button>
 
               {moreOpen && (
-                <div className="mt-2 w-72 rounded-lg border border-[#E2E8F0] bg-white shadow-lg overflow-hidden">
+                <div className="mt-2 w-72 rounded-lg border border-line bg-white shadow-lg overflow-hidden">
                   {([
                     result.suggestedFallback && !redraft ? {
                       key: "redraft", icon: <FileCheck size={12} />, label: "Generate redrafted clause",
@@ -2067,7 +2067,7 @@ function ClauseCard({
                     <button
                       key={item.key}
                       onClick={() => { item.run(); setMoreOpen(false); }}
-                      className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-left text-foreground/80 hover:bg-[#F8FAFC] transition-colors border-b border-[#E2E8F0] last:border-b-0"
+                      className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-left text-foreground/80 hover:bg-surface-page transition-colors border-b border-line last:border-b-0"
                     >
                       {item.icon} {item.label}
                     </button>
@@ -2081,7 +2081,7 @@ function ClauseCard({
                   <span className="text-xs text-accent-ink flex items-center gap-1"><CheckCircle size={11} /> Status overridden</span>
                 )}
                 {fpSignalDone && (
-                  <span className="text-xs text-[#854F0B] flex items-center gap-1"><CheckCircle size={11} /> Reported as incorrect</span>
+                  <span className="text-xs text-severity-amber flex items-center gap-1"><CheckCircle size={11} /> Reported as incorrect</span>
                 )}
               </div>
             </div>
@@ -2110,12 +2110,12 @@ function ClauseCard({
 
           {/* ── Record outcome ─────────────────────────────────────────── */}
           {/* Three decisions, not ten buttons. Everything else is behind More. */}
-          <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+          <div className="pt-3 border-t border-line space-y-2.5">
             {feedback?.userAction ? (
               /* Recorded. Shows as a chip with Undo, rather than the row
                  disappearing and leaving no way back. */
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#EEF2F8] text-[#334155] border border-[#E2E8F0]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-surface-sunken-cool text-body-ink border border-line">
                   <CheckCircle size={11} />
                   {OUTCOME_CHIP[feedback.userAction] ?? feedback.userAction}
                 </span>
@@ -2131,7 +2131,7 @@ function ClauseCard({
               </div>
             ) : pendingAction ? (
               /* Confirmation step, with an optional reason that feeds the playbook. */
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2.5">
+              <div className="rounded-lg border border-line bg-surface-page p-3 space-y-2.5">
                 <div className="text-xs font-semibold text-foreground">
                   {pendingAction === "ACCEPTED" ? "Record this clause as accepted?" : "Dismiss this finding?"}
                 </div>
@@ -2182,7 +2182,7 @@ function ClauseCard({
                         void handle(action);
                         setUndoUntil(Date.now() + UNDO_WINDOW_MS);
                       }}
-                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border hover:border-[#64748B] transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border hover:border-label-ink transition-colors disabled:opacity-50"
                     >
                       {submitting === action ? "…" : <>{icon} {btnLabel}</>}
                     </button>
@@ -2207,7 +2207,7 @@ function ClauseCard({
           {/* Accept + capture clause text */}
           {showWhatAgreed && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.8)" }}>
-              <div className="w-full max-w-md rounded-2xl border border-[#E7F6EE] bg-[#E7F6EE] shadow-2xl p-6 space-y-5">
+              <div className="w-full max-w-md rounded-2xl border border-severity-green-surface bg-severity-green-surface shadow-2xl p-6 space-y-5">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <CheckCircle size={16} className="text-foreground" />
@@ -2222,7 +2222,7 @@ function ClauseCard({
                     Final agreed clause text (optional)
                   </label>
                   <textarea
-                    className="w-full rounded-xl border border-[#E7F6EE] bg-[#E7F6EE] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#BBE6CC] min-h-[96px] resize-y font-mono"
+                    className="w-full rounded-xl border border-severity-green-surface bg-severity-green-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-severity-green-edge min-h-[96px] resize-y font-mono"
                     placeholder="Paste the final clause text as executed…"
                     value={agreedText}
                     onChange={(e) => setAgreedText(e.target.value)}
@@ -2231,7 +2231,7 @@ function ClauseCard({
                 </div>
                 <div className="flex flex-col gap-2">
                   <button
-                    className="w-full px-4 py-2.5 bg-[#E7F6EE] hover:bg-[#BBE6CC] text-foreground text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
+                    className="w-full px-4 py-2.5 bg-severity-green-surface hover:bg-severity-green-edge text-foreground text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
                     onClick={() => { void handle("ACCEPTED", agreedText || undefined); setShowWhatAgreed(false); }}
                   >
                     <CheckCircle size={14} /> Save & mark accepted
@@ -2249,7 +2249,7 @@ function ClauseCard({
 
           {/* ── Improve analysis ──────────────────────────────────────── */}
           {!isMock && (
-            <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
+            <div className="pt-2 border-t border-line space-y-3">
               {teachDone && (
                 <span className="text-xs text-foreground flex items-center gap-1">
                   <CheckCircle size={11} /> Saved. {BRAND} will apply this in future reviews.
@@ -2257,7 +2257,7 @@ function ClauseCard({
               )}
 
               {showTeachZane && (
-                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
+                <div className="rounded-lg border border-line bg-surface-page p-4 space-y-3">
                   <div className="text-xs font-semibold text-accent-ink">Correct this analysis</div>
                   <div className="space-y-2">
                     <label className="text-xs text-muted-foreground">What {BRAND} said (incorrect part)</label>
@@ -2364,8 +2364,8 @@ function EscalationSummary({ doc, results }: { doc: UploadedDocument; results: R
   const blocking = signOffSequence[0];
 
   return (
-    <div className="card overflow-hidden border border-[#FCEBEB]">
-      <div className="bg-[#FCEBEB] px-5 py-3 flex items-center gap-2.5 border-b border-[#FCEBEB]">
+    <div className="card overflow-hidden border border-severity-red-surface">
+      <div className="bg-severity-red-surface px-5 py-3 flex items-center gap-2.5 border-b border-severity-red-surface">
         <AlertTriangle size={14} className="text-foreground shrink-0" />
         <span className="text-sm font-semibold text-foreground">Escalation required</span>
       </div>
@@ -2387,7 +2387,7 @@ function EscalationSummary({ doc, results }: { doc: UploadedDocument; results: R
                   className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full ${
                     approver === blocking
                       ? "bg-accent-ink text-white"
-                      : "bg-[#EEF2F8] text-[#475569] border border-[#E2E8F0]"
+                      : "bg-surface-sunken-cool text-body-ink-soft border border-line"
                   }`}
                 >
                   {approver}

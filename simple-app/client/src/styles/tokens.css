@@ -74,21 +74,29 @@
      any chart. Each band has a foreground, a surface and a border so a badge
      and a row stripe cannot drift apart. */
   --sev-red-fg:        #A32D2D;
+  --sev-red-fg-rgb:        163 45 45;
   --sev-red-surface:   #FCEBEB;
+  --sev-red-surface-rgb:   252 235 235;
   --sev-red-border:    #F2D2D2;
 
   --sev-amber-fg:      #854F0B;
+  --sev-amber-fg-rgb:      133 79 11;
   --sev-amber-surface: #FAEEDA;
+  --sev-amber-surface-rgb: 250 238 218;
   --sev-amber-border:  #EFDCBC;
 
   --sev-green-fg:      #1B7A4B;
+  --sev-green-fg-rgb:      27 122 75;
   --sev-green-surface: #E7F6EE;
+  --sev-green-surface-rgb: 231 246 238;
   --sev-green-border:  #C9E9D8;
 
   /* Neutral is part of the severity scale, not an absence of one: it is what
      "no finding" looks like, and it has to sit beside the other three. */
   --sev-neutral-fg:      #64748B;
+  --sev-neutral-fg-rgb:      100 116 139;
   --sev-neutral-surface: #F1F5F9;
+  --sev-neutral-surface-rgb: 241 245 249;
   --sev-neutral-border:  #E2E8F0;
 
   /* ── Motion ───────────────────────────────────────────────────────────── */

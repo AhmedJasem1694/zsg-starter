@@ -52,8 +52,8 @@ const ONBOARDING_STEPS = [
 
 function InviteStatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string; icon: React.ReactNode }> = {
-    pending:  { label: "Pending",  cls: "text-[#854F0B] bg-amber-500/10 border-amber-500/30",  icon: <Clock size={10} /> },
-    accepted: { label: "Accepted", cls: "text-[#1B7A4B] bg-green-500/10 border-green-500/30",  icon: <CheckCircle size={10} /> },
+    pending:  { label: "Pending",  cls: "text-severity-amber bg-amber-500/10 border-amber-500/30",  icon: <Clock size={10} /> },
+    accepted: { label: "Accepted", cls: "text-severity-green bg-green-500/10 border-green-500/30",  icon: <CheckCircle size={10} /> },
     expired:  { label: "Expired",  cls: "text-muted-foreground bg-foreground/5 border-border",      icon: <AlertCircle size={10} /> },
   };
   const entry = map[status] ?? map["pending"];
@@ -139,7 +139,7 @@ export default function TeamManagement() {
             </div>
             <div className="w-px h-8 bg-border mx-2" />
             <div className="text-center">
-              <div className="text-xl font-bold text-[#854F0B]">{pendingInvites.length}</div>
+              <div className="text-xl font-bold text-severity-amber">{pendingInvites.length}</div>
               <div className="text-[10px] text-muted-foreground">pending invites</div>
             </div>
           </div>
@@ -218,7 +218,7 @@ export default function TeamManagement() {
               : `Send invite${pendingEmails.length !== 1 ? "s" : ""} (${pendingEmails.length})`}
           </button>
           {inviteMutation.isSuccess && (
-            <p className="text-xs text-[#1B7A4B] flex items-center gap-1">
+            <p className="text-xs text-severity-green flex items-center gap-1">
               <CheckCircle size={11} />Invites sent successfully.
             </p>
           )}
@@ -246,7 +246,7 @@ export default function TeamManagement() {
                   <InviteStatusBadge status={invite.status} />
                   {invite.status === "pending" && (
                     <button
-                      className="text-muted-foreground hover:text-[#A32D2D] transition-colors ml-1"
+                      className="text-muted-foreground hover:text-severity-red transition-colors ml-1"
                       title="Cancel invite"
                       onClick={() => cancelMutation.mutate(invite.id)}
                     >
@@ -282,7 +282,7 @@ export default function TeamManagement() {
                 <a
                   key={i}
                   href={step.href}
-                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#F8FAFC] transition-colors group"
+                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-surface-page transition-colors group"
                 >
                   <div className="w-7 h-7 rounded-full bg-accent-soft/10 border border-accent-soft/20 flex items-center justify-center shrink-0 mt-0.5">
                     <step.icon size={13} className="text-info-ink" />

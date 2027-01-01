@@ -16,10 +16,10 @@ import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
 const ROLE_LABELS: Record<string, string> = { CFO: "CFO", BOARD: "Board", GC: "GC", LEGAL: "Legal" };
 
 const RAG_PILL: Record<string, string> = {
-  RED:   "bg-[#FCEBEB] text-[#A32D2D]",
-  AMBER: "bg-[#FAEEDA] text-[#854F0B]",
-  GREEN: "bg-[#E7F6EE] text-[#1B7A4B]",
-  GREY:  "bg-[#F1F5F9] text-label-ink",
+  RED:   "bg-severity-red-surface text-severity-red",
+  AMBER: "bg-severity-amber-surface text-severity-amber",
+  GREEN: "bg-severity-green-surface text-severity-green",
+  GREY:  "bg-surface-sunken text-label-ink",
 };
 
 function fmtValue(value: number | null, currency: string): string {
@@ -83,7 +83,7 @@ export default function ApprovalDecision() {
             </div>
           )}
           {isError && (
-            <div className="card px-6 py-14 text-center text-sm text-[#A32D2D]">
+            <div className="card px-6 py-14 text-center text-sm text-severity-red">
               This approval request could not be loaded.
             </div>
           )}
@@ -112,8 +112,8 @@ export default function ApprovalDecision() {
                   )}
                 </div>
 
-                <div className="rounded-lg bg-[#FAEEDA] border border-amber-200/70 px-4 py-3">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#854F0B] mb-1">
+                <div className="rounded-lg bg-severity-amber-surface border border-amber-200/70 px-4 py-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-severity-amber mb-1">
                     Why this needs your approval
                   </div>
                   <p className="text-sm text-title-ink leading-relaxed">{data.reason || "Routed for approval."}</p>
@@ -129,13 +129,13 @@ export default function ApprovalDecision() {
                 )}
 
                 {data.playbookPosition?.preferred && (
-                  <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
+                  <div className="rounded-lg bg-surface-page border border-line px-4 py-3">
                     <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-label-ink mb-1">
                       <BookOpen size={11} /> Your playbook position
                     </div>
-                    <p className="text-xs text-[#475569] leading-relaxed">{data.playbookPosition.preferred}</p>
+                    <p className="text-xs text-body-ink-soft leading-relaxed">{data.playbookPosition.preferred}</p>
                     {data.playbookPosition.redLine && (
-                      <p className="text-xs text-[#A32D2D] leading-relaxed mt-1.5">
+                      <p className="text-xs text-severity-red leading-relaxed mt-1.5">
                         <span className="font-semibold">Red line:</span> {data.playbookPosition.redLine}
                       </p>
                     )}
@@ -160,8 +160,8 @@ export default function ApprovalDecision() {
                 <div className={`card p-6 space-y-2 ${data.status === "APPROVED" ? "border-emerald-200/70" : "border-red-200/70"}`}>
                   <div className="flex items-center gap-2">
                     {data.status === "APPROVED"
-                      ? <CheckCircle size={16} className="text-[#1B7A4B]" />
-                      : <XCircle size={16} className="text-[#A32D2D]" />}
+                      ? <CheckCircle size={16} className="text-severity-green" />
+                      : <XCircle size={16} className="text-severity-red" />}
                     <span className="text-sm font-semibold text-title-ink">
                       {data.status === "APPROVED" ? "Approved" : "Rejected"} by {data.decidedByName || "unknown"} ({ROLE_LABELS[data.deciderRole] ?? data.deciderRole})
                     </span>
@@ -179,11 +179,11 @@ export default function ApprovalDecision() {
                       value={reason}
                       onChange={(e) => { setReason(e.target.value); setError(null); }}
                       placeholder="Why you are approving or rejecting this…"
-                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-title-ink placeholder:text-label-ink focus:outline-none focus:border-accent-ink min-h-[72px] resize-y"
+                      className="mt-1.5 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-title-ink placeholder:text-label-ink focus:outline-none focus:border-accent-ink min-h-[72px] resize-y"
                     />
                   </div>
                   {error && (
-                    <div className="flex items-start gap-2 text-xs text-[#A32D2D]">
+                    <div className="flex items-start gap-2 text-xs text-severity-red">
                       <AlertTriangle size={12} className="mt-0.5 shrink-0" /> {error}
                     </div>
                   )}
@@ -191,7 +191,7 @@ export default function ApprovalDecision() {
                     <button
                       onClick={() => decideMutation.mutate({ decision: "APPROVED" })}
                       disabled={!reason.trim() || decideMutation.isPending}
-                      className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-[#1B7A4B] hover:bg-[#166339] text-white transition-colors disabled:opacity-40"
+                      className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-severity-green hover:bg-severity-green-strong text-white transition-colors disabled:opacity-40"
                     >
                       {decideMutation.isPending ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle size={13} />}
                       Approve
@@ -199,7 +199,7 @@ export default function ApprovalDecision() {
                     <button
                       onClick={() => decideMutation.mutate({ decision: "REJECTED" })}
                       disabled={!reason.trim() || decideMutation.isPending}
-                      className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-white border border-red-200 text-[#A32D2D] hover:bg-red-50 transition-colors disabled:opacity-40"
+                      className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-white border border-red-200 text-severity-red hover:bg-red-50 transition-colors disabled:opacity-40"
                     >
                       <XCircle size={13} /> Reject
                     </button>

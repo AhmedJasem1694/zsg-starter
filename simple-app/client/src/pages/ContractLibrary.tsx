@@ -133,11 +133,11 @@ function currencySymbol(currency?: string): string {
 
 function StatusPill({ status }: { status?: string }) {
   if (!status || status === "COMPLETE") {
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-500/15 text-[#1B7A4B] border border-green-500/25">Complete</span>;
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-500/15 text-severity-green border border-green-500/25">Complete</span>;
   }
   // The pipeline reports granular stages; all of them read as Processing here,
   // otherwise the Status column is blank for most of a review's lifetime.
-  const processing = { label: "Processing", cls: "bg-amber-500/15 text-[#854F0B] border-amber-500/25" };
+  const processing = { label: "Processing", cls: "bg-amber-500/15 text-severity-amber border-amber-500/25" };
   const map: Record<string, { label: string; cls: string }> = {
     UPLOADED:     { label: "Uploaded", cls: "bg-foreground/10 text-muted-foreground border-foreground/20" },
     PROCESSING:   processing,
@@ -145,7 +145,7 @@ function StatusPill({ status }: { status?: string }) {
     ANONYMISING:  processing,
     CLASSIFYING:  processing,
     COMPARING:    processing,
-    FAILED:       { label: "Failed",   cls: "bg-red-500/15 text-[#A32D2D] border-red-500/25" },
+    FAILED:       { label: "Failed",   cls: "bg-red-500/15 text-severity-red border-red-500/25" },
   };
   const entry = map[status];
   if (!entry) return null;
@@ -251,7 +251,7 @@ function TableRow({ doc, allDocs, onFolderChange, onAudit }: {
             {doc.originalName ?? doc.filename}
           </span>
           {doc.draft && (
-            <span title={`${BRAND}-generated first draft`} className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-[#854F0B]">
+            <span title={`${BRAND}-generated first draft`} className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-severity-amber">
               Draft
             </span>
           )}
@@ -536,8 +536,8 @@ function UploadZone({ onUploaded }: { onUploaded: () => void }) {
       {/* Error */}
       {uploadError && (
         <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5">
-          <AlertTriangle size={13} className="text-[#A32D2D] shrink-0 mt-0.5" />
-          <p className="text-xs text-[#A32D2D] leading-relaxed">{uploadError}</p>
+          <AlertTriangle size={13} className="text-severity-red shrink-0 mt-0.5" />
+          <p className="text-xs text-severity-red leading-relaxed">{uploadError}</p>
         </div>
       )}
     </div>

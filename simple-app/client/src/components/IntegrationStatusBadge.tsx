@@ -10,17 +10,17 @@ export default function IntegrationStatusBadge({
   const configs = {
     connected: {
       dot: "bg-emerald-500",
-      text: "text-[#1B7A4B]",
+      text: "text-severity-green",
       defaultLabel: "Connected",
     },
     disconnected: {
-      dot: "bg-[#94A3B8]",
+      dot: "bg-line-strongest",
       text: "text-label-ink",
       defaultLabel: "Not connected",
     },
     error: {
       dot: "bg-red-500",
-      text: "text-[#A32D2D]",
+      text: "text-severity-red",
       defaultLabel: "Error",
     },
   };
