@@ -24,29 +24,39 @@ database behind it.
 npm run build
 DIST="$PWD/dist/public" BUSINESS_HOST=business.localhost PORT=3123 \
   npx tsx scripts/serve-built.ts &
-BASELINE=/path/to/baseline NOW=/path/to/now npx tsx scripts/gate.ts
+npx tsx scripts/gate.ts
 ```
 
 | # | Gate | Result |
 |---|---|---|
 | 1 | Typecheck and tests | **PASS**, 411 tests across 28 files |
-| 2 | Performance, from the browser's own timings | **PASS**, legal FCP 324ms LCP 964ms CLS 0 802kB; business FCP 220ms LCP 1,088ms CLS 0 793kB |
+| 2 | Performance, from the browser's own timings | **PASS**, legal FCP 348ms LCP 1,012ms CLS 0 802kB; business FCP 304ms LCP 1,200ms CLS 0 793kB |
 | 2.1 | Accessibility audit | **PASS**, no findings on either brand |
 | 3 | No cross-brand name in any rendered page | **PASS**, 14 pages |
 | 4 | No forbidden claim on any marketing page | **PASS**, 12 pages against 17 forbidden claims each |
-| 5 | Legal brand identical to baseline | **FAIL on one screen**, see below |
+| 5 | Legal brand identical to baseline | **PASS**, 7 captures identical |
 
 Gate 2's figures are timings and move a little between runs; these are from
 the run at this commit.
 
-**Gate 5 is a real failure and is the intended change.** Four of the five legal
-captures are byte-identical. `approvals.webp` differs because worker B added a
-"j k to move" hint to that screen, and the app is shared, so a change to it is
-a change to both brands. The brief said no legal-brand *regressions*, not no
-legal-brand changes, and this is the only one. It is stated here rather than
-baselined away, and the baseline has deliberately not been updated: that is a
-decision about what the legal brand is supposed to look like, which is not the
-gate's to make.
+**Gate 5 was the last one to go green, and only after the change it caught was
+accepted.** It failed on `approvals.webp` for as long as the baseline predated
+worker B: the app is shared between brands, so B's "j k to move" hint is a
+change to the legal brand as much as to the business one. Four of five screens
+were identical throughout, which is what made the one difference readable as a
+decision rather than as damage.
+
+The baseline has now been re-taken and committed to `test/baseline`, so that
+hint is part of what the legal brand is. It was not updated to make the gate go
+green; it was updated once the change was accepted, which is the only reason a
+baseline may move.
+
+Two things changed with it. The baseline lives in the repository instead of in
+`/tmp`, where it had been all along and where it is one reboot from gone. And
+gate 5 takes its own captures now rather than expecting them to have been made,
+passing back the day recorded beside the baseline, so the two sides cannot
+disagree about what day it is. `npx tsx scripts/gate.ts` with no environment at
+all is the whole run.
 
 **Gate 2.1 was 65 findings, and the allowance is what kept them.** Every one
 was `target-size`, WCAG 2.2 AA 2.5.8: a pointer target at least 24 by 24 CSS
@@ -295,7 +305,9 @@ the label. Confirmed by planting a failing test and reading the exit code.
 
 | Claim | How it was checked | Result |
 |---|---|---|
-| Legal brand not regressed | Five app screens captured at the pre-work baseline and at `HEAD`, same capture date, byte-compared | 4 of 5 identical; approvals differs by the keyboard hint |
+| Legal brand not regressed | Five app screens and two homepage widths, against the committed baseline, byte-compared | 7 of 7 identical |
+| The one change the gate caught | Same comparison against the pre-worker-B baseline | 4 of 5 identical; approvals differed by the keyboard hint, since accepted and re-baselined |
+| That comparison is live, not vacuous | One byte of a baseline capture flipped, gate re-run | gate 5 failed and named `dashboard.webp` |
 | Legal icon markup unchanged | Rendered `<link>` tags compared against `git show HEAD:client/index.html` | byte-identical |
 | Business brand is Vidimus end to end | Live `<html class>`, `<title>`, icons, OG tag and `/api/health` on the business host | `theme-vidimus`, Vidimus title, `/brand/*` assets, `brand.id: business` |
 | No cross-brand name rendered | Gate 3, 14 rendered pages both brands | clean |

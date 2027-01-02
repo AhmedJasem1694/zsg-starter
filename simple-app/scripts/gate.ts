@@ -6,7 +6,11 @@
  *   npm run build
  *   DIST="$PWD/dist/public" BUSINESS_HOST=business.localhost PORT=3123 \
  *     npx tsx scripts/serve-built.ts &
- *   BASELINE=/path/to/baseline npx tsx scripts/gate.ts
+ *   npx tsx scripts/gate.ts
+ *
+ * Gate 5 compares against the committed baseline in test/baseline and takes
+ * its own captures to compare, on the day the baseline records. BASELINE and
+ * NOW override either side for a one-off comparison.
  *
  * Two of the gates in the brief cannot be run as written, and this says so
  * rather than quietly passing:
@@ -22,14 +26,21 @@
  */
 
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { execFileSync } from "child_process";
 import { launchChrome, sleep } from "./lib/cdp";
 
 const PORT = Number(process.env.PORT ?? 3123);
 const BUSINESS = process.env.BUSINESS_HOST ?? "business.localhost";
-const BASELINE = process.env.BASELINE ?? "";
+/**
+ * The committed baseline, which is what the legal brand is supposed to look
+ * like. `BASELINE` overrides it for a one-off comparison against something
+ * else. It used to default to nothing, so the gate's answer on a plain run was
+ * "no BASELINE given", which is a gate that does not run.
+ */
 const ROOT = path.resolve(import.meta.dirname, "..");
+const BASELINE = process.env.BASELINE ?? path.join(ROOT, "test/baseline");
 
 interface Gate {
   n: number;
@@ -260,15 +271,56 @@ async function gateClaims() {
 }
 
 /** 5. The legal brand has not moved. */
-function gateLegalBaseline() {
-  if (!BASELINE || !fs.existsSync(BASELINE)) return add(5, "legal baseline diff", false, "no BASELINE given");
+async function gateLegalBaseline() {
+  if (!fs.existsSync(BASELINE)) {
+    return add(5, "legal baseline diff", false, `no baseline at ${path.relative(ROOT, BASELINE)}`);
+  }
+
+  /**
+   * Capture the comparison here rather than expect one to have been made.
+   *
+   * The app screens derive every date from the harness clock, which is
+   * anchored to the current day unless told otherwise, so a baseline taken on
+   * one day and a capture taken on the next differ on every screen that prints
+   * a date. That is not a hypothetical: it has read as a regression twice. The
+   * day the baseline was taken is recorded beside it and passed back in, so
+   * the two sides cannot disagree about what day it is.
+   *
+   * NOW still overrides, for comparing two captures made elsewhere.
+   */
+  const recorded = path.join(BASELINE, "capture-date");
+  const captureDate = fs.existsSync(recorded) ? fs.readFileSync(recorded, "utf8").trim() : "";
+  let nowDir = process.env.NOW ?? "";
+  if (!nowDir) {
+    nowDir = fs.mkdtempSync(path.join(os.tmpdir(), "gate-now-"));
+    const run = (script: string, out: string, extra: Record<string, string> = {}) => {
+      fs.mkdirSync(out, { recursive: true });
+      execFileSync("npx", ["tsx", script], {
+        cwd: ROOT,
+        stdio: "pipe",
+        env: { ...process.env, PORT: String(PORT), OUT: out, ...extra },
+      });
+    };
+    try {
+      run("scripts/shoot-app-screens.ts", path.join(nowDir, "legal-app"), {
+        HOST: "localhost",
+        // Empty is not absent: the harness would parse "" as a date and throw.
+        ...(captureDate ? { CAPTURE_DATE: captureDate } : {}),
+      });
+      run("scripts/shoot-brands.ts", path.join(nowDir, "home"));
+    } catch (e) {
+      return add(5, "legal baseline diff", false, `capture failed: ${String(e).slice(0, 80)}`);
+    }
+  }
+
   const pairs: Array<[string, string]> = [];
   for (const sub of ["home", "legal-app"]) {
     const dir = path.join(BASELINE, sub);
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
       if (sub === "home" && !f.startsWith("legal-")) continue;
-      pairs.push([path.join(dir, f), path.join(process.env.NOW ?? "/tmp/gate-now", sub, f)]);
+      if (f === "capture-date") continue;
+      pairs.push([path.join(dir, f), path.join(nowDir, sub, f)]);
     }
   }
   const differ = pairs.filter(([a, b]) => !fs.existsSync(b) || !fs.readFileSync(a).equals(fs.readFileSync(b)));
@@ -282,7 +334,7 @@ async function main() {
   await gatePerfAndA11y();
   await gateNoCrossBrand();
   await gateClaims();
-  gateLegalBaseline();
+  await gateLegalBaseline();
 
   const failed = gates.filter((g) => !g.ok);
   console.log(`\n  ${gates.length - failed.length}/${gates.length} passed`);
