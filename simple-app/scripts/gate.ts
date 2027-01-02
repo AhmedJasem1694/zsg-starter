@@ -136,10 +136,21 @@ async function gatePerfAndA11y() {
     add(2.1 as unknown as number, "accessibility audit", true, "no findings");
   } catch (e) {
     const out = String((e as { stdout?: string }).stdout ?? "");
+    /**
+     * Any finding fails now.
+     *
+     * This used to pass when every finding was `target-size`, on the grounds
+     * that Lighthouse does not score that rule. There were 65 of them, all
+     * nav and footer links 17 or 22 pixels tall, and the allowance is what let
+     * them sit there: a gate that names a rule it will forgive forgives it
+     * forever. They were fixed, the count is zero on both brands across all
+     * four pages, and the allowance went with them, because an exemption that
+     * outlives its reason is cover for the next one.
+     */
     const total = out.match(/(\d+) finding\(s\) total/);
-    const onlyTargetSize = /target-size/.test(out) && !/(image-alt|link-name|button-name|label|heading-order|landmark-one-main|duplicate-id)/.test(out);
-    add(2.1 as unknown as number, "accessibility audit", onlyTargetSize,
-      onlyTargetSize ? `only target-size (WCAG 2.2, not Lighthouse-scored): ${total?.[1] ?? "?"}` : `${total?.[1] ?? "?"} findings incl. scored rules`);
+    const rules = Array.from(new Set(out.match(/^\s{4}([a-z-]+) \(/gm)?.map((m) => m.trim().split(" ")[0]) ?? []));
+    add(2.1 as unknown as number, "accessibility audit", false,
+      `${total?.[1] ?? "?"} findings: ${rules.join(", ") || "see scripts/audit-a11y.ts"}`);
   }
 }
 

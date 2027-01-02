@@ -82,7 +82,7 @@ export function Hero({
               <a
                 href={HERO.secondaryCta.href}
                 onClick={(e) => onAnchorClick(e, HERO.secondaryCta.href)}
-                className="text-sm font-medium text-band-deep-muted hover:text-band-deep-ink transition-colors underline underline-offset-4 decoration-band-deep-muted hover:decoration-band-deep-muted"
+                className="tap text-sm font-medium text-band-deep-muted hover:text-band-deep-ink transition-colors underline underline-offset-4 decoration-band-deep-muted hover:decoration-band-deep-muted"
               >
                 {HERO.secondaryCta.label}
               </a>

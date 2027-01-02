@@ -43,13 +43,13 @@ export function LandingFooter({
                 key={l.href}
                 href={l.href}
                 onClick={onAnchorClick ? (e) => onAnchorClick(e, l.href) : undefined}
-                className="text-band-page-muted hover:text-band-page-ink transition-colors"
+                className="tap text-band-page-muted hover:text-band-page-ink transition-colors"
               >
                 {l.label}
               </a>
             ))}
             {FOOTER.pageLinks.map((l) => (
-              <Link key={l.to} to={l.to} className="text-band-page-muted hover:text-band-page-ink transition-colors">
+              <Link key={l.to} to={l.to} className="tap text-band-page-muted hover:text-band-page-ink transition-colors">
                 {l.label}
               </Link>
             ))}
@@ -62,7 +62,7 @@ export function LandingFooter({
             </p>
             <a
               href={`mailto:${FOOTER.contactEmail}`}
-              className="text-band-page-muted hover:text-band-page-ink transition-colors underline underline-offset-4 decoration-band-deep-muted hover:decoration-band-page-muted"
+              className="tap text-band-page-muted hover:text-band-page-ink transition-colors underline underline-offset-4 decoration-band-deep-muted hover:decoration-band-page-muted"
             >
               {FOOTER.contactEmail}
             </a>
@@ -74,7 +74,7 @@ export function LandingFooter({
                     href={s.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="text-band-page-muted hover:text-band-page-ink transition-colors"
+                    className="tap text-band-page-muted hover:text-band-page-ink transition-colors"
                   >
                     {s.label}
                   </a>

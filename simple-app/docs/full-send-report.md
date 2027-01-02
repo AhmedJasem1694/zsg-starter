@@ -1,9 +1,10 @@
 # Full send: what shipped, what it was checked against, what is still blocked
 
-Both brands to demo grade, in 18 commits from `c059c04` to `e0fcd59`:
-118 files, +5,551 / -1,125.
+Both brands to demo grade, from `c059c04`. The five workstreams landed by
+`e0fcd59` in 18 commits, 118 files, +5,551 / -1,125; this report and the
+accessibility fix below are the commits after it.
 
-Live and verified at the time of writing. `www.zanelegal.ai` and
+Live and verified while writing this. `www.zanelegal.ai` and
 `zsg-starter-production-46715e95.up.railway.app` both report `commit:
 "e0fcd59"`, which is `HEAD`, and resolve to `brand.id` `legal` and `business`
 respectively.
@@ -29,11 +30,14 @@ BASELINE=/path/to/baseline NOW=/path/to/now npx tsx scripts/gate.ts
 | # | Gate | Result |
 |---|---|---|
 | 1 | Typecheck and tests | **PASS**, 411 tests across 28 files |
-| 2 | Performance, from the browser's own timings | **PASS**, legal FCP 336ms LCP 792ms CLS 0 802kB; business FCP 236ms LCP 1,120ms CLS 0 793kB |
-| 2.1 | Accessibility audit | **PASS**, 65 findings and all of them `target-size` |
+| 2 | Performance, from the browser's own timings | **PASS**, legal FCP 324ms LCP 964ms CLS 0 802kB; business FCP 220ms LCP 1,088ms CLS 0 793kB |
+| 2.1 | Accessibility audit | **PASS**, no findings on either brand |
 | 3 | No cross-brand name in any rendered page | **PASS**, 14 pages |
 | 4 | No forbidden claim on any marketing page | **PASS**, 12 pages against 17 forbidden claims each |
 | 5 | Legal brand identical to baseline | **FAIL on one screen**, see below |
+
+Gate 2's figures are timings and move a little between runs; these are from
+the run at this commit.
 
 **Gate 5 is a real failure and is the intended change.** Four of the five legal
 captures are byte-identical. `approvals.webp` differs because worker B added a
@@ -44,16 +48,36 @@ baselined away, and the baseline has deliberately not been updated: that is a
 decision about what the legal brand is supposed to look like, which is not the
 gate's to make.
 
-**Gate 2.1's 65 findings are one rule.** `target-size` is WCAG 2.2 AA, 24 by 24
-CSS pixels for a pointer target. Lighthouse does not score it, so it does not
-appear in the number the brief asked for. Nothing else the audit checks fails.
+**Gate 2.1 was 65 findings, and the allowance is what kept them.** Every one
+was `target-size`, WCAG 2.2 AA 2.5.8: a pointer target at least 24 by 24 CSS
+pixels. The gate passed anyway, on a rule saying that if every finding was
+`target-size` it did not count, because Lighthouse does not score that rule.
 
-The count read 65 on every gate run here, unchanged across the A, favicon and B
-merges, so nothing in this work added to it. What it was before the first run
-is not measured and is not claimed: `scripts/audit-a11y.ts` predates the full
-send, and establishing its baseline would mean building an older commit. It is
-a standing debt of 65 undersized targets, not a finding of this work, and it is
-the obvious next thing to pick up.
+All 65 are fixed and the allowance is gone with them. A gate that names a rule
+it will forgive forgives it forever, which is exactly what happened: the count
+sat at 65 across three merges without once failing anything.
+
+Every finding was a nav or footer link, wide enough and 17 or 22 pixels tall,
+because a line of `text-xs` is 17 pixels and nothing had given the link a box
+of its own. They are the links a reader reaches for on a phone, which is the
+case the rule is about. The fix is one utility, `.tap`, on 20 link call sites
+in six components, several of them inside a `.map()` and so standing for more
+than one rendered link: `inline-flex` with `align-items: center` and
+`min-height: 24px`, so the box grows around the text's own centre line rather
+than pushing it down the way padding would.
+
+What it cost in layout, measured per container by neutralising the rule in the
+page and re-measuring rather than by eye:
+
+| | before | after | |
+|---|---|---|---|
+| Legal homepage, whole page | 7,938 | 7,938 | **unchanged**: the nav row grew 17 to 24 internally and taller siblings absorbed it |
+| Legal `/security`, footer | 82 | 89 | +7px |
+| Business homepage, footer grid | 296 | 305 | +9px |
+| Business `/security`, footer | 82 | 89 | +7px |
+
+Nothing the app screens render uses these components, so gate 5 is unaffected
+by it: the four identical captures stayed identical.
 
 ---
 
@@ -254,6 +278,12 @@ screen rendered the error boundary.
 exist in jsdom, and throwing inside a document keydown listener is unhandled
 rather than a failed scroll. Vitest reported them beside a passing suite.
 
+**An exemption that outlived its reason.** Gate 2.1 passed whenever every
+finding was `target-size`, because Lighthouse does not score that rule. The
+count sat at 65 across three merges and failed nothing, which is what an
+allowance does: it converts a debt into a number nobody reads. The findings
+are fixed and the allowance is removed, so any finding fails now.
+
 **A diagnosis I recorded and had to withdraw.** I reported that `gate.ts` could
 report PASS on a failing test run. It cannot: `execFileSync` throws on a
 non-zero exit, so the verdict comes from the exit code and the regex only picks
@@ -277,6 +307,7 @@ the label. Confirmed by planting a failing test and reading the exit code.
 | Skeletons announce once | Rendered `role="status"`, blocks `aria-hidden` | one sentence, 12 hidden blocks |
 | Reduced motion | Emulated in a browser | shimmer becomes a flat fill, `animation: none` |
 | Deployed commit matches | `/api/health` on both hosts | `e0fcd59` on both, equal to `HEAD` |
+| Pointer targets at least 24x24 | `scripts/audit-a11y.ts` on four pages, both brands | 65 findings to **0**; gate 2.1 now fails on any finding |
 | Email works | `/api/health` | **blocked**, `configured: false`, `missing: ["RESEND_API_KEY"]` |
 | Live signed-in run | not attempted | **blocked**, no demo credentials |
 
@@ -292,6 +323,7 @@ npx tsx scripts/verify-list-keys.ts               # j/k and the focus ring, in a
 npx tsx scripts/measure-vidimus-kerning.ts        # re-measures the shipped wordmarks
 npx tsx scripts/make-vidimus-assets.ts            # regenerates every brand asset
 CAPTURE_DATE=2027-01-01 npx tsx scripts/shoot-app-screens.ts   # reproducible captures
+A11Y_FULL=1 npx tsx scripts/audit-a11y.ts         # every finding, not the first six
 npx tsx scripts/gate.ts                           # all six gates
 ```
 

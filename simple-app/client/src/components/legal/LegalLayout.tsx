@@ -99,7 +99,7 @@ export function LegalLayout({ page }: { page: LegalPage }) {
             <Link
               key={l.to}
               to={l.to}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="tap text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {l.label}
             </Link>
@@ -160,9 +160,9 @@ export function LegalLayout({ page }: { page: LegalPage }) {
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
           <span>&copy; {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
           <div className="flex gap-4">
-            <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
-            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+            <Link to="/" className="tap hover:text-foreground transition-colors">Home</Link>
+            <Link to="/privacy" className="tap hover:text-foreground transition-colors">Privacy</Link>
+            <Link to="/terms" className="tap hover:text-foreground transition-colors">Terms</Link>
           </div>
         </div>
       </footer>

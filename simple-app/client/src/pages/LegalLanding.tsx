@@ -221,14 +221,14 @@ export default function LegalLanding() {
               const [href, label] = s.split(":");
               return (
                 <a key={href} href={href} onClick={(e) => scrollToSection(e, href)}
-                  className="text-slate-400 hover:text-white transition-colors duration-300">
+                  className="tap text-slate-400 hover:text-white transition-colors duration-300">
                   {label}
                 </a>
               );
             })}
-            <Link to="/case-study" className="text-slate-400 hover:text-white transition-colors duration-300">Case study</Link>
-            <Link to="/resources" className="text-slate-400 hover:text-white transition-colors duration-300">Resources</Link>
-            <Link to="/security" className="text-slate-400 hover:text-white transition-colors duration-300">Security</Link>
+            <Link to="/case-study" className="tap text-slate-400 hover:text-white transition-colors duration-300">Case study</Link>
+            <Link to="/resources" className="tap text-slate-400 hover:text-white transition-colors duration-300">Resources</Link>
+            <Link to="/security" className="tap text-slate-400 hover:text-white transition-colors duration-300">Security</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/login" className="px-4 py-1.5 text-sm text-slate-400 hover:text-white transition-colors duration-300">Sign in</Link>
@@ -596,9 +596,9 @@ export default function LegalLanding() {
             <ZaneLogo size="sm" light={false} />
           </Link>
           <div className="flex items-center gap-6 text-xs text-slate-500">
-            <Link to="/case-study" className="hover:text-slate-700 transition-colors">Case study</Link>
-            <Link to="/security" className="hover:text-slate-700 transition-colors">Security</Link>
-            <Link to="/resources" className="hover:text-slate-700 transition-colors">Resources</Link>
+            <Link to="/case-study" className="tap hover:text-slate-700 transition-colors">Case study</Link>
+            <Link to="/security" className="tap hover:text-slate-700 transition-colors">Security</Link>
+            <Link to="/resources" className="tap hover:text-slate-700 transition-colors">Resources</Link>
             <span>2026</span>
           </div>
         </div>

@@ -122,7 +122,7 @@ export function LandingNav({
               key={l.href}
               href={l.href}
               onClick={(e) => handleAnchor(e, l.href)}
-              className="text-band-deep-muted hover:text-band-deep-ink transition-colors duration-300"
+              className="tap text-band-deep-muted hover:text-band-deep-ink transition-colors duration-300"
             >
               {l.label}
             </a>

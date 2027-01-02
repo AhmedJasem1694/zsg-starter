@@ -35,8 +35,8 @@ export default function Security() {
               to={l.to}
               className={
                 l.to === "/security"
-                  ? "text-sm text-foreground"
-                  : "text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  ? "tap text-sm text-foreground"
+                  : "tap text-sm text-muted-foreground hover:text-foreground transition-colors"
               }
             >
               {l.label}
@@ -44,7 +44,7 @@ export default function Security() {
           ))}
           <Link
             to={C.nav.signInHref}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="tap text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             {C.nav.signInLabel}
           </Link>
@@ -155,7 +155,7 @@ export default function Security() {
           <span>{C.footer.copyright}</span>
           <div className="flex gap-4">
             {C.footer.links.map((l) => (
-              <Link key={l.to} to={l.to} className="hover:text-foreground transition-colors">
+              <Link key={l.to} to={l.to} className="tap hover:text-foreground transition-colors">
                 {l.label}
               </Link>
             ))}

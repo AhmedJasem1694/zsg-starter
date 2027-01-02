@@ -650,6 +650,29 @@
 .theme-light .text-muted-foreground\/70,
 .theme-light .text-muted-foreground\/60 { color: var(--label-ink); }
 
+/* ── Pointer target floor ────────────────────────────────────────────────
+   WCAG 2.2 AA, 2.5.8: a pointer target is at least 24 by 24 CSS pixels.
+
+   Every one of the 65 findings this was written for was a nav or footer link
+   that was wide enough and 17 or 22 pixels tall, because a line of text-xs is
+   17 pixels tall and nothing had given the link a box of its own. They are the
+   links a reader reaches for on a phone, which is the case the rule is about.
+
+   `inline-flex` with `align-items: center` rather than vertical padding: the
+   box grows around the text's own centre line, so the text does not move
+   relative to whatever it sits beside. Padding would push it down by half the
+   difference and pull every baseline in the row out of line.
+
+   Not for a link inside a sentence. Those are exempt under the rule's inline
+   exception, and `inline-flex` on one would take it out of the text flow and
+   break the line it sits in. The audit skips links inside `p` and `li` for the
+   same reason. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 /* ── Keycap ──────────────────────────────────────────────────────────────
    For the hint that says which keys a list answers to. A shortcut nobody is
    told about is a shortcut nobody uses, and the hint has to look like a key

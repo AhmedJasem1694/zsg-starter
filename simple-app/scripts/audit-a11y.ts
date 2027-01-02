@@ -127,7 +127,11 @@ const AUDIT = `(() => {
     // Inline links in a paragraph are exempt.
     if (el.closest("p, li") && el.tagName === "A") continue;
     if (r.width < 24 || r.height < 24) {
-      add("target-size", brief(el) + " is " + Math.round(r.width) + "x" + Math.round(r.height));
+      // The link's own words, because a class list says which component and
+      // its text says which link inside it, and the fix needs both.
+      const name = (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 34);
+      add("target-size", Math.round(r.width) + "x" + Math.round(r.height) + "  " +
+        JSON.stringify(name) + "  " + brief(el));
     }
   }
 
@@ -169,8 +173,12 @@ async function audit(host: string, label: string) {
     for (const f of findings) byRule.set(f.rule, [...(byRule.get(f.rule) ?? []), f.detail]);
     for (const [rule, details] of byRule) {
       console.log(`    ${rule} (${details.length})`);
-      for (const d of details.slice(0, 6)) console.log(`      ${d}`);
-      if (details.length > 6) console.log(`      ... and ${details.length - 6} more`);
+      // Six by default so a gate run stays readable, all of them on request.
+      // The header above says a count tells you a page is wrong without telling
+      // you where, and a truncated list does the same thing more quietly.
+      const cap = process.env.A11Y_FULL ? details.length : 6;
+      for (const d of details.slice(0, cap)) console.log(`      ${d}`);
+      if (details.length > cap) console.log(`      ... and ${details.length - cap} more (A11Y_FULL=1 for all)`);
     }
   }
   return total;
