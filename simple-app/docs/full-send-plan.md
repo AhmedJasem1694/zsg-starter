@@ -1,5 +1,10 @@
 # Full send: plan and ownership
 
+> **This is the plan, written before the work. `full-send-report.md` is what
+> happened.** Read that one for results, for the numbers as measured rather
+> than as estimated, and for the three things below that stayed unbuildable.
+> Where the two disagree, the report is later and is the record.
+
 Baseline captured before any work: legal homepage (375, 1440) and five legal
 app screens. Gate 5 diffs against it.
 
