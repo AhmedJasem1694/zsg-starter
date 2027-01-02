@@ -51,8 +51,18 @@ const HEIGHT = Number(process.env.H ?? 1000);
  * it broke. Anchored to 09:00 UTC on the current day, so the dates stay
  * current and a capture is reproducible for as long as it takes to compare
  * two builds.
+ *
+ * `CAPTURE_DATE=YYYY-MM-DD` overrides the day. That exists because "the
+ * current day" stops being one day the moment a comparison spans midnight: a
+ * baseline taken before it and a capture taken after it differ on every screen
+ * that prints a date, and the diff reads as a regression in whatever was being
+ * tested. It has cost two sessions now. Pass the baseline's own date to
+ * compare against one taken earlier.
  */
-const NOW = Date.parse(`${new Date().toISOString().slice(0, 10)}T09:00:00Z`);
+const NOW = Date.parse(
+  `${process.env.CAPTURE_DATE ?? new Date().toISOString().slice(0, 10)}T09:00:00Z`,
+);
+if (Number.isNaN(NOW)) throw new Error(`CAPTURE_DATE must be YYYY-MM-DD, got "${process.env.CAPTURE_DATE}"`);
 
 /* ── Records, shaped as PocketBase returns them ───────────────────────────── */
 
@@ -323,6 +333,43 @@ async function main() {
         responseHeaders: [{ name: "content-type", value: "application/json" }],
         body: Buffer.from(JSON.stringify(hit ?? {})).toString("base64"),
       });
+    });
+    /**
+     * The page's own clock, shifted onto the same day as the mock data.
+     *
+     * `NOW` above only anchors the records the mocks return. Anything the page
+     * computes from its own `Date` is the real system clock, and the monthly
+     * report dates itself that way: it prints "Generated on 2 January 2027" in
+     * two places, so that capture changed every midnight and compared unequal
+     * against any baseline from the day before. Three of five screens were
+     * reproducible and nobody had noticed which two were not.
+     *
+     * Shifted rather than frozen. A frozen `Date.now()` is a hazard around
+     * anything that waits for time to pass, and React Query's retry and
+     * refetch timing is exactly that; an offset keeps the clock monotonic and
+     * only moves which day it is. Parsing is left alone, because the mock
+     * records are ISO strings that must still read back as themselves.
+     */
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(() => {
+        const Real = Date;
+        /**
+         * Captured before anything is replaced. The first attempt wrapped Date
+         * in a Proxy and then assigned Shifted.now, which a Proxy writes
+         * through to the target, so Date.now became a function whose body
+         * called Date.now. Every screen rendered the error boundary.
+         */
+        const realNow = Real.now.bind(Real);
+        const shift = ${NOW} - realNow();
+        class Shifted extends Real {
+          constructor(...args) {
+            if (args.length === 0) super(realNow() + shift);
+            else super(...args);
+          }
+          static now() { return realNow() + shift; }
+        }
+        window.Date = Shifted;
+      })()`,
     });
     await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });

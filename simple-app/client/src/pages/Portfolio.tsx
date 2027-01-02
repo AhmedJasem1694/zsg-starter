@@ -8,6 +8,7 @@ import AppLayout from "../components/layout/AppLayout";
 import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
 import { useFeatureFlags } from "../contexts/FeatureFlagsContext";
 import { usePackage } from "../lib/usePackage";
+import { SkeletonList } from "../components/Skeleton";
 import UpgradePrompt from "../components/UpgradePrompt";
 import { FIGURES, money } from "../../../shared/figures";
 
@@ -128,7 +129,7 @@ export default function Portfolio() {
         )}
 
         {flags.portfolioDashboard && isLoading && (
-          <div className="py-20 text-center text-sm text-muted-foreground">Loading portfolio…</div>
+          <SkeletonList rows={4} variant="card" label="Loading portfolio" />
         )}
 
         {flags.portfolioDashboard && !isLoading && !data && (

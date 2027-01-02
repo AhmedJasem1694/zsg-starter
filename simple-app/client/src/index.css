@@ -565,6 +565,16 @@
   border-radius: inherit;
 }
 
+/* The list cursor rides on the rule above and needs nothing of its own.
+   j and k move real focus, so that ring is the cursor, and `:focus-visible`
+   does carry it: measured in Chrome at 2px solid rgba(15,46,42,0.4) on the
+   focused row, both after a keypress and after a mouse click followed by one.
+   A `[data-list-item]:focus` rule was added here on the strength of a
+   measurement that said otherwise, and the measurement was an artefact: a
+   headless page is not the focused document, so `:focus` matched nothing and
+   every ring read as absent. `Emulation.setFocusEmulationEnabled` is what
+   makes that measurable, and is why the rows only need to be focusable. */
+
 /* Transitions on the properties that change on interaction. */
 .theme-light :is(a, button, .card, tr, [role="button"]) {
   transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
@@ -640,6 +650,28 @@
 .theme-light .text-muted-foreground\/70,
 .theme-light .text-muted-foreground\/60 { color: var(--label-ink); }
 
+/* ── Keycap ──────────────────────────────────────────────────────────────
+   For the hint that says which keys a list answers to. A shortcut nobody is
+   told about is a shortcut nobody uses, and the hint has to look like a key
+   rather than like a letter in the sentence around it.
+
+   Roles, not literals, so it is the brand's own paper and hairline. The
+   monospace is --font-mono, which both brands set. */
+.kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-card);
+  color: var(--body-ink);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  line-height: 1.3;
+  text-align: center;
+}
+
 /* ── Skeleton shimmer for loading states ─────────────────────────────── */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--skeleton-sheen) 37%, var(--surface-sunken) 63%);
@@ -650,6 +682,17 @@
 @keyframes skeleton-shimmer {
   0%   { background-position: 100% 50%; }
   100% { background-position: 0 50%; }
+}
+
+/* The global reduced-motion rule stops the animation but cannot undo the
+   gradient it was animating, so the block would be left as a lopsided smear
+   frozen at whichever end it started from. A placeholder should look like a
+   placeholder standing still, so it becomes the flat sunken surface. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    background: var(--surface-sunken);
+    animation: none;
+  }
 }
 
 /* ─── Display headings ───────────────────────────────────────────────────────
