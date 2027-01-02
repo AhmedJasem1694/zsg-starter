@@ -8,6 +8,7 @@ import {
   CalendarClock, Bell, Lock, Activity, X, Trash2, Mail, Copy, Archive,
 } from "lucide-react";
 import { getDocuments, uploadDocument, startReview, getCompany, getDocumentStats, getPortfolio, deleteDocument, deleteDocuments } from "../lib/api";
+import { useListKeys } from "../hooks/useListKeys";
 import AppLayout from "../components/layout/AppLayout";
 import ZaneNoticedPanel from "../components/ZaneNoticedPanel";
 import MissingDocsPanel from "../components/MissingDocsPanel";
@@ -734,6 +735,7 @@ function DashboardCapabilities({ inboundEmail }: { inboundEmail?: string }) {
 export default function Dashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const docListRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -988,6 +990,12 @@ Please upload one of these formats.`);
   // A brand-new account with no contracts yet: show a single guiding empty state
   // rather than a page of empty boxes (no actions / zeroed metrics / no reviews).
   const isEmptyAccount = !useMock && (realDocuments as UploadedDocument[]).length === 0;
+
+  // Only the completed rows are links, so the keys are armed only when the
+  // list has some. `data-list-item` is set on exactly those, so an account
+  // whose contracts are all still processing gets no cursor rather than one
+  // that cannot move.
+  useListKeys(docListRef, { enabled: !isEmptyAccount });
 
   return (
     <>
@@ -1278,7 +1286,7 @@ Please upload one of these formats.`);
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-card-border">
+              <div ref={docListRef} className="divide-y divide-card-border">
 
                 {(useMock ? filteredDocuments.slice(0, 5) : recentDocs).map((doc) => {
                   const results = (doc as DocWithRag).reviewResults ?? [];
@@ -1294,10 +1302,32 @@ Please upload one of these formats.`);
 
                   return (
                     <div key={doc.id} className="group">
+                      {/*
+                        A row that opens a review is a link, whatever it is
+                        built from. This was a bare `<div onClick>`: no tab
+                        stop, no role, no Enter, so the whole list was
+                        unreachable without a mouse and a screen reader was
+                        given no reason to mention it. The keyboard handler is
+                        Enter only, because that is what a link answers to;
+                        Space is the page scroll and taking it away from a
+                        reader halfway down a list is its own bug.
+                      */}
                       <div
-                        className={`px-5 py-4 flex items-center gap-4 transition-colors
+                        data-list-item={isClickable ? "" : undefined}
+                        role={isClickable ? "link" : undefined}
+                        tabIndex={isClickable ? 0 : undefined}
+                        className={`px-5 py-4 flex items-center gap-4 transition-colors duration-base
                           ${isClickable ? "hover:bg-muted/20 cursor-pointer" : ""}`}
                         onClick={isClickable ? () => navigate(`/app/legal/review/${doc.id}`) : undefined}
+                        onKeyDown={
+                          isClickable
+                            ? (e) => {
+                                if (e.key !== "Enter") return;
+                                e.preventDefault();
+                                navigate(`/app/legal/review/${doc.id}`);
+                              }
+                            : undefined
+                        }
                       >
                         <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
                           <FileText size={15} className="text-muted-foreground" />

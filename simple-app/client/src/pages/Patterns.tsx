@@ -10,6 +10,7 @@ import type { ZanePattern, CounterpartyPattern, NegotiationDrift, OverrideTrendE
 import { CLAUSE_LABELS } from "../lib/types";
 import type { ClauseCategory } from "../lib/types";
 import { useFeatureFlags } from "../contexts/FeatureFlagsContext";
+import { SkeletonList } from "../components/Skeleton";
 import UpgradePrompt from "../components/UpgradePrompt";
 import { BRAND } from "@/lib/brandCopy";
 
@@ -409,7 +410,7 @@ export default function Patterns() {
         )}
 
         {isLoading && flags.patternIntelligence && (
-          <div className="text-sm text-muted-foreground py-8 text-center">Loading patterns…</div>
+          <SkeletonList rows={4} variant="card" label="Loading patterns" />
         )}
 
         {!isLoading && !hasData && flags.patternIntelligence && (

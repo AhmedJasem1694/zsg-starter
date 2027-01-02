@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { CheckSquare, CheckCircle, XCircle, ChevronRight, Clock, AlertTriangle } from "lucide-react";
@@ -6,6 +6,8 @@ import AppLayout from "../components/layout/AppLayout";
 import { getApprovals, type ApprovalListItem } from "../lib/api";
 import { formatDateTime } from "../lib/dateUtils";
 import { CLAUSE_LABELS, type ClauseCategory } from "../lib/types";
+import { SkeletonList } from "../components/Skeleton";
+import { useListKeys } from "../hooks/useListKeys";
 
 // ── Approvals queue ───────────────────────────────────────────────────────────
 // The receiving half of the escalation flow: contracts waiting on a decision,
@@ -37,7 +39,8 @@ function PendingRow({ a }: { a: ApprovalListItem }) {
   return (
     <Link
       to={`/app/legal/approvals/${a.id}`}
-      className="flex items-center gap-4 px-5 py-4 rounded-xl border border-line bg-surface-card shadow-sm hover:border-line-strongest transition-colors group"
+      data-list-item
+      className="flex items-center gap-4 px-5 py-4 rounded-xl border border-line bg-surface-card shadow-sm hover:border-line-strongest transition-colors duration-base group"
     >
       <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
         <Clock size={14} className="text-severity-amber" />
@@ -67,7 +70,8 @@ function ResolvedRow({ a }: { a: ApprovalListItem }) {
   return (
     <Link
       to={`/app/legal/approvals/${a.id}`}
-      className="flex items-center gap-4 px-5 py-3 rounded-lg border border-line bg-surface-card hover:bg-surface-page transition-colors"
+      data-list-item
+      className="flex items-center gap-4 px-5 py-3 rounded-lg border border-line bg-surface-card hover:bg-surface-page transition-colors duration-base"
     >
       {approved
         ? <CheckCircle size={14} className="text-severity-green shrink-0" />
@@ -86,6 +90,7 @@ function ResolvedRow({ a }: { a: ApprovalListItem }) {
 
 export default function Approvals() {
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
+  const listRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["approvals"],
@@ -99,10 +104,15 @@ export default function Approvals() {
   const pending = filtered.filter((a) => a.status === "PENDING");
   const resolved = filtered.filter((a) => a.status !== "PENDING");
 
+  // Off while the queue is loading or empty: keys that do nothing read as
+  // broken, and the hint below is hidden on the same condition.
+  const navigable = filtered.length > 0;
+  useListKeys(listRef, { enabled: navigable });
+
   return (
     <AppLayout>
       <div className="theme-light min-h-full bg-background">
-        <div className="px-6 py-10 max-w-4xl mx-auto space-y-8">
+        <div ref={listRef} className="px-6 py-10 max-w-4xl mx-auto space-y-8">
           {/* Header */}
           <div className="flex items-center gap-3">
             <CheckSquare size={22} className="text-accent-ink" />
@@ -112,6 +122,11 @@ export default function Approvals() {
                 Contracts waiting on an approver's decision before they can proceed.
               </p>
             </div>
+            {navigable && (
+              <p className="ml-auto text-xs text-label-ink hidden sm:block">
+                <kbd className="kbd">j</kbd> <kbd className="kbd">k</kbd> to move
+              </p>
+            )}
           </div>
 
           {/* Notification status. An approval nobody was told about is the one
@@ -153,9 +168,7 @@ export default function Approvals() {
             <h2 className="t-section-label">
               Awaiting decision {pending.length > 0 && `(${pending.length})`}
             </h2>
-            {isLoading && (
-              <div className="card px-5 py-10 text-center text-sm text-muted-foreground">Loading approvals…</div>
-            )}
+            {isLoading && <SkeletonList rows={3} label="Loading approvals" />}
             {isError && (
               <div className="card px-5 py-10 text-center text-sm text-severity-red">Could not load the approvals queue. Try again.</div>
             )}
